@@ -1,0 +1,11 @@
+## Database Changelog
+databaseChangeLog:
+- include:
+    relativeToChangelogFile: true
+    file: create-schema.yaml
+# - include:
+#     relativeToChangelogFile: true
+#     file: init-db.yaml
+#- include:
+#    relativeToChangelogFile: true
+#    file: upload-test-data.yaml

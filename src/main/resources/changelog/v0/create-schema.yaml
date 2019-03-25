@@ -1,0 +1,8 @@
+## Database Changelog
+databaseChangeLog:
+- changeSet:
+    id: tag-empty-schema
+    author: Oleg Kurbatov
+    changes:
+    - tagDatabase:
+        tag: empty-schema
