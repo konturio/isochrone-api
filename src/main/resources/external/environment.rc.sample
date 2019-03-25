@@ -1,0 +1,6 @@
+#!/bin/sh
+
+export DB_URL=
+export DB_USER=
+export DB_PASSWORD=
+export JWKS_URL=

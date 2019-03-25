@@ -1,0 +1,14 @@
+## Database Changelog
+databaseChangeLog:
+- include:
+    relativeToChangelogFile: true
+    file: create-schema.yaml
+# - include:
+#     relativeToChangelogFile: true
+#     file: init-db.yaml
+- changeSet:
+    id: tag-v0-0-0
+    author: Oleg Kurbatov
+    changes:
+    - tagDatabase:
+        tag: v0-0-0
