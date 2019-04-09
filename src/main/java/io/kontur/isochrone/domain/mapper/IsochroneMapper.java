@@ -1,9 +1,8 @@
 package io.kontur.isochrone.domain.mapper;
 
+import io.kontur.isochrone.domain.Isochrone;
 import io.kontur.isochrone.domain.Tile;
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.*;
 
 /**
  * Provides methods for interaction with isochrone-related data.
@@ -14,20 +13,87 @@ import org.apache.ibatis.annotations.Select;
 public interface IsochroneMapper {
 
     /**
+     * Inserts new isochrone
+     *
+     * @param isochrone isochrone to create
+     * @return UUID of newly created isochrone
+     */
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    @Insert("<script>" +
+            "insert into isochrones (points, shape) values ('SRID=4326;${points}'::geometry, " +
+            "<choose>" +
+            "<when test='!(shape == null or shape == \"\")'>" +
+            "'SRID=4326;${shape}'::geometry" +
+            "</when>" +
+            "<otherwise>" +
+            "null " +
+            "</otherwise>" +
+            "</choose>" +
+            ")" +
+            "</script>")
+    void create(Isochrone isochrone);
+
+    /**
+     * Returns isochrone by its id
+     *
+     * @param isochrone isochrone object
+     * @return selected isochrone object
+     */
+    @Select("select id, is_calculated as isCalculated, ST_AsText(points) as points, ST_AsText(shape) as shape from isochrones where id = ${id}")
+    Isochrone getById(Isochrone isochrone);
+
+    /**
+     * Returns isochrone with the same geometry and shape
+     *
+     * @param isochrone isochrone object
+     * @return selected isochrone object
+     */
+    @Select("<script>" +
+            "select id, is_calculated as isCalculated, ST_AsText(points) as points, ST_AsText(shape) as shape from isochrones " +
+            "where ST_EQUALS(points, 'SRID=4326;${points}'::geometry)" +
+            "<if test='!(shape == null or shape == \"\")'>" +
+            " and ST_EQUALS(shape, 'SRID=4326;${shape}'::geometry) " +
+            "</if>" +
+            "</script>")
+    Isochrone getByGeometries(Isochrone isochrone);
+
+    /**
+     * Starts isochrone calculation
+     *
+     * @param isochrone isochrone object
+     */
+    @Insert("insert into isochrone_areas (isochrone_id, min, geom) " +
+            "select #{id}, min, geom from " +
+            "(" +
+            "  select array_agg(up.id) as ids " +
+            "  from user_points up, isochrones i " +
+            "  where i.id = #{id} and ST_Contains(i.points, up.geom)" +
+            ") as p, " +
+            "calculate_isochrones(p.ids);")
+    void calculateIsochrones(Isochrone isochrone);
+
+    /**
+     * Marks isochrone as calculated
+     *
+     * @param isochrone isochrone object
+     */
+    @Update("UPDATE isochrones SET is_calculated = true WHERE id = #{id}")
+    void markIsochroneCalculated(Isochrone isochrone);
+
+    /**
      * Fetches a tile in MVT format.
      *
-     * @param id id of an isochrones set
+     * @param id   id of an isochrones set
      * @param zoom zoom factor
-     * @param x index of the tile on the x axis
-     * @param y index of the tile on the y axis
+     * @param x    index of the tile on the x axis
+     * @param y    index of the tile on the y axis
      * @return tile in MVT format
      */
-    @Select("SELECT ST_AsMVT(q, 'isochrone') as data from (SELECT ST_AsMVTGeom(geom, TileBBox(#{zoom}, #{x} ,#{y})) as g, minute FROM pgrouting_isochrones) as q")
+    @Select("SELECT ST_AsMVT(q, 'isochrone') as data from (SELECT ST_AsMVTGeom(geom, TileBBox(#{zoom}, #{x} ,#{y})) as g, min FROM isochrone_areas where isochrone_id = #{id}::uuid) as q")
     Tile getTileById(
             @Param("id") String id,
             @Param("zoom") Integer zoom,
             @Param("x") Integer x,
             @Param("y") Integer y
     );
-    
 }

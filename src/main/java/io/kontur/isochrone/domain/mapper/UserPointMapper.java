@@ -1,0 +1,46 @@
+package io.kontur.isochrone.domain.mapper;
+
+import io.kontur.isochrone.domain.UserPoint;
+import org.apache.ibatis.annotations.*;
+
+/**
+ * Provides methods for interaction with user points.
+ */
+@Mapper
+public interface UserPointMapper {
+
+    /**
+     * Creates an user point
+     *
+     * @param point user point with geometry in WKT format
+     */
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    @Insert("insert into user_points (geom) values ('SRID=4326;${geom}'::geometry)")
+    void create(UserPoint point);
+
+    /**
+     * Retrieves point with the same coordinates
+     *
+     * @param geom WKT POINT geometry
+     */
+    @Select("select id, is_calculated as isCalculated, ST_AsText(geom) as geom from user_points " +
+            "where ST_EQUALS(geom, 'SRID=4326;${value}'::geometry)")
+    UserPoint getByGeometry(String geom);
+
+    /**
+     * Starts spanning tree calculation
+     *
+     * @param point UserPoint
+     */
+    @Insert("insert into spanning_tree (point_id, geom) " +
+            "select id, time_annotated_spanning_tree(geom) from user_points where id = #{id}")
+    void generateSpanningTree(UserPoint point);
+
+    /**
+     * Marks point as calculated
+     *
+     * @param point UserPoint
+     */
+    @Update("UPDATE user_points SET is_calculated = true WHERE id = #{id}")
+    void markPointCalculated(UserPoint point);
+}

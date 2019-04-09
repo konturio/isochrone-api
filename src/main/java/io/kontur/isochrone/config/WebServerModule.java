@@ -10,6 +10,8 @@ import io.bootique.ConfigModule;
 import io.bootique.jersey.JerseyModule;
 import io.kontur.isochrone.rest.IsochroneController;
 import io.kontur.isochrone.rest.RootController;
+import io.kontur.isochrone.rest.PointsController;
+
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import javax.ws.rs.ext.MessageBodyReader;
@@ -38,6 +40,7 @@ public class WebServerModule extends ConfigModule {
                     ) != null)
                 .addResource(RootController.class)
                 .addResource(IsochroneController.class)
+                .addResource(PointsController.class)
                 ;
     }
     
