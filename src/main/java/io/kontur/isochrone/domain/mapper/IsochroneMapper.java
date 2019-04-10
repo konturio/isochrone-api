@@ -4,6 +4,8 @@ import io.kontur.isochrone.domain.Isochrone;
 import io.kontur.isochrone.domain.Tile;
 import org.apache.ibatis.annotations.*;
 
+import java.util.UUID;
+
 /**
  * Provides methods for interaction with isochrone-related data.
  *
@@ -36,16 +38,17 @@ public interface IsochroneMapper {
     /**
      * Returns isochrone by its id
      *
-     * @param isochrone isochrone object
+     * @param id isochrone id
      * @return selected isochrone object
      */
     @Select("select id, is_calculated as isCalculated, ST_AsText(points) as points, ST_AsText(shape) as shape from isochrones where id = ${id}")
-    Isochrone getById(Isochrone isochrone);
+    Isochrone getById(UUID id);
 
     /**
      * Returns isochrone with the same geometry and shape
      *
-     * @param isochrone isochrone object
+     * @param points Point or Multipoint WKT geometry
+     * @param shape  border shape
      * @return selected isochrone object
      */
     @Select("<script>" +
@@ -55,12 +58,12 @@ public interface IsochroneMapper {
             " and ST_EQUALS(shape, 'SRID=4326;${shape}'::geometry) " +
             "</if>" +
             "</script>")
-    Isochrone getByGeometries(Isochrone isochrone);
+    Isochrone getByGeometries(@Param("points") String points, @Param("shape") String shape);
 
     /**
      * Starts isochrone calculation
      *
-     * @param isochrone isochrone object
+     * @param id isochrone id
      */
     @Insert("insert into isochrone_areas (isochrone_id, min, geom) " +
             "select #{id}, min, geom from " +
@@ -70,15 +73,15 @@ public interface IsochroneMapper {
             "  where i.id = #{id} and ST_Contains(i.points, up.geom)" +
             ") as p, " +
             "calculate_isochrones(p.ids);")
-    void calculateIsochrones(Isochrone isochrone);
+    void calculateIsochrones(UUID id);
 
     /**
      * Marks isochrone as calculated
      *
-     * @param isochrone isochrone object
+     * @param id isochrone id
      */
     @Update("UPDATE isochrones SET is_calculated = true WHERE id = #{id}")
-    void markIsochroneCalculated(Isochrone isochrone);
+    void markIsochroneCalculated(UUID id);
 
     /**
      * Fetches a tile in MVT format.

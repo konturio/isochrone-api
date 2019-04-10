@@ -3,6 +3,8 @@ package io.kontur.isochrone.domain.mapper;
 import io.kontur.isochrone.domain.UserPoint;
 import org.apache.ibatis.annotations.*;
 
+import java.util.UUID;
+
 /**
  * Provides methods for interaction with user points.
  */
@@ -30,17 +32,17 @@ public interface UserPointMapper {
     /**
      * Starts spanning tree calculation
      *
-     * @param point UserPoint
+     * @param id user point id
      */
     @Insert("insert into spanning_tree (point_id, geom) " +
             "select id, time_annotated_spanning_tree(geom) from user_points where id = #{id}")
-    void generateSpanningTree(UserPoint point);
+    void generateSpanningTree(UUID id);
 
     /**
      * Marks point as calculated
      *
-     * @param point UserPoint
+     * @param id user point id
      */
     @Update("UPDATE user_points SET is_calculated = true WHERE id = #{id}")
-    void markPointCalculated(UserPoint point);
+    void markPointCalculated(UUID id);
 }

@@ -27,16 +27,16 @@ public class IsochroneDAO {
      *
      * @param isochrone isochrone to get/create
      */
-    public Isochrone getStatus(Isochrone isochrone) {
+    public Isochrone getOrCreate(Isochrone isochrone) {
         if (isochrone.getId() != null) {
             //TODO add Isochrone update
 
-            Isochrone existingIsochrone = mapper.getById(isochrone);
+            Isochrone existingIsochrone = mapper.getById(isochrone.getId());
             if (existingIsochrone != null) {
                 return existingIsochrone;
             }
         }
-        Isochrone existingIsochrone = mapper.getByGeometries(isochrone);
+        Isochrone existingIsochrone = mapper.getByGeometries(isochrone.getPoints(), isochrone.getShape());
         if (existingIsochrone != null) {
             return existingIsochrone;
         }
@@ -53,8 +53,8 @@ public class IsochroneDAO {
      * @param isochrone isochrone to calculate
      */
     public void calculateIsochrone(Isochrone isochrone) {
-        mapper.calculateIsochrones(isochrone);
-        mapper.markIsochroneCalculated(isochrone);
+        mapper.calculateIsochrones(isochrone.getId());
+        mapper.markIsochroneCalculated(isochrone.getId());
     }
 
     /**

@@ -67,8 +67,8 @@ public class UserPointDAO {
     @Transactional
     private void generateTree(UserPoint point) {
         try {
-            mapper.generateSpanningTree(point);
-            mapper.markPointCalculated(point);
+            mapper.generateSpanningTree(point.getId());
+            mapper.markPointCalculated(point.getId());
         } catch (Exception e) {
             LOG.error(e.getMessage(), e);
             throw e;

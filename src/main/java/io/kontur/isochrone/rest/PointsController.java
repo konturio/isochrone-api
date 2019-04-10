@@ -51,7 +51,7 @@ public class PointsController {
     @Produces(MediaType.APPLICATION_JSON)
     public void create(Isochrone body, @Suspended AsyncResponse response) {
         Mono.just(body)
-                .map(isochroneDAO::getStatus)
+                .map(isochroneDAO::getOrCreate)
                 .doOnNext(isochrone -> {
                     ObjectNode node = mapper.createObjectNode();
                     node.put("id", isochrone.getId().toString());
