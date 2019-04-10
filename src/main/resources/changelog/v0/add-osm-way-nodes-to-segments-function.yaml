@@ -1,0 +1,10 @@
+databaseChangeLog:
+- changeSet:
+    id: add-osm-way-nodes-to-segments-function
+    author: Alexander Zapasnik
+    changes:
+    - sqlFile:
+        dbms: postgresql
+        encoding: utf8
+        path: src/main/resources/changelog/sql/osm_way_nodes_to_segments.sql
+        splitStatements: false

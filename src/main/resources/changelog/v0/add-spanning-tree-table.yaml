@@ -1,0 +1,47 @@
+databaseChangeLog:
+- changeSet:
+    id: add-spanning-tree-table
+    author: Alexander Zapasnik
+    preConditions:
+      onFail: MARK_RAN
+      not:
+        tableExists:
+          tableName: spanning_tree
+    changes:
+    - createTable:
+        tableName: spanning_tree
+        columns:
+        - column:
+            name: id
+            type: BIGINT
+            autoIncrement: true
+            constraints:
+              primaryKey: true
+              primaryKeyName: spanning_tree_pkey
+              nullable: false
+        - column:
+            name: geom
+            type: geometry
+            constraints:
+              nullable: false
+        - column:
+            name: point_id
+            type: uuid
+            constraints:
+              nullable: false
+    - addForeignKeyConstraint:
+        constraintName: spanning_tree_point_id_fkey
+        baseTableName: spanning_tree
+        baseColumnNames: point_id
+        referencedTableName: user_points
+        referencedColumnNames: id
+    - createIndex:
+        tableName: spanning_tree
+        indexName: idx_spanning_tree_point_id
+        columns:
+        - column:
+            name: point_id
+    - sql:
+        comment: Create spanning_tree geometry gist index
+        dbms: postgresql
+        sql: CREATE INDEX "idx_spanning_tree_geom" ON "public"."spanning_tree" USING GIST ("geom");

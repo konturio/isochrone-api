@@ -1,0 +1,10 @@
+databaseChangeLog:
+- changeSet:
+    id: add-calculate-isochrone-function
+    author: Alexander Zapasnik
+    changes:
+    - sqlFile:
+        dbms: postgresql
+        encoding: utf8
+        path: src/main/resources/changelog/sql/calculate_isochrones.sql
+        splitStatements: false

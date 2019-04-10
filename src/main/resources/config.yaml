@@ -8,6 +8,10 @@ jdbc:
     minimumIdle: 0
 myBatis:
   datasource: database
+liquibase:
+  datasource: database
+  changeLogs:
+  - classpath:changelog/changelog-master.yaml
 jetty:
   connectors:
     - port: 8614

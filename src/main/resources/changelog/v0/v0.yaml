@@ -3,12 +3,39 @@ databaseChangeLog:
 - include:
     relativeToChangelogFile: true
     file: create-schema.yaml
-# - include:
-#     relativeToChangelogFile: true
-#     file: init-db.yaml
 - changeSet:
     id: tag-v0-0-0
     author: Oleg Kurbatov
     changes:
     - tagDatabase:
         tag: v0-0-0
+- include:
+    relativeToChangelogFile: true
+    file: add-user-points-table.yaml
+- include:
+    relativeToChangelogFile: true
+    file: add-spanning-tree-table.yaml
+- include:
+    relativeToChangelogFile: true
+    file: add-time-annotated-spanning-tree-function.yaml
+- include:
+    relativeToChangelogFile: true
+    file: add-isohrones-table.yaml
+- include:
+    relativeToChangelogFile: true
+    file: add-isochrone-areas-table.yaml
+- include:
+    relativeToChangelogFile: true
+    file: add-calculate-isochrone-function.yaml
+- include:
+    relativeToChangelogFile: true
+    file: add-osm-way-nodes-to-segments-function.yaml
+- include:
+    relativeToChangelogFile: true
+    file: add-st-closest-point-with-z-function.yaml
+- include:
+    relativeToChangelogFile: true
+    file: add-st-triangulate-2dz-function.yaml
+- include:
+    relativeToChangelogFile: true
+    file: add-tile-bbox-function.yaml
