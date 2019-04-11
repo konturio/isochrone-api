@@ -6,5 +6,6 @@ databaseChangeLog:
     - sqlFile:
         dbms: postgresql
         encoding: utf8
-        path: src/main/resources/changelog/sql/TileBBox.sql
+        path: sql/TileBBox.sql
+        relativeToChangelogFile: true
         splitStatements: false

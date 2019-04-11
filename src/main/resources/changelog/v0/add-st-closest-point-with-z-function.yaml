@@ -6,5 +6,6 @@ databaseChangeLog:
     - sqlFile:
         dbms: postgresql
         encoding: utf8
-        path: src/main/resources/changelog/sql/ST_ClosestPointWithZ.sql
+        path: sql/ST_ClosestPointWithZ.sql
+        relativeToChangelogFile: true
         splitStatements: false

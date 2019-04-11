@@ -26,12 +26,12 @@ BEGIN
 	      	(select c.geom from
 	      		(select distinct on (ST_FORCE2D(t.geom)) t.geom
 	      			from spanning_tree t where point_id = ANY(pointid)
-	      			order by ST_FORCE2D(t.geom), st_zmax(t.geom)) as c -- todo are sorting and distinct really needed
+	      			order by ST_FORCE2D(t.geom), st_zmax(t.geom)) as c
 	  			order by st_zmax(c.geom)
 	  		) as tst
 	    ) as z
 	  where
-	    ST_Perimeter(z.geom) < extra_radius -- todo is it really needed 2
+	    ST_Perimeter(z.geom) < extra_radius
     )
 	select
     (isochrone_number * isochrone_interval) / 60 as min,

@@ -6,5 +6,6 @@ databaseChangeLog:
     - sqlFile:
         dbms: postgresql
         encoding: utf8
-        path: src/main/resources/changelog/sql/time_annotated_spanning_tree.sql
+        path: sql/time_annotated_spanning_tree.sql
+        relativeToChangelogFile: true
         splitStatements: false

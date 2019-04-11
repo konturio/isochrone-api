@@ -6,5 +6,6 @@ databaseChangeLog:
     - sqlFile:
         dbms: postgresql
         encoding: utf8
-        path: src/main/resources/changelog/sql/osm_way_nodes_to_segments.sql
+        path: sql/osm_way_nodes_to_segments.sql
+        relativeToChangelogFile: true
         splitStatements: false

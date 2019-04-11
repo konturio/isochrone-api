@@ -6,5 +6,6 @@ databaseChangeLog:
     - sqlFile:
         dbms: postgresql
         encoding: utf8
-        path: src/main/resources/changelog/sql/calculate_isochrones.sql
+        path: sql/calculate_isochrones.sql
+        relativeToChangelogFile: true
         splitStatements: false

@@ -6,5 +6,6 @@ databaseChangeLog:
     - sqlFile:
         dbms: postgresql
         encoding: utf8
-        path: src/main/resources/changelog/sql/ST_Triangulate2DZ.sql
+        path: sql/ST_Triangulate2DZ.sql
+        relativeToChangelogFile: true
         splitStatements: false
