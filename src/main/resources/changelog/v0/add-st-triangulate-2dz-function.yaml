@@ -1,0 +1,11 @@
+databaseChangeLog:
+- changeSet:
+    id: add-st-triangulate-2dz-function
+    author: Alexander Zapasnik
+    changes:
+    - sqlFile:
+        dbms: postgresql
+        encoding: utf8
+        path: sql/ST_Triangulate2DZ.sql
+        relativeToChangelogFile: true
+        splitStatements: false

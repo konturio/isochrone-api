@@ -1,0 +1,34 @@
+databaseChangeLog:
+- changeSet:
+    id: add-isochrones-table
+    author: Alexander Zapasnik
+    preConditions:
+      onFail: MARK_RAN
+      not:
+        tableExists:
+          tableName: isochrones
+    changes:
+    - createTable:
+        tableName: isochrones
+        columns:
+        - column:
+            name: id
+            type: uuid
+            defaultValueComputed: uuid_generate_v4()
+            constraints:
+              primaryKey: true
+              primaryKeyName: isochrones_pkey
+              unique: true
+              nullable: false
+        - column:
+            name: points
+            type: geometry
+            constraints:
+              nullable: false
+        - column:
+            name: shape
+            type: geometry
+        - column:
+            name: is_calculated
+            type: boolean
+            defaultValue: false

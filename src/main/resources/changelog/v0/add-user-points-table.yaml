@@ -1,0 +1,31 @@
+databaseChangeLog:
+- changeSet:
+    id: add-user-points-table
+    author: Alexander Zapasnik
+    preConditions:
+      onFail: MARK_RAN
+      not:
+        tableExists:
+          tableName: user_points
+    changes:
+    - createTable:
+        tableName: user_points
+        columns:
+        - column:
+            name: id
+            type: uuid
+            defaultValueComputed: uuid_generate_v4()
+            constraints:
+              primaryKey: true
+              primaryKeyName: user_points_pkey
+              unique: true
+              nullable: false
+        - column:
+            name: geom
+            type: geometry
+            constraints:
+              nullable: false
+        - column:
+            name: is_calculated
+            type: boolean
+            defaultValue: false

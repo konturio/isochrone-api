@@ -1,0 +1,11 @@
+databaseChangeLog:
+- changeSet:
+    id: add-st-closest-point-with-z-function
+    author: Alexander Zapasnik
+    changes:
+    - sqlFile:
+        dbms: postgresql
+        encoding: utf8
+        path: sql/ST_ClosestPointWithZ.sql
+        relativeToChangelogFile: true
+        splitStatements: false

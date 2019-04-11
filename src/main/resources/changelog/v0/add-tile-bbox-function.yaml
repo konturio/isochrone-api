@@ -1,0 +1,11 @@
+databaseChangeLog:
+- changeSet:
+    id: add-tile-bbox-function
+    author: Alexander Zapasnik
+    changes:
+    - sqlFile:
+        dbms: postgresql
+        encoding: utf8
+        path: sql/TileBBox.sql
+        relativeToChangelogFile: true
+        splitStatements: false

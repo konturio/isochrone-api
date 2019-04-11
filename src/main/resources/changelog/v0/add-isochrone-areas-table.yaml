@@ -1,0 +1,43 @@
+databaseChangeLog:
+- changeSet:
+    id: add-isochrone-areas-table
+    author: Alexander Zapasnik
+    preConditions:
+      onFail: MARK_RAN
+      not:
+        tableExists:
+          tableName: isochrone_areas
+    changes:
+    - createTable:
+        tableName: isochrone_areas
+        columns:
+        - column:
+            name: id
+            type: BIGINT
+            autoIncrement: true
+            constraints:
+              primaryKey: true
+              primaryKeyName: isochrone_areas_pkey
+              unique: true
+              nullable: false
+        - column:
+            name: isochrone_id
+            type: uuid
+            constraints:
+              nullable: false
+        - column:
+            name: geom
+            type: geometry
+            constraints:
+              nullable: false
+        - column:
+            name: min
+            type: integer
+            constraints:
+              nullable: false
+    - addForeignKeyConstraint:
+        constraintName: isochrone_areas_point_id_fkey
+        baseTableName: isochrone_areas
+        baseColumnNames: isochrone_id
+        referencedTableName: isochrones
+        referencedColumnNames: id
