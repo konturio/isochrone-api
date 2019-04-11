@@ -6,11 +6,14 @@ import com.fasterxml.jackson.jaxrs.base.JsonMappingExceptionMapper;
 import com.fasterxml.jackson.jaxrs.base.JsonParseExceptionMapper;
 import com.fasterxml.jackson.jaxrs.json.JacksonJaxbJsonProvider;
 import com.google.inject.Binder;
+import com.google.inject.Singleton;
 import io.bootique.ConfigModule;
 import io.bootique.jersey.JerseyModule;
 import io.kontur.isochrone.rest.IsochroneController;
 import io.kontur.isochrone.rest.RootController;
 import io.kontur.isochrone.rest.PointsController;
+import io.kontur.isochrone.service.IsochroneCalculationService;
+import io.kontur.isochrone.service.IsochroneCalculationServiceImpl;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -42,6 +45,8 @@ public class WebServerModule extends ConfigModule {
                 .addResource(IsochroneController.class)
                 .addResource(PointsController.class)
                 ;
+
+        binder.bind(IsochroneCalculationService.class).to(IsochroneCalculationServiceImpl.class).in(Singleton.class);
     }
     
 }

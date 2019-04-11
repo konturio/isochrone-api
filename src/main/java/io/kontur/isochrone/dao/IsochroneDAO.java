@@ -3,9 +3,13 @@ package io.kontur.isochrone.dao;
 import io.kontur.isochrone.domain.Isochrone;
 import io.kontur.isochrone.domain.Tile;
 import io.kontur.isochrone.domain.mapper.IsochroneMapper;
+import io.kontur.isochrone.dto.IsochroneDTO;
+import org.apache.commons.lang3.StringUtils;
 import org.mybatis.guice.transactional.Transactional;
 
 import javax.inject.Inject;
+import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Data access object for isochrone-related data.
@@ -22,11 +26,7 @@ public class IsochroneDAO {
         this.mapper = mapper;
     }
 
-    /**
-     * Retrieves isochrone from DB. Creates new one if nothing found.
-     *
-     * @param isochrone isochrone to get/create
-     */
+
     public Isochrone getOrCreate(Isochrone isochrone) {
         if (isochrone.getId() != null) {
             //TODO add Isochrone update
@@ -45,6 +45,34 @@ public class IsochroneDAO {
             isochrone.setNew(true); //newly created isochrones should be calculated
         }
         return isochrone;
+    }
+
+    public Optional<Isochrone> getById(UUID id) {
+        if (id != null) {
+            return Optional.ofNullable(mapper.getById(id));
+        }
+        return Optional.empty();
+    }
+
+    public Optional<Isochrone> getByGeometries(String points, String shape) {
+        if (StringUtils.isNotBlank(points)) {
+            return Optional.ofNullable(mapper.getByGeometries(points, shape));
+        }
+        return Optional.empty();
+    }
+
+    public Isochrone create(IsochroneDTO isochroneDTO) {
+        if (isochroneDTO.getId() == null) {
+            Isochrone isochrone = new Isochrone();
+            isochrone.setPoints(isochroneDTO.getPoints());
+            isochrone.setShape(isochroneDTO.getShape());
+            mapper.create(isochrone);
+            isochrone.setNew(true); //newly created isochrones should be calculated
+            return isochrone;
+        } else {
+            //TODO add Isochrone update
+            return null;
+        }
     }
 
     /**
