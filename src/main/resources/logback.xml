@@ -40,7 +40,7 @@
     <logger name="io.bootique.jetty.server.RequestLogger" level="info">
         <appender-ref ref="FILE-AUDIT" />
     </logger>
-    <logger name="io.kontur.rva" level="info">
+    <logger name="io.kontur.isochrone" level="info">
         <appender-ref ref="FILE-AUDIT" />
     </logger>
     <root level="warn">
