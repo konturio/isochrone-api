@@ -26,27 +26,12 @@ public class IsochroneDAO {
         this.mapper = mapper;
     }
 
-
-    public Isochrone getOrCreate(Isochrone isochrone) {
-        if (isochrone.getId() != null) {
-            //TODO add Isochrone update
-
-            Isochrone existingIsochrone = mapper.getById(isochrone.getId());
-            if (existingIsochrone != null) {
-                return existingIsochrone;
-            }
-        }
-        Isochrone existingIsochrone = mapper.getByGeometries(isochrone.getPoints(), isochrone.getShape());
-        if (existingIsochrone != null) {
-            return existingIsochrone;
-        }
-        if (isochrone.getId() == null) {
-            mapper.create(isochrone);
-            isochrone.setNew(true); //newly created isochrones should be calculated
-        }
-        return isochrone;
-    }
-
+    /**
+     * Returns isochrone by id
+     *
+     * @param id uuid
+     * @return Isochrone
+     */
     public Optional<Isochrone> getById(UUID id) {
         if (id != null) {
             return Optional.ofNullable(mapper.getById(id));
@@ -54,6 +39,13 @@ public class IsochroneDAO {
         return Optional.empty();
     }
 
+    /**
+     * Returns isochrone by geometry
+     *
+     * @param points Point or Multipoint WKT geometry
+     * @param shape  border shape
+     * @return Isochrone
+     */
     public Optional<Isochrone> getByGeometries(String points, String shape) {
         if (StringUtils.isNotBlank(points)) {
             return Optional.ofNullable(mapper.getByGeometries(points, shape));
@@ -61,6 +53,12 @@ public class IsochroneDAO {
         return Optional.empty();
     }
 
+    /**
+     * Creates new isochrone
+     *
+     * @param isochroneDTO isochrone dto
+     * @return created isochrone
+     */
     public Isochrone create(IsochroneDTO isochroneDTO) {
         if (isochroneDTO.getId() == null) {
             Isochrone isochrone = new Isochrone();
