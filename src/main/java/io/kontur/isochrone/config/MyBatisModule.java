@@ -12,6 +12,8 @@ import java.util.Map;
 import java.lang.reflect.Method;
 import javax.inject.Provider;
 import javax.sql.DataSource;
+import io.kontur.isochrone.dao.UserPointDAO;
+import io.kontur.isochrone.domain.mapper.UserPointMapper;
 import org.apache.ibatis.mapping.Environment;
 import org.apache.ibatis.session.Configuration;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -57,6 +59,7 @@ public class MyBatisModule extends ConfigModule {
                 .to(JdbcTransactionFactory.class)
                 .in(Singleton.class);
         binder.bind(IsochroneDAO.class).in(Singleton.class);
+        binder.bind(UserPointDAO.class).in(Singleton.class);
     }
 
     @Provides
@@ -86,6 +89,12 @@ public class MyBatisModule extends ConfigModule {
     @Singleton
     public IsochroneMapper provideIsochroneMapper(Provider<SqlSessionManager> sessionManager) {
         return sessionManager.get().getMapper(IsochroneMapper.class);
+    }
+
+    @Provides
+    @Singleton
+    public UserPointMapper provideUserPointMapper(Provider<SqlSessionManager> sessionManager) {
+        return sessionManager.get().getMapper(UserPointMapper.class);
     }
 
     private void bindTransactionInterceptors(Binder binder) {

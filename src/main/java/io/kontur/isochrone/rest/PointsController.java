@@ -1,0 +1,62 @@
+package io.kontur.isochrone.rest;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.google.inject.Inject;
+import io.kontur.isochrone.dto.IsochroneDTO;
+import io.kontur.isochrone.service.IsochroneCalculationService;
+import org.glassfish.jersey.server.ManagedAsync;
+
+import javax.ws.rs.Consumes;
+import javax.ws.rs.PUT;
+import javax.ws.rs.Path;
+import javax.ws.rs.Produces;
+import javax.ws.rs.container.AsyncResponse;
+import javax.ws.rs.container.Suspended;
+import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+
+@Path("/points")
+public class PointsController {
+
+    private static final ObjectMapper mapper = new ObjectMapper();
+
+    private final IsochroneCalculationService calculationService;
+    private final ExecutorService executor;
+
+    @Inject
+    public PointsController(IsochroneCalculationService calculationService,
+                            ExecutorService executor) {
+        this.calculationService = calculationService;
+        this.executor = executor;
+    }
+
+    @PUT
+    @ManagedAsync
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public void create(IsochroneDTO body, @Suspended AsyncResponse response) {
+        CompletableFuture.supplyAsync(() -> calculationService.obtainIsochrone(body), executor)
+                .whenComplete((r, e) -> {
+                    if (e == null) {
+                        if (r == null) {
+                            response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
+                        } else {
+                            ObjectNode node = mapper.createObjectNode();
+                            node.put("id", r.getId().toString());
+                            node.put("status", r.isCalculated());
+                            response.resume(node);
+                        }
+                    } else {
+                        if (e.getCause() instanceof IllegalArgumentException) {
+                            response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
+                        } else {
+                            response.resume(e);
+                        }
+                    }
+                });
+    }
+
+}
