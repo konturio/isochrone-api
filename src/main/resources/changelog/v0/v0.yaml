@@ -39,3 +39,6 @@ databaseChangeLog:
 - include:
     relativeToChangelogFile: true
     file: add-tile-bbox-function.yaml
+- include:
+    relativeToChangelogFile: true
+    file: add-calculate-isochrone-dumppoint-function.yaml

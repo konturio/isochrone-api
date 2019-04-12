@@ -1,0 +1,11 @@
+databaseChangeLog:
+- changeSet:
+    id: add-calculate-isochrone-dumppoint-function
+    author: Alexander Zapasnik
+    changes:
+    - sqlFile:
+        dbms: postgresql
+        encoding: utf8
+        path: sql/calculate_isochrones_dumppoints.sql
+        relativeToChangelogFile: true
+        splitStatements: false
