@@ -1,0 +1,13 @@
+#!/bin/bash
+
+AS_INSTALL=`dirname "$0"`
+ENV_CONFIG=/opt/bootique/etc/isochrone-api.rc
+LOCAL_CONFIG=environment.rc
+
+cd "$AS_INSTALL"
+if [ -f $ENV_CONFIG ]; then
+  source $ENV_CONFIG
+elif [ -f $LOCAL_CONFIG ]; then
+  source $LOCAL_CONFIG
+fi
+exec java -Xmx128m -jar "${project.build.finalName}.jar" "$@"
