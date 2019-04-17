@@ -25,7 +25,7 @@ liquibase:
   changeLogs:
     - classpath:changelog/changelog-master.yaml
 myBatis:
-  datasource: standalone
+  datasource: embedded
 jetty:
   connectors:
     - port: 8614

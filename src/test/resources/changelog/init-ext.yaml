@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: init-ext
+      author: Alexander Zapasnik
+      changes:
+        - sqlFile:
+            dbms: postgresql
+            encoding: utf8
+            path: init-ext.sql
+            relativeToChangelogFile: true
+            splitStatements: false
