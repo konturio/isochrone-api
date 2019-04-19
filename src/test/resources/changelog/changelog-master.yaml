@@ -3,7 +3,4 @@
 databaseChangeLog:
   - include:
     - relativeToChangelogFile: true
-    - file: init-ext.yaml
-  - include:
-    - relativeToChangelogFile: true
     - file: v0/v0.yaml
