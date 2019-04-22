@@ -41,7 +41,7 @@ public interface IsochroneMapper {
      * @param id isochrone id
      * @return selected isochrone object
      */
-    @Select("select id, is_calculated as isCalculated, ST_AsText(points) as points, ST_AsText(shape) as shape from isochrones where id = ${id}")
+    @Select("select id, is_calculated as isCalculated, ST_AsText(points) as points, ST_AsText(shape) as shape from isochrones where id = #{id}")
     Isochrone getById(UUID id);
 
     /**

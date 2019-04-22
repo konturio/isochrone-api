@@ -1,43 +1,21 @@
 package io.kontur.isochrone.domain.mapper;
 
-import io.bootique.BQRuntime;
-import io.bootique.test.junit.BQTestFactory;
-import io.kontur.isochrone.config.ApplicationModule;
-import io.kontur.isochrone.config.MyBatisModule;
+import io.kontur.isochrone.AbstractIntegrationTest;
 import io.kontur.isochrone.domain.UserPoint;
-import org.junit.AfterClass;
 import org.junit.BeforeClass;
-import org.junit.ClassRule;
 import org.junit.Test;
 
 import java.util.UUID;
 
 import static org.junit.Assert.*;
 
-public class UserPointMapperIT {
+public class UserPointMapperIT extends AbstractIntegrationTest {
 
-    @ClassRule
-    public static BQTestFactory testFactory = new BQTestFactory();
-
-    private static BQRuntime runtime;
     private static UserPointMapper mapper;
 
     @BeforeClass
-    public static void setUp() {
-        runtime = testFactory.app("--config=src/test/resources/config.yaml", "-u")
-                .autoLoadModules()
-                .module(ApplicationModule.class)
-                .module(MyBatisModule.class)
-                .createRuntime();
-        runtime.run();
+    public static void init() {
         mapper = runtime.getInstance(UserPointMapper.class);
-    }
-
-    @AfterClass
-    public static void tearDown() {
-        if (runtime != null) {
-            runtime.shutdown();
-        }
     }
 
     @Test
