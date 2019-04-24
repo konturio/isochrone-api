@@ -4,3 +4,13 @@ databaseChangeLog:
   - include:
     - relativeToChangelogFile: true
     - file: v0/v0.yaml
+  - changeSet:
+      id: init-data
+      author: Alexander Zapasnik
+      changes:
+      - sqlFile:
+          dbms: postgresql
+          encoding: utf8
+          path: init-data.sql
+          relativeToChangelogFile: true
+          splitStatements: false

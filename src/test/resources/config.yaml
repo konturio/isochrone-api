@@ -5,7 +5,7 @@ jdbc:
     type: hikari
     autoCommit: false
     driverClassName: org.testcontainers.jdbc.ContainerDatabaseDriver
-    jdbcUrl: jdbc:tc:postgis:11://localhost/isochrone-api?TC_INITSCRIPT=changelog/init-ext.sql
+    jdbcUrl: jdbc:tc:pgrouting://localhost/isochrone-api?TC_INITSCRIPT=changelog/init-ext.sql
     maximumPoolSize: 1
     minimumIdle: 1
     # minimumIdle should be equal to the pool size for testcontainers do not fire up redundant container
