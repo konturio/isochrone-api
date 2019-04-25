@@ -29,16 +29,10 @@ databaseChangeLog:
     file: add-calculate-isochrone-function.yaml
 - include:
     relativeToChangelogFile: true
-    file: add-osm-way-nodes-to-segments-function.yaml
-- include:
-    relativeToChangelogFile: true
     file: add-st-closest-point-with-z-function.yaml
 - include:
     relativeToChangelogFile: true
     file: add-st-triangulate-2dz-function.yaml
-- include:
-    relativeToChangelogFile: true
-    file: add-tile-bbox-function.yaml
 - include:
     relativeToChangelogFile: true
     file: add-calculate-isochrone-dumppoint-function.yaml

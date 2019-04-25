@@ -1,0 +1,77 @@
+package io.kontur.isochrone.dao;
+
+import io.kontur.isochrone.domain.Isochrone;
+import io.kontur.isochrone.domain.mapper.IsochroneMapper;
+import io.kontur.isochrone.dto.IsochroneDTO;
+import org.junit.Test;
+import org.mockito.Mockito;
+
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.junit.Assert.*;
+import static org.mockito.Mockito.*;
+
+public class IsochroneDAOTest {
+
+    @Test
+    public void createTest() {
+        IsochroneMapper mapper = mock(IsochroneMapper.class);
+        IsochroneDAO dao = new IsochroneDAO(mapper);
+
+        IsochroneDTO dto = new IsochroneDTO();
+        dto.setShape("POLYGON((34.49 34.1,36.8 34.1,36.8 33.37,34.49 33.37,34.49 34.1))");
+        dto.setPoints("POLYGON((34.54 32.19,35.06 32.19,35.06 31.96,34.54 31.96,34.54 32.19))");
+
+        Isochrone isochrone = dao.create(dto);
+        assertEquals(dto.getShape(), isochrone.getShape());
+        assertEquals(dto.getPoints(), isochrone.getPoints());
+        assertTrue(isochrone.isNew());
+        assertFalse(isochrone.isCalculated());
+        Mockito.verify(mapper, times(1)).create(isochrone);
+    }
+
+    @Test
+    public void getByIdTest() {
+        UUID id = UUID.randomUUID();
+        Isochrone expected = new Isochrone();
+
+        IsochroneMapper mapper = mock(IsochroneMapper.class);
+        when(mapper.getById(id)).thenReturn(expected);
+
+        IsochroneDAO dao = new IsochroneDAO(mapper);
+
+        Optional<Isochrone> actual = dao.getById(id);
+        assertTrue(actual.isPresent());
+        assertEquals(expected, actual.get());
+        Mockito.verify(mapper, times(1)).getById(id);
+    }
+
+    @Test
+    public void getByGeometryTest() {
+        String shape = "POLYGON((34.49 34.1,36.8 34.1,36.8 33.37,34.49 33.37,34.49 34.1))";
+        String points = "POLYGON((34.54 32.19,35.06 32.19,35.06 31.96,34.54 31.96,34.54 32.19))";
+
+        Isochrone expected = new Isochrone();
+
+        IsochroneMapper mapper = mock(IsochroneMapper.class);
+        when(mapper.getByGeometries(points, shape)).thenReturn(expected);
+        IsochroneDAO dao = new IsochroneDAO(mapper);
+
+        Optional<Isochrone> actual = dao.getByGeometries(points, shape);
+        assertTrue(actual.isPresent());
+        assertEquals(expected, actual.get());
+        Mockito.verify(mapper, times(1)).getByGeometries(points, shape);
+    }
+
+    @Test
+    public void calculateIsochroneTest() {
+        IsochroneMapper mapper = mock(IsochroneMapper.class);
+        IsochroneDAO dao = new IsochroneDAO(mapper);
+        Isochrone isochrone = new Isochrone();
+        isochrone.setId(UUID.randomUUID());
+        dao.calculateIsochrone(isochrone);
+        Mockito.verify(mapper, times(1)).calculateIsochrones(isochrone.getId());
+        Mockito.verify(mapper, times(1)).markIsochroneCalculated(isochrone.getId());
+    }
+}

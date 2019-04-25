@@ -5,27 +5,16 @@ jdbc:
     type: hikari
     autoCommit: false
     driverClassName: org.testcontainers.jdbc.ContainerDatabaseDriver
-    jdbcUrl: jdbc:tc:postgis:11://localhost/rva?TC_INITSCRIPT=changelog/init-ext.sql
-    username: rva
-    password: rva
+    jdbcUrl: jdbc:tc:postgis:11://localhost/isochrone-api?TC_INITSCRIPT=changelog/init-ext.sql
     maximumPoolSize: 1
     minimumIdle: 1
     # minimumIdle should be equal to the pool size for testcontainers do not fire up redundant container
-  standalone:
-    type: hikari
-    autoCommit: false
-    driverClassName: org.postgresql.Driver
-    jdbcUrl: jdbc:postgresql://192.168.1.201:5432/gis
-    username: gis
-    password: gis
-    maximumPoolSize: 4
-    minimumIdle: 0
 liquibase:
   datasource: embedded
   changeLogs:
     - classpath:changelog/changelog-master.yaml
 myBatis:
-  datasource: standalone
+  datasource: embedded
 jetty:
   connectors:
     - port: 8614
