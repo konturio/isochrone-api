@@ -96,4 +96,14 @@ public class IsochroneDAO {
         return mapper.getTileById(id, zoom, x, y);
     }
 
+    /**
+     * Fetches isochrones in GeoJSON format.
+     *
+     * @param id id of an isochrones set
+     * @return tile in MVT format
+     */
+    public String getGeojsonById(String id) {
+        return mapper.getGeojsonById(id);
+    }
+
 }

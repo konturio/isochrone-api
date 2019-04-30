@@ -99,4 +99,34 @@ public interface IsochroneMapper {
             @Param("x") Integer x,
             @Param("y") Integer y
     );
+    
+    /**
+     * Fetches isochrones in GeoJSON format.
+     *
+     * @param id id of an isochrones set
+     * @return tile in MVT format
+     */
+    @Select("select row_to_json(fc) " +
+        "from (" +
+        "    select " +
+        "        'FeatureCollection' as \"type\", " +
+        "        array_to_json(array_agg(f)) as \"features\" " +
+        "    from (" +
+        "        select " +
+        "            'Feature' as \"type\", " +
+        "            ST_AsGeoJSON(ST_Transform(geom, 4326), 6)::json as \"geometry\", " +
+        "            (" +
+        "                select json_strip_nulls(row_to_json(t)) " +
+        "                from (" +
+        "                    select min" +
+        "                ) t" +
+        "            ) as \"properties\" " +
+        "        from isochrone_areas " +
+        "        where isochrone_id = #{id}::uuid " +
+        "        order by min" +
+        "    ) as f" +
+        ") as fc") 
+    String getGeojsonById(
+            @Param("id") String id
+    );
 }

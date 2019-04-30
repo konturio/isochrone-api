@@ -35,6 +35,35 @@ public class IsochroneController {
     }
     
     @GET
+    @Path("{id}")
+    @Produces("application/json")
+    @ApiOperation(value = "Returns an isochrone tile by isochrone id, tile zoom, x and y")
+    public void getGeojsonById(
+            @ApiParam("String representation of UUID") @PathParam("id") String id,
+            @ApiParam("Zoom") @PathParam("zoom") Integer zoom,
+            @ApiParam("x") @PathParam("x") Integer x,
+            @ApiParam("y") @PathParam("y") Integer y,
+            @Suspended AsyncResponse response
+    ) {
+        CompletableFuture.supplyAsync(() -> dao.getGeojsonById(id), executor)
+                .whenComplete((r, e) -> {
+                    if (e == null) {
+                        if (r == null) {
+                            response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
+                        } else {
+                            response.resume(r);
+                        }
+                    } else {
+                        if (e.getCause() instanceof IllegalArgumentException) {
+                            response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
+                        } else {
+                            response.resume(e);
+                        }
+                    }
+                });
+    }
+    
+    @GET
     @Path("{id}/{zoom}/{x}/{y}")
     @Produces("application/vnd.mapbox-vector-tile")
     @ApiOperation(value = "Returns an isochrone tile by isochrone id, tile zoom, x and y")
