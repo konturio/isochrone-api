@@ -45,4 +45,13 @@ public interface UserPointMapper {
      */
     @Update("UPDATE user_points SET is_calculated = true WHERE id = #{id}")
     void markPointCalculated(UUID id);
+
+    /**
+     * Returns wkb spanning tree points as WKB binary format
+     *
+     * @param point point to generate
+     * @return WKB
+     */
+    @Select("select ST_AsBinary(ST_Collect(geom)) from (select distinct (dp.geom).geom from (select ST_DumpPoints(time_annotated_spanning_tree('SRID=4326;${point}'::geometry)) geom) as dp) as g;")
+    Object generateWKB(@Param("point") String point);
 }
