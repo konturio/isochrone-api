@@ -36,3 +36,6 @@ databaseChangeLog:
 - include:
     relativeToChangelogFile: true
     file: add-calculate-isochrone-dumppoint-function.yaml
+- include:
+    relativeToChangelogFile: true
+    file: update-time-annotated-spanning-tree-function-v2.yaml
