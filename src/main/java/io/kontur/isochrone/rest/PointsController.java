@@ -59,4 +59,28 @@ public class PointsController {
                 });
     }
 
+    @PUT
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces("application/wkb")
+    @Path("/wkb")
+    public void wkb(IsochroneDTO body, @Suspended AsyncResponse response) {
+        CompletableFuture.supplyAsync(() -> calculationService.calculateWKB(body), executor)
+                .whenComplete((r, e) -> {
+                    if (e == null) {
+                        if (r == null) {
+                            response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
+                        } else {
+                            response.resume(r);
+                        }
+                    } else {
+                        if (e.getCause() instanceof IllegalArgumentException) {
+                            response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
+                        } else {
+                            response.resume(e);
+                        }
+                    }
+                });
+    }
+
+
 }

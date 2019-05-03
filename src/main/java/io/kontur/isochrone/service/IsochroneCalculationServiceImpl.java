@@ -83,4 +83,9 @@ public class IsochroneCalculationServiceImpl implements IsochroneCalculationServ
                 .subscribe();
     }
 
+
+    public byte[] calculateWKB(IsochroneDTO isochroneDTO) {
+        return userPointDAO.generateWKB(isochroneDTO.getPoints());
+    }
+
 }

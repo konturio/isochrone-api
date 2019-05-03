@@ -18,4 +18,6 @@ public interface IsochroneCalculationService {
      * @param isochroneDTO isochrone dto
      */
     Isochrone obtainIsochrone(IsochroneDTO isochroneDTO);
+
+    byte[] calculateWKB(IsochroneDTO isochroneDTO);
 }

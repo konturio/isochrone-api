@@ -74,4 +74,16 @@ public class UserPointDAO {
             throw e;
         }
     }
+
+    public byte[] generateWKB(String point) {
+        if (StringUtils.isBlank(point)) {
+            return null;
+        }
+        try {
+            return (byte[]) mapper.generateWKB(point);
+        } catch (Exception e) {
+            LOG.error(e.getMessage(), e);
+            throw e;
+        }
+    }
 }
