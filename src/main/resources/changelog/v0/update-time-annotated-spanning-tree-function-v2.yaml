@@ -1,0 +1,11 @@
+databaseChangeLog:
+- changeSet:
+    id: update-time-annotated-spanning-tree-function-v2
+    author: Alexander Zapasnik
+    changes:
+    - sqlFile:
+        dbms: postgresql
+        encoding: utf8
+        path: sql/time_annotated_spanning_tree_v2.sql
+        relativeToChangelogFile: true
+        splitStatements: false
