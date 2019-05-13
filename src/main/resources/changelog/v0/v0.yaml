@@ -39,3 +39,6 @@ databaseChangeLog:
 - include:
     relativeToChangelogFile: true
     file: update-time-annotated-spanning-tree-function-v2.yaml
+- include:
+    relativeToChangelogFile: true
+    file: update-time-annotated-spanning-tree-function-v3.yaml
