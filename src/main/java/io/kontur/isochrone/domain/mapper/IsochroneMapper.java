@@ -1,9 +1,11 @@
 package io.kontur.isochrone.domain.mapper;
 
 import io.kontur.isochrone.domain.Isochrone;
+import io.kontur.isochrone.dto.IsochroneVoronoiDTO;
 import io.kontur.isochrone.domain.Tile;
 import org.apache.ibatis.annotations.*;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -99,4 +101,22 @@ public interface IsochroneMapper {
             @Param("x") Integer x,
             @Param("y") Integer y
     );
+
+    /**
+     * Starts voronoiPolygon calculation
+     *
+     * @param id isochrone id
+     */
+    @Insert("insert into isochrone_voronoi (isochrone_id, point_id, geom) " +
+            "select #{id}, point_id, geom from closest_voronoi(#{id})")
+    void generateVoronoiPolygons(UUID id);
+
+    /**
+     * Obtains polygon intersection between isochrones and voronoi area
+     * @param id isochrone id
+     */
+    @Select("select ST_asText(ST_Intersection(ST_MakeValid(ST_Force2D(a.geom)), t.geom)) as geom, a.min, ST_asText(u.geom) as pointCoord " +
+            "from isochrone_voronoi t, isochrone_areas a, user_points u " +
+            "where t.isochrone_id = #{id}::uuid and t.isochrone_id = a.isochrone_id and t.point_id = u.id order by u.geom, a.min")
+    List<IsochroneVoronoiDTO> getVoronoiIsochrone(UUID id);
 }
