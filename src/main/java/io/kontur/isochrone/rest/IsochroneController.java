@@ -1,6 +1,8 @@
 package io.kontur.isochrone.rest;
 
+import com.google.gson.Gson;
 import io.kontur.isochrone.dao.IsochroneDAO;
+import io.kontur.isochrone.service.IsochroneCalculationService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
@@ -13,6 +15,7 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.container.AsyncResponse;
 import javax.ws.rs.container.Suspended;
+import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 
 /**
@@ -28,10 +31,15 @@ public class IsochroneController {
     
     private final ExecutorService executor;
 
+    private final IsochroneCalculationService calculationService;
+    private final Gson gson = new Gson();
+
     @Inject
-    public IsochroneController(IsochroneDAO dao, ExecutorService executor) {
+    public IsochroneController(IsochroneDAO dao, ExecutorService executor,
+                               IsochroneCalculationService calculationService) {
         this.dao = dao;
         this.executor = executor;
+        this.calculationService = calculationService;
     }
     
     @GET
@@ -52,6 +60,32 @@ public class IsochroneController {
                             response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
                         } else {
                             response.resume(r.data);
+                        }
+                    } else {
+                        if (e.getCause() instanceof IllegalArgumentException) {
+                            response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
+                        } else {
+                            response.resume(e);
+                        }
+                    }
+                });
+    }
+
+    @GET
+    @Path("population/{id}")
+    @Produces(MediaType.APPLICATION_JSON)
+    @ApiOperation(value = "Returns an isochrone population by isochrone id")
+    public void getPopulation(
+            @ApiParam("String representation of UUID") @PathParam("id") String id,
+            @Suspended AsyncResponse response
+    ) {
+        calculationService.calculatePopulation(id)
+                .whenComplete((r, e) -> {
+                    if (e == null) {
+                        if (r == null) {
+                            response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
+                        } else {
+                            response.resume(gson.toJson(r));
                         }
                     } else {
                         if (e.getCause() instanceof IllegalArgumentException) {

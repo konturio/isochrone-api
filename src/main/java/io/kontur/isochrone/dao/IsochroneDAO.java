@@ -1,6 +1,7 @@
 package io.kontur.isochrone.dao;
 
 import io.kontur.isochrone.domain.Isochrone;
+import io.kontur.isochrone.dto.IsochroneVoronoiDTO;
 import io.kontur.isochrone.domain.Tile;
 import io.kontur.isochrone.domain.mapper.IsochroneMapper;
 import io.kontur.isochrone.dto.IsochroneDTO;
@@ -8,6 +9,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.mybatis.guice.transactional.Transactional;
 
 import javax.inject.Inject;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -80,6 +83,7 @@ public class IsochroneDAO {
      */
     public void calculateIsochrone(Isochrone isochrone) {
         mapper.calculateIsochrones(isochrone.getId());
+        mapper.generateVoronoiPolygons(isochrone.getId());
         mapper.markIsochroneCalculated(isochrone.getId());
     }
 
@@ -96,4 +100,15 @@ public class IsochroneDAO {
         return mapper.getTileById(id, zoom, x, y);
     }
 
+    /**
+     * Calculates intersection between voronoi and isochrone areas
+     *
+     * @param id isochrone id
+     */
+    public List<IsochroneVoronoiDTO> getVoronoiIsochrone(UUID id) {
+        if (id == null) {
+            return new ArrayList<>();
+        }
+        return mapper.getVoronoiIsochrone(id);
+    }
 }

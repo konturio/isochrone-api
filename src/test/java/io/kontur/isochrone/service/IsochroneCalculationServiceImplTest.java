@@ -1,5 +1,6 @@
 package io.kontur.isochrone.service;
 
+import io.kontur.isochrone.config.IsochroneApiSettingsFactory;
 import io.kontur.isochrone.dao.IsochroneDAO;
 import io.kontur.isochrone.dao.UserPointDAO;
 import io.kontur.isochrone.domain.Isochrone;
@@ -31,7 +32,7 @@ public class IsochroneCalculationServiceImplTest {
         when(isochroneDAO.getById(uuid)).thenReturn(Optional.of(expectedResult));
 
         IsochroneCalculationServiceImpl service = new IsochroneCalculationServiceImpl(
-                mock(UserPointDAO.class), isochroneDAO);
+                mock(UserPointDAO.class), isochroneDAO, new IsochroneApiSettingsFactory());
 
         Isochrone isochrone = service.obtainIsochrone(dto);
 
@@ -54,7 +55,7 @@ public class IsochroneCalculationServiceImplTest {
         when(isochroneDAO.getByGeometries(dto.getPoints(), dto.getShape())).thenReturn(Optional.of(expectedResult));
 
         IsochroneCalculationServiceImpl service = new IsochroneCalculationServiceImpl(mock(UserPointDAO.class),
-                isochroneDAO);
+                isochroneDAO, new IsochroneApiSettingsFactory());
 
         Isochrone isochrone = service.obtainIsochrone(dto);
 
@@ -83,7 +84,7 @@ public class IsochroneCalculationServiceImplTest {
         UserPointDAO userPointDAO = mock(UserPointDAO.class);
 
         IsochroneCalculationServiceImpl service = new IsochroneCalculationServiceImpl(userPointDAO,
-                isochroneDAO);
+                isochroneDAO, new IsochroneApiSettingsFactory());
 
         Isochrone isochrone = service.obtainIsochrone(dto);
 

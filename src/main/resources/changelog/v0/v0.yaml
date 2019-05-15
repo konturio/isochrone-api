@@ -42,3 +42,9 @@ databaseChangeLog:
 - include:
     relativeToChangelogFile: true
     file: update-time-annotated-spanning-tree-function-v3.yaml
+- include:
+    relativeToChangelogFile: true
+    file: add-closest-voronoi-function.yaml
+- include:
+    relativeToChangelogFile: true
+    file: add-isochrone-voronoi-table.yaml
