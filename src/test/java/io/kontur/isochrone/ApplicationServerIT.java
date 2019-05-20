@@ -5,6 +5,7 @@ import io.bootique.jersey.JerseyModule;
 import io.bootique.test.junit.BQTestFactory;
 import io.kontur.isochrone.config.ApplicationModule;
 import io.kontur.isochrone.config.IsochroneApiSettingsFactory;
+import io.kontur.isochrone.dto.PopulationApiInputDTO;
 import org.eclipse.jetty.server.Connector;
 import org.eclipse.jetty.server.Server;
 import org.glassfish.jersey.client.ClientConfig;
@@ -23,7 +24,7 @@ import javax.ws.rs.client.Client;
 import javax.ws.rs.client.ClientBuilder;
 import javax.ws.rs.core.MediaType;
 import java.net.URI;
-import java.util.Map;
+import java.util.List;
 
 public class ApplicationServerIT {
 
@@ -81,9 +82,10 @@ public class ApplicationServerIT {
     public static class TestPopulationApiResource {
 
         @POST
-        public String post(Map body) throws ParseException {
-            new WKTReader().read(String.valueOf(body.get("polygon"))); //validate incoming parameters
-            return "{\"population\": 372300, \"urban\": 370242}";
+        @Path("/several")
+        public String post(List<PopulationApiInputDTO> data) throws ParseException {
+            new WKTReader().read(String.valueOf(data.get(0).getGeometry())); //validate incoming parameters
+            return "[{\"id\":\"" + data.get(0).getId() + "\",\"statistic\":{\"population\":372300,\"urban\":208603}}]";
         }
     }
 
