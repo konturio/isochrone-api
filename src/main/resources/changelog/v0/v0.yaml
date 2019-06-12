@@ -48,3 +48,6 @@ databaseChangeLog:
 - include:
     relativeToChangelogFile: true
     file: add-isochrone-voronoi-table.yaml
+- include:
+    relativeToChangelogFile: true
+    file: update-postgis-v3-functions.yaml
