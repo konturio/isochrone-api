@@ -1,0 +1,23 @@
+databaseChangeLog:
+- changeSet:
+    id: update-postgis-v3-functions
+    author: Alexander Zapasnik
+    changes:
+    - sqlFile:
+        dbms: postgresql
+        encoding: utf8
+        path: sql/calculate_isochrones_dumppoints_v2.sql
+        relativeToChangelogFile: true
+        splitStatements: false
+    - sqlFile:
+        dbms: postgresql
+        encoding: utf8
+        path: sql/calculate_isochrones_v2.sql
+        relativeToChangelogFile: true
+        splitStatements: false
+    - sqlFile:
+        dbms: postgresql
+        encoding: utf8
+        path: sql/drop_ST_Triangulate2DZ.sql
+        relativeToChangelogFile: true
+        splitStatements: false
