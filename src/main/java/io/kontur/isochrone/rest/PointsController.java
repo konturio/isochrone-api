@@ -6,6 +6,8 @@ import com.google.inject.Inject;
 import io.kontur.isochrone.dto.IsochroneDTO;
 import io.kontur.isochrone.service.IsochroneCalculationService;
 import org.glassfish.jersey.server.ManagedAsync;
+import org.locationtech.jts.io.ParseException;
+import org.locationtech.jts.io.WKTReader;
 
 import javax.ws.rs.Consumes;
 import javax.ws.rs.PUT;
@@ -22,6 +24,7 @@ import java.util.concurrent.ExecutorService;
 public class PointsController {
 
     private static final ObjectMapper mapper = new ObjectMapper();
+    private static final WKTReader WKT_READER = new WKTReader();
 
     private final IsochroneCalculationService calculationService;
     private final ExecutorService executor;
@@ -38,6 +41,14 @@ public class PointsController {
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     public void create(IsochroneDTO body, @Suspended AsyncResponse response) {
+        try {
+            //user input validation
+            WKT_READER.read(body.getPoints());
+            WKT_READER.read(body.getShape());
+        } catch (ParseException e) {
+            response.resume(Response.noContent().status(Response.Status.BAD_REQUEST));
+        }
+
         CompletableFuture.supplyAsync(() -> calculationService.obtainIsochrone(body), executor)
                 .whenComplete((r, e) -> {
                     if (e == null) {
@@ -64,6 +75,14 @@ public class PointsController {
     @Produces("application/wkb")
     @Path("/wkb")
     public void wkb(IsochroneDTO body, @Suspended AsyncResponse response) {
+        try {
+            //user input validation
+            WKT_READER.read(body.getPoints());
+            WKT_READER.read(body.getShape());
+        } catch (ParseException e) {
+            response.resume(Response.noContent().status(Response.Status.BAD_REQUEST));
+        }
+
         CompletableFuture.supplyAsync(() -> calculationService.calculateWKB(body), executor)
                 .whenComplete((r, e) -> {
                     if (e == null) {

@@ -1,10 +1,11 @@
 package io.kontur.isochrone.dao;
 
 import io.kontur.isochrone.domain.Isochrone;
-import io.kontur.isochrone.dto.IsochroneVoronoiDTO;
 import io.kontur.isochrone.domain.Tile;
 import io.kontur.isochrone.domain.mapper.IsochroneMapper;
 import io.kontur.isochrone.dto.IsochroneDTO;
+import io.kontur.isochrone.dto.IsochroneVoronoiDTO;
+import io.kontur.isochrone.utils.Encoding;
 import org.apache.commons.lang3.StringUtils;
 import org.mybatis.guice.transactional.Transactional;
 
@@ -51,7 +52,7 @@ public class IsochroneDAO {
      */
     public Optional<Isochrone> getByGeometries(String points, String shape) {
         if (StringUtils.isNotBlank(points)) {
-            return Optional.ofNullable(mapper.getByGeometries(points, shape));
+            return Optional.ofNullable(mapper.getByGeometries(Encoding.encodeSql(points), Encoding.encodeSql(shape)));
         }
         return Optional.empty();
     }
@@ -65,8 +66,8 @@ public class IsochroneDAO {
     public Isochrone create(IsochroneDTO isochroneDTO) {
         if (isochroneDTO.getId() == null) {
             Isochrone isochrone = new Isochrone();
-            isochrone.setPoints(isochroneDTO.getPoints());
-            isochrone.setShape(isochroneDTO.getShape());
+            isochrone.setPoints(Encoding.encodeSql(isochroneDTO.getPoints()));
+            isochrone.setShape(Encoding.encodeSql(isochroneDTO.getShape()));
             mapper.create(isochrone);
             isochrone.setNew(true); //newly created isochrones should be calculated
             return isochrone;

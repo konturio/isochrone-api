@@ -17,7 +17,7 @@ myBatis:
   datasource: embedded
 jetty:
   connectors:
-    - port: 8614
+    - port: 8600
 log:
   level: debug
   appenders:

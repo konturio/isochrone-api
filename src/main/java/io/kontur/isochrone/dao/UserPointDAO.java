@@ -2,6 +2,7 @@ package io.kontur.isochrone.dao;
 
 import io.kontur.isochrone.domain.UserPoint;
 import io.kontur.isochrone.domain.mapper.UserPointMapper;
+import io.kontur.isochrone.utils.Encoding;
 import org.apache.commons.lang3.StringUtils;
 import org.mybatis.guice.transactional.Transactional;
 import org.slf4j.Logger;
@@ -36,7 +37,7 @@ public class UserPointDAO {
         }
         try {
             UserPoint userPoint = new UserPoint();
-            userPoint.setGeom(geometry);
+            userPoint.setGeom(Encoding.encodeSql(geometry));
             mapper.create(userPoint);
             return userPoint;
         } catch (Exception e) {
@@ -55,7 +56,7 @@ public class UserPointDAO {
             return;
         }
 
-        UserPoint userPoint = mapper.getByGeometry(geometry);
+        UserPoint userPoint = mapper.getByGeometry(Encoding.encodeSql(geometry));
         if (userPoint != null) {
             //point exists, so calculation either started or done.
             return;
@@ -80,7 +81,7 @@ public class UserPointDAO {
             return null;
         }
         try {
-            return (byte[]) mapper.generateWKB(point);
+            return (byte[]) mapper.generateWKB(Encoding.encodeSql(point));
         } catch (Exception e) {
             LOG.error(e.getMessage(), e);
             throw e;
