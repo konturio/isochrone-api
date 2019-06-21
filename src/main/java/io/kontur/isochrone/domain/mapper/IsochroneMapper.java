@@ -101,8 +101,8 @@ public interface IsochroneMapper {
             "            where isochrone_id = #{id} :: uuid) as q) as z, " +
             "     (SELECT ST_AsMVT(y, 'split') as data2 " +
             "      from (SELECT ST_AsMVTGeom(ST_Force2D(ST_Transform(geom, 3857)), TileBBox(#{zoom}, #{x} ,#{y})) as g " +
-            "            from (select ST_Intersection(ST_MakeValid(ST_Force2D(ST_SetSRID(a.geom,  3857))), " +
-            "                                         ST_SetSRID(t.geom,  3857)) as geom " +
+            "            from (select ST_Intersection(ST_MakeValid(ST_Force2D(ST_SetSRID(a.geom, 4326))), " +
+            "                                         ST_SetSRID(t.geom, 4326)) as geom " +
             "                  from isochrone_voronoi t, " +
             "                       isochrone_areas a " +
             "                  where t.isochrone_id = #{id} :: uuid " +
