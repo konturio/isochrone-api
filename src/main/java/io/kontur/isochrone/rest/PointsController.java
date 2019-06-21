@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.inject.Inject;
 import io.kontur.isochrone.dto.IsochroneDTO;
 import io.kontur.isochrone.service.IsochroneCalculationService;
+import org.apache.commons.lang3.StringUtils;
 import org.glassfish.jersey.server.ManagedAsync;
 import org.locationtech.jts.io.ParseException;
 import org.locationtech.jts.io.WKTReader;
@@ -43,10 +44,15 @@ public class PointsController {
     public void create(IsochroneDTO body, @Suspended AsyncResponse response) {
         try {
             //user input validation
-            WKT_READER.read(body.getPoints());
-            WKT_READER.read(body.getShape());
-        } catch (ParseException e) {
-            response.resume(Response.noContent().status(Response.Status.BAD_REQUEST));
+            if (StringUtils.isNotBlank(body.getPoints())) {
+                WKT_READER.read(body.getPoints());
+            }
+            if (StringUtils.isNotBlank(body.getShape())) {
+                WKT_READER.read(body.getShape());
+            }
+        } catch (Exception e) {
+            response.resume(Response.noContent().status(Response.Status.BAD_REQUEST).build());
+            return;
         }
 
         CompletableFuture.supplyAsync(() -> calculationService.obtainIsochrone(body), executor)

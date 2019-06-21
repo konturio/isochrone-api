@@ -27,7 +27,6 @@ public class ApplicationModule extends ConfigModule {
                 .declareVar("jdbc.database.jdbcUrl", "DB_URL")
                 .declareVar("jdbc.database.username", "DB_USER")
                 .declareVar("jdbc.database.password", "DB_PASSWORD")
-                .declareVar("jwt.jwksUrl", "JWKS_URL")
                 .declareVar("isochrone-api.populationAPI", "POPULATION_API")
                 .setDefaultCommand(ServerCommand.class);
     }
