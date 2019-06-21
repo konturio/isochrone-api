@@ -51,3 +51,9 @@ databaseChangeLog:
 - include:
     relativeToChangelogFile: true
     file: update-postgis-v3-functions.yaml
+- include:
+    relativeToChangelogFile: true
+    file: alter-user-points-add-point-index.yaml
+- include:
+    relativeToChangelogFile: true
+    file: add-closest-voronoi-v2-function.yaml

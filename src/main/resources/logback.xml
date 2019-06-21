@@ -47,7 +47,7 @@
     <logger name="io.kontur.isochrone" level="info">
         <appender-ref ref="FILE-AUDIT" />
     </logger>
-    <root level="warn">
+    <root level="info">
         <appender-ref ref="FILE-ERROR" />
         <appender-ref ref="STDOUT" />
     </root>

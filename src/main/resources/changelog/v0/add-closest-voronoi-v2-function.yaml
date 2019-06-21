@@ -1,0 +1,11 @@
+databaseChangeLog:
+- changeSet:
+    id: add-closest-voronoi-v2-function
+    author: Alexander Zapasnik
+    changes:
+    - sqlFile:
+        dbms: postgresql
+        encoding: utf8
+        path: sql/closest_voronoi_v2.sql
+        relativeToChangelogFile: true
+        splitStatements: false

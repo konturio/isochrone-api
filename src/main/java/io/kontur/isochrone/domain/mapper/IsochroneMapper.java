@@ -94,7 +94,9 @@ public interface IsochroneMapper {
      * @param y    index of the tile on the y axis
      * @return tile in MVT format
      */
-    @Select("SELECT ST_AsMVT(q, 'isochrone') as data from (SELECT ST_AsMVTGeom(ST_Force2D(ST_Transform(geom, 3857)), TileBBox(#{zoom}, #{x} ,#{y})) as g, min FROM isochrone_areas where isochrone_id = #{id}::uuid) as q")
+    @Select("SELECT ST_AsMVT(q, 'isochrone') as data from (SELECT ST_AsMVTGeom(ST_Force2D(ST_Transform(geom, 3857)), TileBBox(#{zoom}, #{x} ,#{y})) as g FROM isochrone_areas where isochrone_id = #{id} :: uuid) as q" +
+            " UNION " +
+            "SELECT ST_AsMVT(y.g, 'split') as data from (SELECT ST_AsMVTGeom(ST_Force2D(ST_Transform(geom, 3857)), TileBBox(#{zoom}, #{x} ,#{y})) as g from (select ST_Intersection(ST_MakeValid(ST_Force2D(a.geom)), t.geom) as geom from isochrone_voronoi t, isochrone_areas a where t.isochrone_id = #{id} :: uuid and t.isochrone_id = a.isochrone_id) as z) as y")
     Tile getTileById(
             @Param("id") String id,
             @Param("zoom") Integer zoom,
