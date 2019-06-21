@@ -94,9 +94,19 @@ public interface IsochroneMapper {
      * @param y    index of the tile on the y axis
      * @return tile in MVT format
      */
-    @Select("SELECT ST_AsMVT(q, 'isochrone') as data from (SELECT ST_AsMVTGeom(ST_Force2D(ST_Transform(geom, 3857)), TileBBox(#{zoom}, #{x} ,#{y})) as g FROM isochrone_areas where isochrone_id = #{id} :: uuid) as q" +
-            " UNION " +
-            "SELECT ST_AsMVT(y.g, 'split') as data from (SELECT ST_AsMVTGeom(ST_Force2D(ST_Transform(geom, 3857)), TileBBox(#{zoom}, #{x} ,#{y})) as g from (select ST_Intersection(ST_MakeValid(ST_Force2D(a.geom)), t.geom) as geom from isochrone_voronoi t, isochrone_areas a where t.isochrone_id = #{id} :: uuid and t.isochrone_id = a.isochrone_id) as z) as y")
+    @Select("SELECT data1 || data2 as data " +
+            "from (SELECT ST_AsMVT(q, 'isochrone') as data1 " +
+            "      from (SELECT ST_AsMVTGeom(ST_Force2D(ST_Transform(geom, 3857)), TileBBox(#{zoom}, #{x} ,#{y})) as g " +
+            "            FROM isochrone_areas " +
+            "            where isochrone_id = #{id} :: uuid) as q) as z, " +
+            "     (SELECT ST_AsMVT(y, 'split') as data2 " +
+            "      from (SELECT ST_AsMVTGeom(ST_Force2D(ST_Transform(geom, 3857)), TileBBox(#{zoom}, #{x} ,#{y})) as g " +
+            "            from (select ST_Intersection(ST_MakeValid(ST_Force2D(ST_SetSRID(a.geom,  3857))), " +
+            "                                         ST_SetSRID(t.geom,  3857)) as geom " +
+            "                  from isochrone_voronoi t, " +
+            "                       isochrone_areas a " +
+            "                  where t.isochrone_id = #{id} :: uuid " +
+            "                    and t.isochrone_id = a.isochrone_id) as z) as y) as r;")
     Tile getTileById(
             @Param("id") String id,
             @Param("zoom") Integer zoom,
@@ -117,7 +127,7 @@ public interface IsochroneMapper {
      * Obtains polygon intersection between isochrones and voronoi area
      * @param id isochrone id
      */
-    @Select("select ST_asText(ST_Intersection(ST_MakeValid(ST_Force2D(a.geom)), t.geom)) as geom, a.min, ST_asText(u.geom) as pointCoord " +
+    @Select("select ST_asText(ST_Intersection(ST_MakeValid(ST_Force2D(ST_SetSRID(a.geom, 4326))), ST_SetSRID(t.geom, 4326))) as geom, a.min, ST_asText(u.geom) as pointCoord " +
             "from isochrone_voronoi t, isochrone_areas a, user_points u " +
             "where t.isochrone_id = #{id}::uuid and t.isochrone_id = a.isochrone_id and t.point_id = u.id order by u.geom, a.min")
     List<IsochroneVoronoiDTO> getVoronoiIsochrone(UUID id);

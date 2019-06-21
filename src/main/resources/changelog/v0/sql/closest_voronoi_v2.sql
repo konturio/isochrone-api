@@ -15,7 +15,7 @@ begin
                       from (select (ST_DumpPoints(x.geom)).geom geom
                             from (select y.geom, min(st_z(y.point)) as min, max(st_z(y.point)) as max
                                   from (select z.geom, (ST_DumpPoints(z.geom)).geom as point
-                                        from (select (ST_Dump(ST_Triangulate2DZ(ST_Collect(ST_MakePoint(ST_X(tst.geom),ST_Y(tst.geom),tst.point_index))))).geom as geom
+                                        from (select (ST_Dump(ST_ConstrainedDelaunayTriangles(ST_Collect(ST_MakePoint(ST_X(tst.geom),ST_Y(tst.geom),tst.point_index))))).geom as geom
                                               from (select (st.geom).geom as geom, point_index
                                                     from (select st_dumppoints(c.geom) as geom, point_index
                                                           from (select distinct on (ST_FORCE2D(t.geom)) ST_Segmentize(t.geom :: geography, 50) :: geometry geom, up.point_index
