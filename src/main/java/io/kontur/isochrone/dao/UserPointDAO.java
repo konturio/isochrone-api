@@ -80,11 +80,6 @@ public class UserPointDAO {
         if (StringUtils.isBlank(point)) {
             return null;
         }
-        try {
-            return (byte[]) mapper.generateWKB(Encoding.encodeSql(point));
-        } catch (Exception e) {
-            LOG.error(e.getMessage(), e);
-            throw e;
-        }
+        return (byte[]) mapper.generateWKB(Encoding.encodeSql(point));
     }
 }
