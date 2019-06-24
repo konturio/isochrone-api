@@ -67,6 +67,8 @@ public class PointsController {
                             ObjectNode node = mapper.createObjectNode();
                             node.put("id", r.getId().toString());
                             node.put("status", r.isCalculated());
+                            node.put("points", r.getPoints());
+                            node.put("shape", r.getShape());
                             response.resume(node);
                         }
                     } else {
