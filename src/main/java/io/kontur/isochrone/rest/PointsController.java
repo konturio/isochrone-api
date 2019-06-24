@@ -9,6 +9,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.glassfish.jersey.server.ManagedAsync;
 import org.locationtech.jts.io.ParseException;
 import org.locationtech.jts.io.WKTReader;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.ws.rs.Consumes;
 import javax.ws.rs.PUT;
@@ -24,6 +26,7 @@ import java.util.concurrent.ExecutorService;
 @Path("/points")
 public class PointsController {
 
+    private final static Logger LOG = LoggerFactory.getLogger(PointsController.class);
     private static final ObjectMapper mapper = new ObjectMapper();
     private static final WKTReader WKT_READER = new WKTReader();
 
@@ -67,6 +70,7 @@ public class PointsController {
                             response.resume(node);
                         }
                     } else {
+                        LOG.error(e.getMessage(), e);
                         if (e.getCause() instanceof IllegalArgumentException) {
                             response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
                         } else {
@@ -98,6 +102,7 @@ public class PointsController {
                             response.resume(r);
                         }
                     } else {
+                        LOG.error(e.getMessage(), e);
                         if (e.getCause() instanceof IllegalArgumentException) {
                             response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
                         } else {

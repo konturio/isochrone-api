@@ -8,7 +8,7 @@ import io.kontur.isochrone.dao.IsochroneDAO;
 import io.kontur.isochrone.dao.UserPointDAO;
 import io.kontur.isochrone.domain.Isochrone;
 import io.kontur.isochrone.dto.*;
-import io.kontur.isochrone.rest.PointsController;
+import org.apache.commons.collections.CollectionUtils;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.GeometryCollection;
 import org.locationtech.jts.io.ParseException;
@@ -28,7 +28,7 @@ import java.util.concurrent.CompletableFuture;
 
 public class IsochroneCalculationServiceImpl implements IsochroneCalculationService {
 
-    private static final Logger LOG = LoggerFactory.getLogger(PointsController.class);
+    private static final Logger LOG = LoggerFactory.getLogger(IsochroneCalculationServiceImpl.class);
     private static final WKTReader wktReader = new WKTReader();
     private static final Gson gson = new Gson();
 
@@ -100,19 +100,21 @@ public class IsochroneCalculationServiceImpl implements IsochroneCalculationServ
     public CompletableFuture<Map<String, Map<String, Integer>>> calculatePopulation(String id) {
         return Mono.just(id)
                 .map(UUID::fromString)
-                .flatMapIterable(isochroneDAO::getVoronoiIsochrone)
-                .collectMap(dto -> UUID.randomUUID().toString())
-                .flatMap(voronoiMap -> {
+                .map(isochroneDAO::getVoronoiIsochrone)
+                .filter(CollectionUtils::isNotEmpty)
+                .flatMap(isochrones -> {
+                    Map<String, IsochroneVoronoiDTO> voronoiMap = new HashMap<>();
+                    isochrones.forEach(dto -> voronoiMap.put(UUID.randomUUID().toString(), dto));
                     List<PopulationApiInputDTO> apiInput = new ArrayList<>();
                     Map<String, Map<String, Integer>> resultMap = new HashMap<>();
-                    voronoiMap.entrySet().forEach(entry -> {
+                    voronoiMap.forEach((key, value) -> {
                         PopulationApiInputDTO inputDTO = new PopulationApiInputDTO();
-                        inputDTO.setId(entry.getKey());
-                        inputDTO.setGeometry(entry.getValue().getGeom());
+                        inputDTO.setId(key);
+                        inputDTO.setGeometry(value.getGeom());
                         apiInput.add(inputDTO);
 
                         //init result map
-                        resultMap.computeIfAbsent(entry.getValue().getPointCoord(), s -> new HashMap<>());
+                        resultMap.computeIfAbsent(value.getPointCoord(), s -> new HashMap<>());
                     });
 
                     return HttpClient.create()

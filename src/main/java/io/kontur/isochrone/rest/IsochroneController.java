@@ -6,6 +6,9 @@ import io.kontur.isochrone.service.IsochroneCalculationService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import javax.inject.Inject;
@@ -26,7 +29,9 @@ import javax.ws.rs.core.Response;
 @Api(value = "Isochrone")
 @Path("isochrone")
 public class IsochroneController {
-    
+
+    private final static Logger LOG = LoggerFactory.getLogger(IsochroneController.class);
+
     private final IsochroneDAO dao;
     
     private final ExecutorService executor;
@@ -62,6 +67,7 @@ public class IsochroneController {
                             response.resume(r.data);
                         }
                     } else {
+                        LOG.error(e.getMessage(), e);
                         if (e.getCause() instanceof IllegalArgumentException) {
                             response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
                         } else {
@@ -88,6 +94,7 @@ public class IsochroneController {
                             response.resume(gson.toJson(r));
                         }
                     } else {
+                        LOG.error(e.getMessage(), e);
                         if (e.getCause() instanceof IllegalArgumentException) {
                             response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
                         } else {
