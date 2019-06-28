@@ -32,7 +32,7 @@
         <maven-failsafe-plugin.version>3.0.0-M1</maven-failsafe-plugin.version>
         <maven-assembly-plugin.version>3.1.0</maven-assembly-plugin.version>
         <jackson.version>2.9.5</jackson.version>
-        <postgresql.version>9.4-1206-jdbc41</postgresql.version>
+        <postgresql.version>42.2.6</postgresql.version>
         <junit.version>4.12</junit.version>
     </properties>
 
