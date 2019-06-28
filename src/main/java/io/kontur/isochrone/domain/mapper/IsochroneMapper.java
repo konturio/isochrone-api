@@ -96,7 +96,7 @@ public interface IsochroneMapper {
      */
     @Select("SELECT data1 || data2 as data " +
             "from (SELECT ST_AsMVT(q, 'isochrone') as data1 " +
-            "      from (SELECT ST_AsMVTGeom(ST_Force2D(ST_Transform(geom, 3857)), TileBBox(#{zoom}, #{x} ,#{y})) as g " +
+            "      from (SELECT ST_AsMVTGeom(ST_Force2D(ST_Transform(geom, 3857)), TileBBox(#{zoom}, #{x} ,#{y})) as g, min " +
             "            FROM isochrone_areas " +
             "            where isochrone_id = #{id} :: uuid) as q) as z, " +
             "     (SELECT ST_AsMVT(y, 'split') as data2 " +
