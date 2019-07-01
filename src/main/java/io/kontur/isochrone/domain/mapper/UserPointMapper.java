@@ -52,6 +52,14 @@ public interface UserPointMapper {
      * @param point point to generate
      * @return WKB
      */
-    @Select("select ST_AsBinary(ST_Collect(geom)) from (select distinct (dp.geom).geom from (select ST_DumpPoints(time_annotated_spanning_tree('SRID=4326;${point}'::geometry)) geom) as dp) as g;")
+    @Select("select ST_AsBinary(ST_Collect(geom)) " +
+            "from (select distinct (dp.geom).geom " +
+            "      from (select ST_DumpPoints(geom) geom " +
+            "            from (select s.geom " +
+            "                  from spanning_tree s, " +
+            "                       user_points u " +
+            "                  where s.point_id = u.id " +
+            "                    and st_intersects(u.geom, " +
+            "                                      'SRID=4326;${point}' :: geometry)) as t) as dp) as g")
     Object generateWKB(@Param("point") String point);
 }
