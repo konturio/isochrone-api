@@ -58,8 +58,9 @@ public interface IsochroneMapper {
             "where ST_EQUALS(points, 'SRID=4326;${points}'::geometry)" +
             "<if test='!(shape == null or shape == \"\")'>" +
             " and ST_EQUALS(shape, 'SRID=4326;${shape}'::geometry) " +
-            "</if>" +
-            "</script>")
+            "</if> " +
+            "limit 1" +
+            "</script>") //TODO getByGeometries and isochrone create should work in one transaction to prevent duplications
     Isochrone getByGeometries(@Param("points") String points, @Param("shape") String shape);
 
     /**
