@@ -6,8 +6,8 @@ jdbc:
   database:
     type: hikari
     autoCommit: false
-    maximumPoolSize: 4
-    minimumIdle: 0
+    maximumPoolSize: 10
+    minimumIdle: 3
 myBatis:
   datasource: database
 liquibase:
