@@ -99,17 +99,18 @@ public interface IsochroneMapper {
             "from (SELECT ST_AsMVT(q, 'isochrone') as data1 " +
             "      from (SELECT ST_AsMVTGeom((ST_Dump(ST_Force2D(ST_Transform(geom, 3857)))).geom, TileBBox(#{zoom}, #{x} ,#{y})) as g, min " +
             "            FROM isochrone_areas " +
-            "            where isochrone_id = #{id} :: uuid " +
-            "              and ST_INTERSECTS(geom, st_transform(TileBBox(#{zoom}, #{x} ,#{y}), 4326))) as q) as z," +
+            "            where isochrone_id = #{id} :: uuid) as q) as z, " +
             "     (SELECT ST_AsMVT(y, 'split') as data2 " +
             "      from (SELECT ST_AsMVTGeom((ST_Dump(ST_Force2D(ST_Transform(geom, 3857)))).geom, TileBBox(#{zoom}, #{x} ,#{y})) as g " +
-            "            from (select ST_Intersection(ST_MakeValid(ST_Force2D(ST_SetSRID(a.geom, 4326))), " +
-            "                                         ST_SetSRID(t.geom, 4326)) as geom " +
+            "            from (select ST_Intersection(ST_Intersection(ST_MakeValid(ST_Force2D(ST_SetSRID(a.geom, 4326))), tile.tile), " +
+            "                                         ST_Intersection(ST_SetSRID(t.geom, 4326), tile.tile)) as geom " +
             "                  from isochrone_voronoi t, " +
-            "                       isochrone_areas a " +
+            "                       isochrone_areas a, " +
+            "                       (select st_transform(TileBBox(#{zoom}, #{x} ,#{y}), 4326) as tile) as tile " +
             "                  where t.isochrone_id = #{id} :: uuid " +
             "                    and t.isochrone_id = a.isochrone_id " +
-            "                    and ST_INTERSECTS(a.geom, st_transform(TileBBox(#{zoom}, #{x} ,#{y}), 4326))) as z) as y) as r;")
+            "                    and ST_INTERSECTS(a.geom, tile.tile) " +
+            "                    and ST_INTERSECTS(ST_SetSRID(t.geom, 4326), tile.tile)) as z) as y) as r;")
     Tile getTileById(
             @Param("id") String id,
             @Param("zoom") Integer zoom,
