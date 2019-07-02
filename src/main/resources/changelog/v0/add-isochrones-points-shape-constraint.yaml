@@ -1,0 +1,16 @@
+## Database Changelog
+databaseChangeLog:
+- changeSet:
+    id: add-isochrones-points-shape-constraint
+    author: Alexander Zapasnik
+    preConditions:
+      onFail: MARK_RAN
+      tableExists:
+        tableName: isochrones
+    changes:
+    - sqlFile:
+        dbms: postgresql
+        encoding: utf8
+        path: sql/add-isochrones-points-shape-constraint.sql
+        relativeToChangelogFile: true
+        splitStatements: false

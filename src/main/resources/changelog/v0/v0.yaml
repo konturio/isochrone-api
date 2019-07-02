@@ -60,3 +60,6 @@ databaseChangeLog:
 - include:
     relativeToChangelogFile: true
     file: update-time-annotated-spanning-tree-function-v4.yaml
+- include:
+    relativeToChangelogFile: true
+    file: add-isochrones-points-shape-constraint.yaml
