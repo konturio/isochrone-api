@@ -1,0 +1,1 @@
+CREATE INDEX IF NOT EXISTS isochrone_voronoi_isochrone_id_idx ON isochrone_voronoi(isochrone_id);

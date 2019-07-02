@@ -66,3 +66,6 @@ databaseChangeLog:
 - include:
     relativeToChangelogFile: true
     file: add-isochrone-areas-geom-index.yaml
+- include:
+    relativeToChangelogFile: true
+    file: add-isochrone-voronoi-isochrone-id-index.yaml

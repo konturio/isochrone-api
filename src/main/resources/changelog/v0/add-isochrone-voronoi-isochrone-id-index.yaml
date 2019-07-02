@@ -1,0 +1,11 @@
+databaseChangeLog:
+- changeSet:
+    id: add-isochrone-voronoi-isochrone-id-index
+    author: Alexander Zapasnik
+    changes:
+    - sqlFile:
+        dbms: postgresql
+        encoding: utf8
+        path: sql/add_isochrone_voronoi_isochrone_id_index.sql
+        relativeToChangelogFile: true
+        splitStatements: false
