@@ -1,0 +1,1 @@
+create index isochrone_areas_geom_isochrone_id_idx on isochrone_areas using gist(geom, isochrone_id);

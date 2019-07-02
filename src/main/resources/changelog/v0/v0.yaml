@@ -63,3 +63,6 @@ databaseChangeLog:
 - include:
     relativeToChangelogFile: true
     file: add-isochrones-points-shape-constraint.yaml
+- include:
+    relativeToChangelogFile: true
+    file: add-isochrone-areas-geom-index.yaml
