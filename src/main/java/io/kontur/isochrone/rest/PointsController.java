@@ -5,6 +5,9 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.inject.Inject;
 import io.kontur.isochrone.dto.IsochroneDTO;
 import io.kontur.isochrone.service.IsochroneCalculationService;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import org.apache.commons.lang3.StringUtils;
 import org.glassfish.jersey.server.ManagedAsync;
 import org.locationtech.jts.io.ParseException;
@@ -23,6 +26,7 @@ import javax.ws.rs.core.Response;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 
+@Api(value = "Points")
 @Path("/points")
 public class PointsController {
 
@@ -44,7 +48,8 @@ public class PointsController {
     @ManagedAsync
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public void create(IsochroneDTO body, @Suspended AsyncResponse response) {
+    @ApiOperation(value = "Appends point to isochrone. Returns isochrone calculation status")
+    public void create(@ApiParam IsochroneDTO body, @Suspended AsyncResponse response) {
         try {
             //user input validation
             if (StringUtils.isNotBlank(body.getPoints())) {
@@ -86,7 +91,9 @@ public class PointsController {
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces("application/wkb")
     @Path("/wkb")
-    public void wkb(IsochroneDTO body, @Suspended AsyncResponse response) {
+    @ApiOperation(value = "Returns wkb spanning tree points as WKB binary format",
+            notes = "Returns nothing if spanning tree has not been calculated yet")
+    public void wkb(@ApiParam IsochroneDTO body, @Suspended AsyncResponse response) {
         try {
             //user input validation
             WKT_READER.read(body.getPoints());
