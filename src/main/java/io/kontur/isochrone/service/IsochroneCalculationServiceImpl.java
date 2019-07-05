@@ -7,7 +7,10 @@ import io.kontur.isochrone.config.IsochroneApiSettingsFactory;
 import io.kontur.isochrone.dao.IsochroneDAO;
 import io.kontur.isochrone.dao.UserPointDAO;
 import io.kontur.isochrone.domain.Isochrone;
-import io.kontur.isochrone.dto.*;
+import io.kontur.isochrone.dto.IsochroneDTO;
+import io.kontur.isochrone.dto.IsochroneVoronoiDTO;
+import io.kontur.isochrone.dto.PopulationApiInputDTO;
+import io.kontur.isochrone.dto.PopulationApiOutputDTO;
 import org.apache.commons.collections.CollectionUtils;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.GeometryCollection;
@@ -16,7 +19,10 @@ import org.locationtech.jts.io.WKTReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.FluxSink;
 import reactor.core.publisher.Mono;
+import reactor.core.publisher.UnicastProcessor;
+import reactor.core.scheduler.Scheduler;
 import reactor.core.scheduler.Schedulers;
 import reactor.netty.ByteBufFlux;
 import reactor.netty.http.client.HttpClient;
@@ -36,60 +42,81 @@ public class IsochroneCalculationServiceImpl implements IsochroneCalculationServ
     private final IsochroneDAO isochroneDAO;
     private final IsochroneApiSettingsFactory settingsFactory;
 
+    private static final UnicastProcessor<Isochrone> CALCULATION_PROCESSOR = UnicastProcessor.create();
+    private static final FluxSink<Isochrone> CALCULATION_SINK = CALCULATION_PROCESSOR
+            .sink(FluxSink.OverflowStrategy.BUFFER);
+
+    private final Scheduler isochroneCalculationScheduler = Schedulers.newParallel("isochrone-calc", 5);
+    //TODO get parallelism level either from config file or half number of hikariCP connections
+
     @Inject
     public IsochroneCalculationServiceImpl(UserPointDAO userPointDAO, IsochroneDAO isochroneDAO,
                                            IsochroneApiSettingsFactory settingsFactory) {
         this.userPointDAO = userPointDAO;
         this.isochroneDAO = isochroneDAO;
         this.settingsFactory = settingsFactory;
-    }
 
-    public Isochrone obtainIsochrone(IsochroneDTO isochroneDTO) {
-        if (isochroneDTO.getId() != null) {
-            Optional<Isochrone> existingIsochrone = isochroneDAO.getById(isochroneDTO.getId());
-            if (existingIsochrone.isPresent()) {
-                return existingIsochrone.get();
-            }
-        }
-        Optional<Isochrone> existingIsochrone = isochroneDAO
-                .getByGeometries(isochroneDTO.getPoints(), isochroneDTO.getShape());
-        if (existingIsochrone.isPresent()) {
-            return existingIsochrone.get();
-        }
-
-        Isochrone isochrone = isochroneDAO.create(isochroneDTO);
-        calculate(isochrone);
-        return isochrone;
-    }
-
-    private void calculate(Isochrone isochrone) {
-        Mono.just(isochrone)
-                .filter(Isochrone::isNew)
-                .flatMapIterable(ischrn -> {
+        CALCULATION_PROCESSOR
+                .publishOn(Schedulers.elastic())
+                .log()
+                .map(ischrn -> {
                     try {
                         Geometry points = wktReader.read(ischrn.getPoints());
                         if (points instanceof GeometryCollection) {
-                            List<Tuple2<Isochrone, Geometry>> result = new ArrayList<>();
+                            Tuple2<Isochrone, List<Geometry>> result = Tuples.of(ischrn, new ArrayList<>());
                             for (int i = 0; i < points.getNumGeometries(); i++) {
-                                result.add(Tuples.of(ischrn, points.getGeometryN(i)));
+                                result.getT2().add(points.getGeometryN(i));
                             }
                             return result;
                         } else {
-                            return Collections.singletonList(Tuples.of(ischrn, points));
+                            return Tuples.of(ischrn, Collections.singletonList(points));
                         }
                     } catch (ParseException e) {
                         LOG.error(e.getMessage(), e);
-                        return Collections.emptyList();
+                        return Tuples.of(ischrn, Collections.emptyList());
                     }
                 })
-                .parallel()
-                .runOn(Schedulers.parallel())
-                .doOnNext(t -> userPointDAO.generateSpanningTree(t.getT2().toText()))
-                .sequential()
-                .last()
-                .map(Tuple2::getT1)
+                .flatMap(t -> {
+                    if (CollectionUtils.isNotEmpty(t.getT2())) {
+                        return Mono.just(t)
+                                .flatMapIterable(Tuple2::getT2)
+                                .cast(Geometry.class)
+                                .parallel()
+                                .runOn(isochroneCalculationScheduler)
+                                .doOnNext(o -> userPointDAO.generateSpanningTree(o.toText()))
+                                .sequential()
+                                .last()
+                                .map(geometry -> t.getT1());
+                    } else {
+                        return Mono.just(t.getT1());
+                    }
+                })
+                .publishOn(isochroneCalculationScheduler)
                 .doOnNext(isochroneDAO::calculateIsochrone)
                 .subscribe();
+    }
+
+    public Isochrone obtainIsochrone(IsochroneDTO isochroneDTO) {
+        Isochrone isochrone = null;
+
+        if (isochroneDTO.getId() != null) {
+            isochrone = isochroneDAO.getById(isochroneDTO.getId())
+                    .orElse(null);
+        }
+
+        if (isochrone == null) {
+            isochrone = isochroneDAO.getByGeometries(isochroneDTO.getPoints(), isochroneDTO.getShape())
+                    .orElse(null);
+        }
+
+        if (isochrone == null) {
+            isochrone = isochroneDAO.create(isochroneDTO);
+        }
+
+        if (!isochrone.isCalculated()) {
+            CALCULATION_SINK.next(isochrone);
+        }
+        return isochrone;
     }
 
     public byte[] calculateWKB(IsochroneDTO isochroneDTO) {
@@ -144,7 +171,8 @@ public class IsochroneCalculationServiceImpl implements IsochroneCalculationServ
                                     IsochroneVoronoiDTO isochroneVoronoiDTO = voronoiMap.get(dto.getId());
                                     if (isochroneVoronoiDTO != null) {
                                         resultMap.computeIfPresent(isochroneVoronoiDTO.getPointCoord(), (k, v) -> {
-                                            v.put(String.valueOf(isochroneVoronoiDTO.getMin()), dto.getStatistic().getPopulation());
+                                            v.put(String.valueOf(isochroneVoronoiDTO.getMin()),
+                                                    dto.getStatistic().getPopulation());
                                             return v;
                                         });
                                     }

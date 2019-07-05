@@ -14,17 +14,6 @@ import static org.mockito.Mockito.*;
 public class UserPointDAOTest {
 
     @Test
-    public void createTest() {
-        UserPointMapper mapper = mock(UserPointMapper.class);
-        UserPointDAO dao = new UserPointDAO(mapper);
-        UserPoint userPoint = dao.create("POINT(0 1)");
-        assertNotNull(userPoint);
-        assertEquals("POINT(0 1)", userPoint.getGeom());
-        assertFalse(userPoint.isCalculated());
-        Mockito.verify(mapper, times(1)).create(userPoint);
-    }
-
-    @Test
     public void existingPointTest() {
         UserPoint userPoint = new UserPoint();
         userPoint.setId(UUID.randomUUID());

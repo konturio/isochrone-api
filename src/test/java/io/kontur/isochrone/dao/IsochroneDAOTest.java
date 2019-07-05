@@ -26,7 +26,6 @@ public class IsochroneDAOTest {
         Isochrone isochrone = dao.create(dto);
         assertEquals(dto.getShape(), isochrone.getShape());
         assertEquals(dto.getPoints(), isochrone.getPoints());
-        assertTrue(isochrone.isNew());
         assertFalse(isochrone.isCalculated());
         Mockito.verify(mapper, times(1)).create(isochrone);
     }

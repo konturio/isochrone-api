@@ -64,17 +64,11 @@ public class IsochroneDAO {
      * @return created isochrone
      */
     public Isochrone create(IsochroneDTO isochroneDTO) {
-        if (isochroneDTO.getId() == null) {
-            Isochrone isochrone = new Isochrone();
-            isochrone.setPoints(Encoding.encodeSql(isochroneDTO.getPoints()));
-            isochrone.setShape(Encoding.encodeSql(isochroneDTO.getShape()));
-            mapper.create(isochrone);
-            isochrone.setNew(true); //newly created isochrones should be calculated
-            return isochrone;
-        } else {
-            //TODO add Isochrone update
-            return null;
-        }
+        Isochrone isochrone = new Isochrone();
+        isochrone.setPoints(Encoding.encodeSql(isochroneDTO.getPoints()));
+        isochrone.setShape(Encoding.encodeSql(isochroneDTO.getShape()));
+        mapper.create(isochrone);
+        return isochrone;
     }
 
     /**
@@ -83,9 +77,12 @@ public class IsochroneDAO {
      * @param isochrone isochrone to calculate
      */
     public void calculateIsochrone(Isochrone isochrone) {
-        mapper.calculateIsochrones(isochrone.getId());
-        mapper.generateVoronoiPolygons(isochrone.getId());
-        mapper.markIsochroneCalculated(isochrone.getId());
+        Isochrone forUpdate = mapper.getForUpdate(isochrone.getId());
+        if (forUpdate != null && !forUpdate.isCalculated()) {
+            mapper.calculateIsochrones(forUpdate.getId());
+            mapper.generateVoronoiPolygons(forUpdate.getId());
+            mapper.markIsochroneCalculated(forUpdate.getId());
+        }
     }
 
     /**

@@ -74,7 +74,6 @@ public class IsochroneCalculationServiceImplTest {
         Isochrone expectedResult = new Isochrone();
         expectedResult.setPoints(dto.getPoints());
         expectedResult.setShape(dto.getShape());
-        expectedResult.setNew(true);
 
         IsochroneDAO isochroneDAO = mock(IsochroneDAO.class);
         when(isochroneDAO.getById(any())).thenReturn(Optional.empty());
