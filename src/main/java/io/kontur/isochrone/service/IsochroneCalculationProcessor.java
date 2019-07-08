@@ -38,7 +38,6 @@ public class IsochroneCalculationProcessor implements Provider<FluxSink<Isochron
     private final UserPointDAO userPointDAO;
     private final IsochroneDAO isochroneDAO;
 
-
     @Inject
     public IsochroneCalculationProcessor(UserPointDAO userPointDAO, IsochroneDAO isochroneDAO) {
         this.userPointDAO = userPointDAO;
