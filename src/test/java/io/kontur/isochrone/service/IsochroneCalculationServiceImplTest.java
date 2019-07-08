@@ -5,6 +5,8 @@ import io.kontur.isochrone.dao.IsochroneDAO;
 import io.kontur.isochrone.dao.UserPointDAO;
 import io.kontur.isochrone.domain.Isochrone;
 import io.kontur.isochrone.dto.IsochroneDTO;
+import org.junit.After;
+import org.junit.BeforeClass;
 import org.junit.Test;
 import org.mockito.Mockito;
 
@@ -13,11 +15,28 @@ import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
 import static org.mockito.Matchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 public class IsochroneCalculationServiceImplTest {
+
+    private static IsochroneDAO isochroneDAO;
+    private static UserPointDAO userPointDAO;
+    private static IsochroneCalculationServiceImpl calculationService;
+
+    @BeforeClass
+    public static void init() {
+        isochroneDAO = mock(IsochroneDAO.class);
+        userPointDAO = mock(UserPointDAO.class);
+        calculationService = new IsochroneCalculationServiceImpl(
+                userPointDAO, isochroneDAO, new IsochroneApiSettingsFactory(),
+                new IsochroneCalculationProcessor(userPointDAO, isochroneDAO).get());
+    }
+
+    @After
+    public void cleanup() {
+        Mockito.reset(isochroneDAO);
+        Mockito.reset(userPointDAO);
+    }
 
     @Test
     public void obtainIsochroneByIdTest() {
@@ -27,14 +46,11 @@ public class IsochroneCalculationServiceImplTest {
         dto.setId(uuid);
 
         Isochrone expectedResult = new Isochrone();
+        expectedResult.setCalculated(true);
 
-        IsochroneDAO isochroneDAO = mock(IsochroneDAO.class);
         when(isochroneDAO.getById(uuid)).thenReturn(Optional.of(expectedResult));
 
-        IsochroneCalculationServiceImpl service = new IsochroneCalculationServiceImpl(
-                mock(UserPointDAO.class), isochroneDAO, new IsochroneApiSettingsFactory());
-
-        Isochrone isochrone = service.obtainIsochrone(dto);
+        Isochrone isochrone = calculationService.obtainIsochrone(dto);
 
         assertEquals(expectedResult, isochrone);
         Mockito.verify(isochroneDAO, times(1)).getById(any());
@@ -50,14 +66,10 @@ public class IsochroneCalculationServiceImplTest {
 
         Isochrone expectedResult = new Isochrone();
 
-        IsochroneDAO isochroneDAO = mock(IsochroneDAO.class);
         when(isochroneDAO.getById(any())).thenReturn(Optional.empty());
         when(isochroneDAO.getByGeometries(dto.getPoints(), dto.getShape())).thenReturn(Optional.of(expectedResult));
 
-        IsochroneCalculationServiceImpl service = new IsochroneCalculationServiceImpl(mock(UserPointDAO.class),
-                isochroneDAO, new IsochroneApiSettingsFactory());
-
-        Isochrone isochrone = service.obtainIsochrone(dto);
+        Isochrone isochrone = calculationService.obtainIsochrone(dto);
 
         assertEquals(expectedResult, isochrone);
         Mockito.verify(isochroneDAO, times(0)).getById(any());
@@ -75,17 +87,11 @@ public class IsochroneCalculationServiceImplTest {
         expectedResult.setPoints(dto.getPoints());
         expectedResult.setShape(dto.getShape());
 
-        IsochroneDAO isochroneDAO = mock(IsochroneDAO.class);
         when(isochroneDAO.getById(any())).thenReturn(Optional.empty());
         when(isochroneDAO.getByGeometries(any(), any())).thenReturn(Optional.empty());
         when(isochroneDAO.create(dto)).thenReturn(expectedResult);
 
-        UserPointDAO userPointDAO = mock(UserPointDAO.class);
-
-        IsochroneCalculationServiceImpl service = new IsochroneCalculationServiceImpl(userPointDAO,
-                isochroneDAO, new IsochroneApiSettingsFactory());
-
-        Isochrone isochrone = service.obtainIsochrone(dto);
+        Isochrone isochrone = calculationService.obtainIsochrone(dto);
 
         Thread.sleep(100);
 
