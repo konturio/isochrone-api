@@ -26,7 +26,6 @@ public class IsochroneDAOTest {
         Isochrone isochrone = dao.create(dto);
         assertEquals(dto.getShape(), isochrone.getShape());
         assertEquals(dto.getPoints(), isochrone.getPoints());
-        assertTrue(isochrone.isNew());
         assertFalse(isochrone.isCalculated());
         Mockito.verify(mapper, times(1)).create(isochrone);
     }
@@ -65,12 +64,14 @@ public class IsochroneDAOTest {
     }
 
     @Test
-    public void calculateIsochroneTest() {
-        IsochroneMapper mapper = mock(IsochroneMapper.class);
-        IsochroneDAO dao = new IsochroneDAO(mapper);
+    public void calculateIsochroneTest() throws InterruptedException {
         Isochrone isochrone = new Isochrone();
         isochrone.setId(UUID.randomUUID());
+        IsochroneMapper mapper = mock(IsochroneMapper.class);
+        when(mapper.getForUpdate(isochrone.getId())).thenReturn(isochrone);
+        IsochroneDAO dao = new IsochroneDAO(mapper);
         dao.calculateIsochrone(isochrone);
+        Thread.sleep(100);
         Mockito.verify(mapper, times(1)).calculateIsochrones(isochrone.getId());
         Mockito.verify(mapper, times(1)).markIsochroneCalculated(isochrone.getId());
     }

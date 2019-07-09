@@ -2,27 +2,16 @@ package io.kontur.isochrone.dao;
 
 import io.kontur.isochrone.domain.UserPoint;
 import io.kontur.isochrone.domain.mapper.UserPointMapper;
+import io.kontur.isochrone.utils.Encoding;
 import org.junit.Test;
 import org.mockito.Mockito;
 
 import java.util.UUID;
 
-import static org.junit.Assert.*;
 import static org.mockito.Matchers.any;
 import static org.mockito.Mockito.*;
 
 public class UserPointDAOTest {
-
-    @Test
-    public void createTest() {
-        UserPointMapper mapper = mock(UserPointMapper.class);
-        UserPointDAO dao = new UserPointDAO(mapper);
-        UserPoint userPoint = dao.create("POINT(0 1)");
-        assertNotNull(userPoint);
-        assertEquals("POINT(0 1)", userPoint.getGeom());
-        assertFalse(userPoint.isCalculated());
-        Mockito.verify(mapper, times(1)).create(userPoint);
-    }
 
     @Test
     public void existingPointTest() {
@@ -44,9 +33,13 @@ public class UserPointDAOTest {
     @Test
     public void calculatePointTest() {
         String point = "POINT(0 1)";
+        UserPoint userPoint = new UserPoint();
+        userPoint.setGeom(Encoding.encodeSql(point));
+        userPoint.setId(UUID.randomUUID());
 
         UserPointMapper mapper = mock(UserPointMapper.class);
         when(mapper.getByGeometry(point)).thenReturn(null);
+        when(mapper.getForUpdate(any())).thenReturn(userPoint);
 
         UserPointDAO userPointDAO = new UserPointDAO(mapper);
         userPointDAO.generateSpanningTree(point);

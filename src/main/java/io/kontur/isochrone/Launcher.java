@@ -1,10 +1,7 @@
 package io.kontur.isochrone;
 
 import io.bootique.Bootique;
-import io.kontur.isochrone.config.ApplicationModule;
-import io.kontur.isochrone.config.MyBatisModule;
-import io.kontur.isochrone.config.SwaggerUIModule;
-import io.kontur.isochrone.config.WebServerModule;
+import io.kontur.isochrone.config.*;
 
 /**
  * This class prepares and launches the application.
@@ -20,6 +17,7 @@ public class Launcher {
                 .module(WebServerModule.class)
                 .module(SwaggerUIModule.class)
                 .module(MyBatisModule.class)
+                .module(IsochroneCalculationModule.class)
                 .exec()
                 .exit();
     }

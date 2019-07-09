@@ -7,6 +7,7 @@ import io.bootique.annotation.BQConfigProperty;
 public class IsochroneApiSettingsFactory {
 
     private String populationAPI;
+    private Integer calculationWorkersNumber = 1;
 
     @BQConfigProperty
     public String getPopulationAPI() {
@@ -15,5 +16,14 @@ public class IsochroneApiSettingsFactory {
 
     public void setPopulationAPI(String populationAPI) {
         this.populationAPI = populationAPI;
+    }
+
+    public Integer getCalculationWorkersNumber() {
+        return calculationWorkersNumber;
+    }
+
+    @BQConfigProperty
+    public void setCalculationWorkersNumber(Integer calculationWorkersNumber) {
+        this.calculationWorkersNumber = calculationWorkersNumber;
     }
 }

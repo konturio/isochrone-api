@@ -5,8 +5,6 @@ import io.kontur.isochrone.domain.mapper.UserPointMapper;
 import io.kontur.isochrone.utils.Encoding;
 import org.apache.commons.lang3.StringUtils;
 import org.mybatis.guice.transactional.Transactional;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import javax.inject.Inject;
 
@@ -14,8 +12,6 @@ import javax.inject.Inject;
  * Data access object for user points and spanning trees generation.
  */
 public class UserPointDAO {
-
-    private final Logger LOG = LoggerFactory.getLogger(UserPointDAO.class);
 
     private final UserPointMapper mapper;
 
@@ -31,19 +27,11 @@ public class UserPointDAO {
      * @return point
      */
     @Transactional
-    public UserPoint create(String geometry) {
-        if (StringUtils.isBlank(geometry)) {
-            return null;
-        }
-        try {
-            UserPoint userPoint = new UserPoint();
-            userPoint.setGeom(Encoding.encodeSql(geometry));
-            mapper.create(userPoint);
-            return userPoint;
-        } catch (Exception e) {
-            LOG.error(e.getMessage(), e);
-            throw e;
-        }
+    private UserPoint create(String geometry) {
+        UserPoint userPoint = new UserPoint();
+        userPoint.setGeom(Encoding.encodeSql(geometry));
+        mapper.create(userPoint);
+        return userPoint;
     }
 
     /**
@@ -55,24 +43,20 @@ public class UserPointDAO {
         if (StringUtils.isBlank(geometry)) {
             return;
         }
-
         UserPoint userPoint = mapper.getByGeometry(Encoding.encodeSql(geometry));
-        if (userPoint != null) {
-            //point exists, so calculation either started or done.
-            return;
+        if (userPoint == null) {
+            userPoint = create(geometry);
         }
-        UserPoint point = create(geometry);
-        generateTree(point);
+        generateTree(userPoint);
     }
 
     @Transactional
     private void generateTree(UserPoint point) {
-        try {
-            mapper.generateSpanningTree(point.getId());
-            mapper.markPointCalculated(point.getId());
-        } catch (Exception e) {
-            LOG.error(e.getMessage(), e);
-            throw e;
+        //lock point for update. If point is not returned, then it is already locked by other process.
+        UserPoint pointForUpdate = mapper.getForUpdate(point.getId());
+        if (pointForUpdate != null && !pointForUpdate.isCalculated()) {
+            mapper.generateSpanningTree(pointForUpdate.getId());
+            mapper.markPointCalculated(pointForUpdate.getId());
         }
     }
 

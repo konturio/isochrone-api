@@ -1,15 +1,17 @@
 package io.kontur.isochrone;
 
+import io.bootique.BQRuntime;
+import io.bootique.test.junit.BQTestFactory;
+import io.kontur.isochrone.config.ApplicationModule;
+import io.kontur.isochrone.config.IsochroneCalculationModule;
+import io.kontur.isochrone.config.MyBatisModule;
+import org.apache.ibatis.session.SqlSessionFactory;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
-import io.bootique.BQRuntime;
-import io.bootique.test.junit.BQTestFactory;
-import io.kontur.isochrone.config.ApplicationModule;
-import io.kontur.isochrone.config.MyBatisModule;
-import org.apache.ibatis.session.SqlSessionFactory;
-import static org.junit.Assert.*;
+
+import static org.junit.Assert.assertNotNull;
 
 public class LauncherIT {
     
@@ -24,6 +26,7 @@ public class LauncherIT {
                 .autoLoadModules()
                 .module(ApplicationModule.class)
                 .module(MyBatisModule.class)
+                .module(IsochroneCalculationModule.class)
                 .createRuntime();
         runtime.run();
     }
@@ -43,7 +46,6 @@ public class LauncherIT {
     @Test
     public void testAreaMapper() {
         SqlSessionFactory sf = runtime.getInstance(SqlSessionFactory.class);
-        
     }
 
 }

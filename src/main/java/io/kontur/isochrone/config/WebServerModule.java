@@ -43,10 +43,8 @@ public class WebServerModule extends ConfigModule {
                     ) != null)
                 .addResource(RootController.class)
                 .addResource(IsochroneController.class)
-                .addResource(PointsController.class)
-                ;
+                .addResource(PointsController.class);
 
-        binder.bind(IsochroneCalculationService.class).to(IsochroneCalculationServiceImpl.class).in(Singleton.class);
     }
     
 }

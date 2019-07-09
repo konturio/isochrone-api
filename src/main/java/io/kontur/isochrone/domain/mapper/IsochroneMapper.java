@@ -47,6 +47,25 @@ public interface IsochroneMapper {
     Isochrone getById(UUID id);
 
     /**
+     * Returns isochrone by its id and locks it for update
+     *
+     * @param id isochrone id
+     * @return selected isochrone object
+     */
+    @Select("select id, is_calculated as isCalculated, ST_AsText(points) as points, ST_AsText(shape) as shape from isochrones " +
+            "where id = #{id} and is_calculated = false FOR UPDATE SKIP LOCKED")
+    Isochrone getForUpdate(UUID id);
+
+    /**
+     * Returns not calculated isochrones
+     *
+     * @return selected isochrone objects
+     */
+    @Select("select id, is_calculated as isCalculated, ST_AsText(points) as points, ST_AsText(shape) as shape from isochrones " +
+            "where is_calculated = false")
+    List<Isochrone> getNotCalculated();
+
+    /**
      * Returns isochrone with the same geometry and shape
      *
      * @param points Point or Multipoint WKT geometry

@@ -32,7 +32,7 @@ public class IsochroneCalculationServiceImplIt extends ApplicationServerIT {
         UserPointDAO userPointDAO = mock(UserPointDAO.class);
 
         IsochroneCalculationServiceImpl service = new IsochroneCalculationServiceImpl(userPointDAO,
-                isochroneDAO, runtime.getInstance(IsochroneApiSettingsFactory.class));
+                isochroneDAO, runtime.getInstance(IsochroneApiSettingsFactory.class), null);
 
         Map<String, Map<String, Integer>> result = service.calculatePopulation(uuid.toString()).join();
         assertEquals(1, result.size());

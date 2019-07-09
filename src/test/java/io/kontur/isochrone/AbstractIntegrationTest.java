@@ -2,7 +2,6 @@ package io.kontur.isochrone;
 
 import io.bootique.BQRuntime;
 import io.bootique.test.junit.BQTestFactory;
-import io.kontur.isochrone.config.ApplicationModule;
 import io.kontur.isochrone.config.MyBatisModule;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
@@ -19,7 +18,6 @@ public abstract class AbstractIntegrationTest {
     public static void setUp() {
         runtime = testFactory.app("--config=src/test/resources/config.yaml", "-u")
                 .autoLoadModules()
-                .module(ApplicationModule.class)
                 .module(MyBatisModule.class)
                 .createRuntime();
         runtime.run();

@@ -12,7 +12,6 @@ public class Isochrone {
     private boolean isCalculated;
     private String points;
     private String shape;
-    private boolean isNew;
 
     public UUID getId() {
         return id;
@@ -44,14 +43,5 @@ public class Isochrone {
 
     public void setShape(String shape) {
         this.shape = shape;
-    }
-
-    @Transient
-    public boolean isNew() {
-        return isNew;
-    }
-
-    public void setNew(boolean aNew) {
-        isNew = aNew;
     }
 }

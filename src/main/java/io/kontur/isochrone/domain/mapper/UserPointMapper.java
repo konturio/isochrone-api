@@ -29,6 +29,16 @@ public interface UserPointMapper {
             "where ST_EQUALS(geom, 'SRID=4326;${value}'::geometry)")
     UserPoint getByGeometry(String geom);
 
+
+    /**
+     * Retrieves point and locks it for update operation
+     *
+     * @param id point id
+     */
+    @Select("select id, is_calculated as isCalculated, ST_AsText(geom) as geom from user_points " +
+            "where id = #{id} and is_calculated = false FOR UPDATE SKIP LOCKED")
+    UserPoint getForUpdate(UUID id);
+
     /**
      * Starts spanning tree calculation
      *
