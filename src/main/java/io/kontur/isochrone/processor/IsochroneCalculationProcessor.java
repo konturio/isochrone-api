@@ -1,7 +1,8 @@
-package io.kontur.isochrone.service;
+package io.kontur.isochrone.processor;
 
 import com.google.inject.Inject;
 import com.google.inject.Provider;
+import io.kontur.isochrone.config.IsochroneApiSettingsFactory;
 import io.kontur.isochrone.dao.IsochroneDAO;
 import io.kontur.isochrone.dao.UserPointDAO;
 import io.kontur.isochrone.domain.Isochrone;
@@ -12,6 +13,7 @@ import org.locationtech.jts.io.ParseException;
 import org.locationtech.jts.io.WKTReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.FluxSink;
 import reactor.core.publisher.Mono;
 import reactor.core.publisher.UnicastProcessor;
@@ -24,27 +26,35 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Calculates isochrones.
+ * <br/>
+ * Initializes calculation {@link UnicastProcessor} and provides a {@link FluxSink}
+ */
 public class IsochroneCalculationProcessor implements Provider<FluxSink<Isochrone>> {
 
     private static final Logger LOG = LoggerFactory.getLogger(IsochroneCalculationProcessor.class);
-    private static final WKTReader wktReader = new WKTReader();
-    private static final Scheduler isochroneCalculationScheduler = Schedulers.newParallel("isochrone-calc", 5);
-    //TODO get parallelism level either from config file or half number of hikariCP connections
-
     private static final UnicastProcessor<Isochrone> CALCULATION_PROCESSOR = UnicastProcessor.create();
 
     private static FluxSink<Isochrone> calculationSink = null;
 
+    private final WKTReader wktReader = new WKTReader();
     private final UserPointDAO userPointDAO;
     private final IsochroneDAO isochroneDAO;
+    private final IsochroneApiSettingsFactory config;
 
     @Inject
-    public IsochroneCalculationProcessor(UserPointDAO userPointDAO, IsochroneDAO isochroneDAO) {
+    public IsochroneCalculationProcessor(UserPointDAO userPointDAO, IsochroneDAO isochroneDAO,
+                                         IsochroneApiSettingsFactory config) {
         this.userPointDAO = userPointDAO;
         this.isochroneDAO = isochroneDAO;
+        this.config = config;
     }
 
-    private void init(UserPointDAO userPointDAO, IsochroneDAO isochroneDAO) {
+    private void init() {
+        Scheduler isochroneCalculationScheduler = Schedulers
+                .newParallel("isochrone-calc", config.getCalculationWorkersNumber());
+
         CALCULATION_PROCESSOR
                 .publishOn(Schedulers.elastic())
                 .map(ischrn -> {
@@ -74,13 +84,19 @@ public class IsochroneCalculationProcessor implements Provider<FluxSink<Isochron
                                 .doOnNext(o -> userPointDAO.generateSpanningTree(o.toText()))
                                 .sequential()
                                 .last()
-                                .map(geometry -> t.getT1());
+                                .map(geometry -> t.getT1())
+                                .doOnError(e -> LOG.error(e.getMessage(), e))
+                                .onErrorResume(e -> Mono.empty());
                     } else {
                         return Mono.just(t.getT1());
                     }
                 })
-                .publishOn(isochroneCalculationScheduler)
+                .parallel()
+                .runOn(isochroneCalculationScheduler)
                 .doOnNext(isochroneDAO::calculateIsochrone)
+                .sequential()
+                .doOnError(e -> LOG.error(e.getMessage(), e))
+                .onErrorResume(e -> Flux.empty())
                 .subscribe();
     }
 
@@ -89,7 +105,7 @@ public class IsochroneCalculationProcessor implements Provider<FluxSink<Isochron
         if (calculationSink == null) {
             synchronized (this) {
                 if (calculationSink == null) {
-                    init(userPointDAO, isochroneDAO);
+                    init();
                     calculationSink = CALCULATION_PROCESSOR.sink(FluxSink.OverflowStrategy.BUFFER);
                 }
             }

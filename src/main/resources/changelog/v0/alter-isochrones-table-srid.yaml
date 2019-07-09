@@ -1,0 +1,11 @@
+databaseChangeLog:
+- changeSet:
+    id: alter-isochrones-table-srid
+    author: Alexander Zapasnik
+    changes:
+    - sqlFile:
+        dbms: postgresql
+        encoding: utf8
+        path: sql/alter-isochrones-table-srid.sql
+        relativeToChangelogFile: true
+        splitStatements: false

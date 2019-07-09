@@ -1,0 +1,11 @@
+databaseChangeLog:
+- changeSet:
+    id: add-user-points-unique-constraints
+    author: Alexander Zapasnik
+    changes:
+    - sqlFile:
+        dbms: postgresql
+        encoding: utf8
+        path: sql/add-user-points-unique-constraint.sql
+        relativeToChangelogFile: true
+        splitStatements: false

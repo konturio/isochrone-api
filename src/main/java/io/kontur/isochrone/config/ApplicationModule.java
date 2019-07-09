@@ -5,8 +5,10 @@ import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import io.bootique.BQCoreModule;
 import io.bootique.ConfigModule;
+import io.bootique.command.CommandDecorator;
 import io.bootique.config.ConfigurationFactory;
 import io.bootique.jetty.command.ServerCommand;
+import io.kontur.isochrone.command.CalculationRestartCommand;
 
 /**
  * Contains bindings for production dependencies.
@@ -22,13 +24,19 @@ public class ApplicationModule extends ConfigModule {
 
     @Override
     public void configure(Binder binder) {
+        CommandDecorator commandDecorator = CommandDecorator.builder().alsoRun(CalculationRestartCommand.class).build();
+
         BQCoreModule.extend(binder)
                 .addConfig("classpath:config.yaml")
                 .declareVar("jdbc.database.jdbcUrl", "DB_URL")
                 .declareVar("jdbc.database.username", "DB_USER")
                 .declareVar("jdbc.database.password", "DB_PASSWORD")
+                .declareVar("jdbc.database.maximumPoolSize", "DB_MAX_POOL_SIZE")
                 .declareVar("isochrone-api.populationAPI", "POPULATION_API")
-                .setDefaultCommand(ServerCommand.class);
+                .declareVar("isochrone-api.calculationWorkersNumber", "CALCULATION_WORKERS_NUMBER")
+                .addCommand(CalculationRestartCommand.class)
+                .setDefaultCommand(ServerCommand.class)
+                .decorateCommand(ServerCommand.class, commandDecorator);
     }
 
 

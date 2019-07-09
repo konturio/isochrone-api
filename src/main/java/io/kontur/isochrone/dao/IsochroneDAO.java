@@ -99,6 +99,15 @@ public class IsochroneDAO {
     }
 
     /**
+     * Returns not calculated isochrones
+     *
+     * @return selected isochrone objects
+     */
+    public List<Isochrone> getNotCalculated() {
+        return mapper.getNotCalculated();
+    }
+
+    /**
      * Calculates intersection between voronoi and isochrone areas
      *
      * @param id isochrone id

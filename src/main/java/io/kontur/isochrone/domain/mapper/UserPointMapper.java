@@ -36,7 +36,7 @@ public interface UserPointMapper {
      * @param id point id
      */
     @Select("select id, is_calculated as isCalculated, ST_AsText(geom) as geom from user_points " +
-            "where id = #{id} FOR UPDATE SKIP LOCKED")
+            "where id = #{id} and is_calculated = false FOR UPDATE SKIP LOCKED")
     UserPoint getForUpdate(UUID id);
 
     /**

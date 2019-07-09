@@ -5,7 +5,7 @@ import com.google.inject.Singleton;
 import com.google.inject.TypeLiteral;
 import io.bootique.ConfigModule;
 import io.kontur.isochrone.domain.Isochrone;
-import io.kontur.isochrone.service.IsochroneCalculationProcessor;
+import io.kontur.isochrone.processor.IsochroneCalculationProcessor;
 import io.kontur.isochrone.service.IsochroneCalculationService;
 import io.kontur.isochrone.service.IsochroneCalculationServiceImpl;
 import reactor.core.publisher.FluxSink;
