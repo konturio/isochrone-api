@@ -105,7 +105,11 @@ public class PointsController {
         CompletableFuture.supplyAsync(() -> calculationService.calculateWKB(body), executor)
                 .whenComplete((r, e) -> {
                     if (e == null) {
-                        response.resume(r);
+                        if (r == null) {
+                            response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
+                        } else {
+                            response.resume(r);
+                        }
                     } else {
                         LOG.error(e.getMessage(), e);
                         if (e.getCause() instanceof IllegalArgumentException) {
