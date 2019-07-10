@@ -1,0 +1,11 @@
+databaseChangeLog:
+- changeSet:
+    id: calculate-isochrones-dumppoints-v3
+    author: Alexander Zapasnik
+    changes:
+    - sqlFile:
+        dbms: postgresql
+        encoding: utf8
+        path: sql/calculate_isochrones_dumppoints_v3.sql
+        relativeToChangelogFile: true
+        splitStatements: false

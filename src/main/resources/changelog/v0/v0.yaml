@@ -78,3 +78,6 @@ databaseChangeLog:
 - include:
     relativeToChangelogFile: true
     file: alter-isochrones-table-srid.yaml
+- include:
+    relativeToChangelogFile: true
+    file: calculate-isochrones-dumppoints-v3.yaml
