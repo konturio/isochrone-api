@@ -1,5 +1,6 @@
 package io.kontur.isochrone.dao;
 
+
 import io.kontur.isochrone.domain.Isochrone;
 import io.kontur.isochrone.domain.Tile;
 import io.kontur.isochrone.domain.mapper.IsochroneMapper;
@@ -8,12 +9,11 @@ import io.kontur.isochrone.dto.IsochroneVoronoiDTO;
 import io.kontur.isochrone.utils.Encoding;
 import org.apache.commons.lang3.StringUtils;
 import org.mybatis.guice.transactional.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.inject.Inject;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 /**
  * Data access object for isochrone-related data.
@@ -23,6 +23,7 @@ import java.util.UUID;
 @Transactional
 public class IsochroneDAO {
 
+    private static final Logger LOG = LoggerFactory.getLogger(IsochroneDAO.class);
     private final IsochroneMapper mapper;
 
     @Inject
@@ -79,9 +80,12 @@ public class IsochroneDAO {
     public void calculateIsochrone(Isochrone isochrone) {
         Isochrone forUpdate = mapper.getForUpdate(isochrone.getId());
         if (forUpdate != null && !forUpdate.isCalculated()) {
+            long start = new Date().getTime();
             mapper.calculateIsochrones(forUpdate.getId());
             mapper.generateVoronoiPolygons(forUpdate.getId());
             mapper.markIsochroneCalculated(forUpdate.getId());
+            long finish =  new Date().getTime();
+            LOG.info("Isochrone calculation is done. '{}' {} ms", isochrone.getId(), finish - start);
         }
     }
 
