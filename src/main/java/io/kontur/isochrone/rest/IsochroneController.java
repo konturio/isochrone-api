@@ -18,6 +18,7 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.container.AsyncResponse;
 import javax.ws.rs.container.Suspended;
+import javax.ws.rs.core.CacheControl;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 
@@ -64,7 +65,11 @@ public class IsochroneController {
                         if (r == null) {
                             response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
                         } else {
-                            response.resume(r.data);
+                            Response.ResponseBuilder builder = Response.ok(r.data);
+                            CacheControl cc = new CacheControl();
+                            cc.setMaxAge(3600);
+                            builder.cacheControl(cc);
+                            response.resume(builder.build());
                         }
                     } else {
                         LOG.error(e.getMessage(), e);
@@ -91,7 +96,11 @@ public class IsochroneController {
                         if (r == null) {
                             response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
                         } else {
-                            response.resume(gson.toJson(r));
+                            Response.ResponseBuilder builder = Response.ok(gson.toJson(r));
+                            CacheControl cc = new CacheControl();
+                            cc.setMaxAge(3600);
+                            builder.cacheControl(cc);
+                            response.resume(builder.build());
                         }
                     } else {
                         LOG.error(e.getMessage(), e);
