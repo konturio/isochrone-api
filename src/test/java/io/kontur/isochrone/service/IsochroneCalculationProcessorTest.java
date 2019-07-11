@@ -33,7 +33,6 @@ public class IsochroneCalculationProcessorTest {
 
         processorSink.next(isochrone);
 
-
         try {
             Thread.sleep(500);
         } catch (InterruptedException e) {

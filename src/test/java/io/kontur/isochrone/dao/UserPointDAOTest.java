@@ -14,13 +14,15 @@ import static org.mockito.Mockito.*;
 public class UserPointDAOTest {
 
     @Test
-    public void existingPointTest() {
+    public void existingPointCalculatedTest() {
         UserPoint userPoint = new UserPoint();
         userPoint.setId(UUID.randomUUID());
         userPoint.setGeom("POINT(0 1)");
+        userPoint.setCalculated(true);
 
         UserPointMapper mapper = mock(UserPointMapper.class);
         when(mapper.getByGeometry(userPoint.getGeom())).thenReturn(userPoint);
+        when(mapper.getForUpdate(any())).thenReturn(userPoint);
 
         UserPointDAO userPointDAO = new UserPointDAO(mapper);
         userPointDAO.generateSpanningTree(userPoint.getGeom());
@@ -28,6 +30,27 @@ public class UserPointDAOTest {
         Mockito.verify(mapper, times(0)).create(any());
         Mockito.verify(mapper, times(0)).generateSpanningTree(userPoint.getId());
         Mockito.verify(mapper, times(0)).markPointCalculated(userPoint.getId());
+        Mockito.verify(mapper, times(1)).getForUpdate(any());
+    }
+
+    @Test
+    public void existingPointNotCalculatedTest() {
+        UserPoint userPoint = new UserPoint();
+        userPoint.setId(UUID.randomUUID());
+        userPoint.setGeom("POINT(0 1)");
+        userPoint.setCalculated(false);
+
+        UserPointMapper mapper = mock(UserPointMapper.class);
+        when(mapper.getByGeometry(userPoint.getGeom())).thenReturn(userPoint);
+        when(mapper.getForUpdate(any())).thenReturn(userPoint);
+
+        UserPointDAO userPointDAO = new UserPointDAO(mapper);
+        userPointDAO.generateSpanningTree(userPoint.getGeom());
+
+        Mockito.verify(mapper, times(0)).create(any());
+        Mockito.verify(mapper, times(1)).generateSpanningTree(userPoint.getId());
+        Mockito.verify(mapper, times(1)).markPointCalculated(userPoint.getId());
+        Mockito.verify(mapper, times(1)).getForUpdate(any());
     }
 
     @Test
@@ -47,5 +70,6 @@ public class UserPointDAOTest {
         Mockito.verify(mapper, times(1)).create(any());
         Mockito.verify(mapper, times(1)).generateSpanningTree(any());
         Mockito.verify(mapper, times(1)).markPointCalculated(any());
+        Mockito.verify(mapper, times(1)).getForUpdate(any());
     }
 }

@@ -74,5 +74,7 @@ public class IsochroneDAOTest {
         Thread.sleep(100);
         Mockito.verify(mapper, times(1)).calculateIsochrones(isochrone.getId());
         Mockito.verify(mapper, times(1)).markIsochroneCalculated(isochrone.getId());
+        Mockito.verify(mapper, times(1)).generateVoronoiPolygons(isochrone.getId());
+        Mockito.verify(mapper, times(1)).getForUpdate(isochrone.getId());
     }
 }
