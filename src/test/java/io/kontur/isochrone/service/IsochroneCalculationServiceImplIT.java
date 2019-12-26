@@ -34,6 +34,10 @@ public class IsochroneCalculationServiceImplIT extends ApplicationServerIT {
                 isochroneDAO, runtime.getInstance(IsochroneApiSettingsFactory.class), null);
 
         Map<String, Map<String, Integer>> result = service.calculatePopulation(uuid.toString()).join();
+
+        verify(isochroneDAO, times(1)).getVoronoiIsochrone(uuid);
+        verify(isochroneDAO, times(0)).getById(uuid);
+        verify(isochroneDAO, times(0)).getIsochroneAreas(uuid);
         assertEquals(1, result.size());
         assertEquals(1, result.get(voronoiDTO.getPointCoord()).size());
         assertTrue(result.get(voronoiDTO.getPointCoord()).containsKey(String.valueOf(voronoiDTO.getMin())));
