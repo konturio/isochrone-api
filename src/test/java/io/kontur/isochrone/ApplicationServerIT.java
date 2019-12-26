@@ -5,6 +5,8 @@ import io.bootique.jersey.JerseyModule;
 import io.bootique.test.junit.BQTestFactory;
 import io.kontur.isochrone.config.ApplicationModule;
 import io.kontur.isochrone.config.IsochroneApiSettingsFactory;
+import io.kontur.isochrone.config.IsochroneCalculationModule;
+import io.kontur.isochrone.config.MyBatisModule;
 import io.kontur.isochrone.dto.PopulationApiInputDTO;
 import org.eclipse.jetty.server.Connector;
 import org.eclipse.jetty.server.Server;
@@ -46,6 +48,8 @@ public class ApplicationServerIT {
                 })
                 .autoLoadModules()
                 .module(ApplicationModule.class)
+                .module(IsochroneCalculationModule.class)
+                .module(MyBatisModule.class)
                 .createRuntime();
         jetty = runtime.getInstance(Server.class);
         runtime.run();

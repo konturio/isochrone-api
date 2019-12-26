@@ -99,8 +99,7 @@ public class IsochroneCalculationServiceImpl implements IsochroneCalculationServ
                         })
                         .map(isochrone -> {
                             List<IsochroneVoronoiDTO> voronoiDTOS = new ArrayList<>();
-                            final List<IsochroneArea> areas = isochroneDAO
-                                    .getIsochroneAreas(isochrone.getId());
+                            final List<IsochroneArea> areas = isochroneDAO.getIsochroneAreas(isochrone.getId());
                             areas.forEach(isochroneArea -> {
                                 final IsochroneVoronoiDTO voronoiDTO = new IsochroneVoronoiDTO();
                                 voronoiDTO.setPointCoord(isochrone.getPoints());
