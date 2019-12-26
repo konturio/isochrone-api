@@ -7,12 +7,16 @@ import io.kontur.isochrone.config.IsochroneApiSettingsFactory;
 import io.kontur.isochrone.dao.IsochroneDAO;
 import io.kontur.isochrone.dao.UserPointDAO;
 import io.kontur.isochrone.domain.Isochrone;
+import io.kontur.isochrone.domain.IsochroneArea;
 import io.kontur.isochrone.dto.IsochroneDTO;
 import io.kontur.isochrone.dto.IsochroneVoronoiDTO;
 import io.kontur.isochrone.dto.PopulationApiInputDTO;
 import io.kontur.isochrone.dto.PopulationApiOutputDTO;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.io.ParseException;
+import org.locationtech.jts.io.WKTReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import reactor.core.publisher.Flux;
@@ -33,6 +37,7 @@ public class IsochroneCalculationServiceImpl implements IsochroneCalculationServ
     private final IsochroneDAO isochroneDAO;
     private final IsochroneApiSettingsFactory settingsFactory;
     private final FluxSink<Isochrone> calculationSink;
+    private final WKTReader wktReader = new WKTReader();
 
     @Inject
     public IsochroneCalculationServiceImpl(UserPointDAO userPointDAO, IsochroneDAO isochroneDAO,
@@ -77,6 +82,34 @@ public class IsochroneCalculationServiceImpl implements IsochroneCalculationServ
         return Mono.just(id)
                 .map(UUID::fromString)
                 .map(isochroneDAO::getVoronoiIsochrone)
+                .filter(CollectionUtils::isNotEmpty)
+                .switchIfEmpty(Mono
+                        .just(id)
+                        .map(s -> isochroneDAO.getById(UUID.fromString(s)))
+                        .filter(Optional::isPresent)
+                        .map(Optional::get)
+                        .filter(isochrone -> {
+                            try {
+                                final Geometry points = wktReader.read(isochrone.getPoints());
+                                return points.getNumGeometries() == 1;
+                            } catch (ParseException e) {
+                                LOG.error(e.getMessage(), e);
+                                return false;
+                            }
+                        })
+                        .map(isochrone -> {
+                            List<IsochroneVoronoiDTO> voronoiDTOS = new ArrayList<>();
+                            final List<IsochroneArea> areas = isochroneDAO
+                                    .getIsochroneAreas(isochrone.getId());
+                            areas.forEach(isochroneArea -> {
+                                final IsochroneVoronoiDTO voronoiDTO = new IsochroneVoronoiDTO();
+                                voronoiDTO.setPointCoord(isochrone.getPoints());
+                                voronoiDTO.setMin(isochroneArea.getMin());
+                                voronoiDTO.setGeom(isochroneArea.getGeom());
+                                voronoiDTOS.add(voronoiDTO);
+                            });
+                            return voronoiDTOS;
+                        }))
                 .filter(CollectionUtils::isNotEmpty)
                 .flatMap(isochrones -> {
                     Map<String, IsochroneVoronoiDTO> voronoiMap = new HashMap<>();

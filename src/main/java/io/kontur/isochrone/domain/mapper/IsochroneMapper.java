@@ -1,6 +1,7 @@
 package io.kontur.isochrone.domain.mapper;
 
 import io.kontur.isochrone.domain.Isochrone;
+import io.kontur.isochrone.domain.IsochroneArea;
 import io.kontur.isochrone.dto.IsochroneVoronoiDTO;
 import io.kontur.isochrone.domain.Tile;
 import org.apache.ibatis.annotations.*;
@@ -45,6 +46,15 @@ public interface IsochroneMapper {
      */
     @Select("select id, is_calculated as isCalculated, ST_AsText(points) as points, ST_AsText(shape) as shape from isochrones where id = #{id}")
     Isochrone getById(UUID id);
+
+    /**
+     * Returns isochrone by its id
+     *
+     * @param id isochrone id
+     * @return selected isochrone object
+     */
+    @Select("select id, ST_AsText(ST_MakeValid(ST_FORCE2D(geom))) as geom, min from isochrone_areas where isochrone_id = #{id}")
+    List<IsochroneArea> getAreasById(UUID id);
 
     /**
      * Returns isochrone by its id and locks it for update
