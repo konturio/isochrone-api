@@ -145,7 +145,7 @@ public interface IsochroneMapper {
      * Obtains polygon intersection between isochrones and voronoi area
      * @param id isochrone id
      */
-    @Select("select ST_asText(ST_Intersection(ST_MakeValid(ST_Force2D(ST_SetSRID(a.geom, 4326))), ST_SetSRID(t.geom, 4326))) as geom, a.min, ST_asText(u.geom) as pointCoord " +
+    @Select("select ST_asText(ST_MakeValid(ST_Intersection(ST_MakeValid(ST_Force2D(ST_SetSRID(a.geom, 4326))), ST_SetSRID(t.geom, 4326)))) as geom, a.min, ST_asText(u.geom) as pointCoord " +
             "from isochrone_voronoi t, isochrone_areas a, user_points u " +
             "where t.isochrone_id = #{id}::uuid and t.isochrone_id = a.isochrone_id and t.point_id = u.id order by u.geom, a.min")
     List<IsochroneVoronoiDTO> getVoronoiIsochrone(UUID id);

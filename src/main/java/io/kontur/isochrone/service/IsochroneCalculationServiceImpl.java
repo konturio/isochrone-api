@@ -155,10 +155,10 @@ public class IsochroneCalculationServiceImpl implements IsochroneCalculationServ
                 .doOnNext(outputDTO -> {
                     IsochroneVoronoiDTO isochroneVoronoiDTO = uuidVoronoiMap.get(outputDTO.getId());
                     if (isochroneVoronoiDTO != null) {
-                        resultMap.computeIfPresent(isochroneVoronoiDTO.getPointCoord(), (k, v) -> {
-                            v.put(String.valueOf(isochroneVoronoiDTO.getMin()), outputDTO.getStatistic().getPopulation());
-                            return v;
-                        });
+                        Map<String, Integer> pointPopulationMap = resultMap.get(isochroneVoronoiDTO.getPointCoord());
+                        if (pointPopulationMap != null) {
+                            pointPopulationMap.put(String.valueOf(isochroneVoronoiDTO.getMin()), outputDTO.getStatistic().getPopulation());
+                        }
                     }
                 })
                 .last()
