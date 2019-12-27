@@ -81,42 +81,56 @@ public class IsochroneCalculationServiceImpl implements IsochroneCalculationServ
         return Mono.just(id)
                 .map(UUID::fromString)
                 .flatMapIterable(isochroneDAO::getVoronoiIsochrone)
-                .switchIfEmpty(obtainOnePointIsochrone(id))
+                .switchIfEmpty(Mono
+                        .just(id)
+                        .map(s -> isochroneDAO.getById(UUID.fromString(s)))
+                        .filter(Optional::isPresent)
+                        .map(Optional::get)
+                        .filter(this::filterOnePointIsochrone)
+                        .flatMapIterable(this::convertIsochroneIntoVoronoi))
                 .collectList()
-                .flatMap(isochrones -> {
-                    Map<String, IsochroneVoronoiDTO> voronoiMap = new HashMap<>();
-                    isochrones.forEach(dto -> voronoiMap.put(UUID.randomUUID().toString(), dto));
-                    List<PopulationApiInputDTO> apiInput = new ArrayList<>();
-                    Map<String, Map<String, Integer>> resultMap = new HashMap<>();
-                    voronoiMap.forEach((key, value) -> {
-                        PopulationApiInputDTO inputDTO = new PopulationApiInputDTO();
-                        inputDTO.setId(key);
-                        inputDTO.setGeometry(value.getGeom());
-                        apiInput.add(inputDTO);
-
-                        //init result map
-                        resultMap.computeIfAbsent(value.getPointCoord(), s -> new HashMap<>());
-                    });
-
-                    return callPopulationApi(apiInput)
-                            .doOnNext(apiOutputDTOS -> {
-                                apiOutputDTOS.forEach(dto -> {
-                                    IsochroneVoronoiDTO isochroneVoronoiDTO = voronoiMap.get(dto.getId());
-                                    if (isochroneVoronoiDTO != null) {
-                                        resultMap.computeIfPresent(isochroneVoronoiDTO.getPointCoord(), (k, v) -> {
-                                            v.put(String.valueOf(isochroneVoronoiDTO.getMin()),
-                                                    dto.getStatistic().getPopulation());
-                                            return v;
-                                        });
-                                    }
-                                });
-                            })
-                            .map(response -> resultMap);
-                })
+                .flatMap(this::callPopulationApi)
                 .toFuture();
     }
 
-    private Mono<List<PopulationApiOutputDTO>> callPopulationApi(List<PopulationApiInputDTO> apiInput) {
+    private boolean filterOnePointIsochrone(Isochrone isochrone) {
+        try {
+            final Geometry points = wktReader.read(isochrone.getPoints());
+            return points.getNumGeometries() == 1;
+        } catch (ParseException e) {
+            LOG.error(e.getMessage(), e);
+            return false;
+        }
+    }
+
+    private List<IsochroneVoronoiDTO> convertIsochroneIntoVoronoi(Isochrone isochrone) {
+        List<IsochroneVoronoiDTO> voronoiDTOS = new ArrayList<>();
+        final List<IsochroneArea> areas = isochroneDAO.getIsochroneAreas(isochrone.getId());
+        areas.forEach(isochroneArea -> {
+            final IsochroneVoronoiDTO voronoiDTO = new IsochroneVoronoiDTO();
+            voronoiDTO.setPointCoord(isochrone.getPoints());
+            voronoiDTO.setMin(isochroneArea.getMin());
+            voronoiDTO.setGeom(isochroneArea.getGeom());
+            voronoiDTOS.add(voronoiDTO);
+        });
+        return voronoiDTOS;
+    }
+
+    private Mono<Map<String, Map<String, Integer>>> callPopulationApi(List<IsochroneVoronoiDTO> isochrones) {
+        Map<String, IsochroneVoronoiDTO> uuidVoronoiMap = new HashMap<>();
+        isochrones.forEach(dto -> uuidVoronoiMap.put(UUID.randomUUID().toString(), dto));
+        List<PopulationApiInputDTO> apiInput = new ArrayList<>();
+        Map<String, Map<String, Integer>> resultMap = new HashMap<>();
+        uuidVoronoiMap.forEach((uuid, voronoiDTO) -> {
+            PopulationApiInputDTO inputDTO = new PopulationApiInputDTO();
+            inputDTO.setId(uuid);
+            inputDTO.setGeometry(voronoiDTO.getGeom());
+            apiInput.add(inputDTO);
+
+            //init result map
+            resultMap.computeIfAbsent(voronoiDTO.getPointCoord(), s -> new HashMap<>());
+        });
+
         return HttpClient.create()
                 .wiretap()
                 .headers(entries -> entries.add("Content-Type", "application/json"))
@@ -136,35 +150,18 @@ public class IsochroneCalculationServiceImpl implements IsochroneCalculationServ
                         return Mono.empty();
                     }
                 })
-                .map(s -> gson.fromJson(s, new TypeToken<List<PopulationApiOutputDTO>>() {}.getType()));
-    }
-
-    private Flux<IsochroneVoronoiDTO> obtainOnePointIsochrone(String id) {
-        return Mono
-                .just(id)
-                .map(s -> isochroneDAO.getById(UUID.fromString(s)))
-                .filter(Optional::isPresent)
-                .map(Optional::get)
-                .filter(isochrone -> {
-                    try {
-                        final Geometry points = wktReader.read(isochrone.getPoints());
-                        return points.getNumGeometries() == 1;
-                    } catch (ParseException e) {
-                        LOG.error(e.getMessage(), e);
-                        return false;
+                .flatMapIterable(s -> gson.fromJson(s, new TypeToken<List<PopulationApiOutputDTO>>() {}.getType()))
+                .cast(PopulationApiOutputDTO.class)
+                .doOnNext(outputDTO -> {
+                    IsochroneVoronoiDTO isochroneVoronoiDTO = uuidVoronoiMap.get(outputDTO.getId());
+                    if (isochroneVoronoiDTO != null) {
+                        resultMap.computeIfPresent(isochroneVoronoiDTO.getPointCoord(), (k, v) -> {
+                            v.put(String.valueOf(isochroneVoronoiDTO.getMin()), outputDTO.getStatistic().getPopulation());
+                            return v;
+                        });
                     }
                 })
-                .flatMapIterable(isochrone -> {
-                    List<IsochroneVoronoiDTO> voronoiDTOS = new ArrayList<>();
-                    final List<IsochroneArea> areas = isochroneDAO.getIsochroneAreas(isochrone.getId());
-                    areas.forEach(isochroneArea -> {
-                        final IsochroneVoronoiDTO voronoiDTO = new IsochroneVoronoiDTO();
-                        voronoiDTO.setPointCoord(isochrone.getPoints());
-                        voronoiDTO.setMin(isochroneArea.getMin());
-                        voronoiDTO.setGeom(isochroneArea.getGeom());
-                        voronoiDTOS.add(voronoiDTO);
-                    });
-                    return voronoiDTOS;
-                });
+                .last()
+                .map(response -> resultMap);
     }
 }
