@@ -2,6 +2,7 @@ package io.kontur.isochrone.dao;
 
 
 import io.kontur.isochrone.domain.Isochrone;
+import io.kontur.isochrone.domain.IsochroneArea;
 import io.kontur.isochrone.domain.Tile;
 import io.kontur.isochrone.domain.mapper.IsochroneMapper;
 import io.kontur.isochrone.dto.IsochroneDTO;
@@ -121,5 +122,12 @@ public class IsochroneDAO {
             return new ArrayList<>();
         }
         return mapper.getVoronoiIsochrone(id);
+    }
+
+    public List<IsochroneArea> getIsochroneAreas(UUID id) {
+        if (id == null) {
+            return new ArrayList<>();
+        }
+        return mapper.getAreasById(id);
     }
 }

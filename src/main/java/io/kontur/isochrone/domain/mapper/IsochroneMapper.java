@@ -1,6 +1,7 @@
 package io.kontur.isochrone.domain.mapper;
 
 import io.kontur.isochrone.domain.Isochrone;
+import io.kontur.isochrone.domain.IsochroneArea;
 import io.kontur.isochrone.dto.IsochroneVoronoiDTO;
 import io.kontur.isochrone.domain.Tile;
 import org.apache.ibatis.annotations.*;
@@ -45,6 +46,15 @@ public interface IsochroneMapper {
      */
     @Select("select id, is_calculated as isCalculated, ST_AsText(points) as points, ST_AsText(shape) as shape from isochrones where id = #{id}")
     Isochrone getById(UUID id);
+
+    /**
+     * Returns isochrone by its id
+     *
+     * @param id isochrone id
+     * @return selected isochrone object
+     */
+    @Select("select id, ST_AsText(ST_MakeValid(ST_FORCE2D(geom))) as geom, min from isochrone_areas where isochrone_id = #{id}")
+    List<IsochroneArea> getAreasById(UUID id);
 
     /**
      * Returns isochrone by its id and locks it for update
@@ -135,7 +145,7 @@ public interface IsochroneMapper {
      * Obtains polygon intersection between isochrones and voronoi area
      * @param id isochrone id
      */
-    @Select("select ST_asText(ST_Intersection(ST_MakeValid(ST_Force2D(ST_SetSRID(a.geom, 4326))), ST_SetSRID(t.geom, 4326))) as geom, a.min, ST_asText(u.geom) as pointCoord " +
+    @Select("select ST_asText(ST_MakeValid(ST_Intersection(ST_MakeValid(ST_Force2D(ST_SetSRID(a.geom, 4326))), ST_SetSRID(t.geom, 4326)))) as geom, a.min, ST_asText(u.geom) as pointCoord " +
             "from isochrone_voronoi t, isochrone_areas a, user_points u " +
             "where t.isochrone_id = #{id}::uuid and t.isochrone_id = a.isochrone_id and t.point_id = u.id order by u.geom, a.min")
     List<IsochroneVoronoiDTO> getVoronoiIsochrone(UUID id);
