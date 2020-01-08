@@ -10,4 +10,4 @@ if [ -f $ENV_CONFIG ]; then
 elif [ -f $LOCAL_CONFIG ]; then
   source $LOCAL_CONFIG
 fi
-exec java -Xmx128m -jar "${project.build.finalName}.jar" "$@"
+exec java -Xmx256m -XX:+HeapDumpOnOutOfMemoryError -jar "${project.build.finalName}.jar" "$@"
