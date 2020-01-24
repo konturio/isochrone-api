@@ -1,0 +1,22 @@
+[Unit]
+Description=population-api: Population Api System (Bootique)
+
+[Service]
+Type=forking
+
+# WARNING: environment.rc and config files can override any variable defined here.
+# WARNING: Do not guess, but read wrapper.sh script instead.
+
+Environment=APP_JAVA_OPTS="-Xmx128M"
+Environment=CLASSPATH=""
+Environment=APP_ENTRY_POINT="-jar $jar_file"
+Environment=APP_ARGS="-c %h/population-api/config.local.yaml --server"
+Environment=APP_HOME="%h/population-api"
+# Environment=APP_TMPDIR=""
+
+WorkingDirectory=%h/population-api
+ExecStart=/bin/bash -c "\"%h/bin/population-api.sh\" start"
+ExecStop=/bin/bash -c "\"%h/bin/population-api.sh\" stop"
+
+[Install]
+WantedBy=default.target

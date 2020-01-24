@@ -4,25 +4,24 @@ image: maven:latest
 
 variables:
   MAVEN_CLI_OPTS: "--batch-mode"
-  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
 
 cache:
   paths:
-    - .m2/repository/
-    - target/
+  - .m2/repository/
+  - target/
 
 .default-job-settings:
   tags:
-    - maven
-    - ansible
-    - java
+  - maven
+  - java
 
 stages:
-  - build
-  - clean-failed-build
-  - test
-  - package
-  - deploy
+- build
+- clean-failed-build
+- test
+- package
+- deploy
 
 build:
   extends: .default-job-settings
@@ -44,28 +43,40 @@ dist:
   extends: .default-job-settings
   stage: package
   script:
-    - mvn $MAVEN_CLI_OPTS package -Prelease
-    - mv target/*.zip .
+  - mvn $MAVEN_CLI_OPTS package -Prelease
+  - mv target/*.zip .
   artifacts:
     name: "isochrone-api-$CI_COMMIT_REF_SLUG"
     paths:
-      - "*.zip"
+    - "*.zip"
 
 deploy-geocint:
-  extends: .default-job-settings
+  tags:
+  - ansible
+  - kirova8
   stage: deploy
-  image: williamyeh/ansible:alpine3-onbuild
-  script: ansible-playbook ansible/deploy.yml --extra-vars "deploy_target=geocint version=$CI_COMMIT_REF_SLUG-$CI_PIPELINE_IID path_to_dist=$CI_PROJECT_DIR/$(find *.zip)"
+  script: >
+    ansible-playbook ansible/deploy.yml
+    -i ansible/inv-geocint.yml
+    --extra-vars
+    "version=$CI_COMMIT_REF_SLUG-$CI_PIPELINE_IID
+    path_to_dist=$CI_PROJECT_DIR/$(find *.zip)"
   environment: geocint
   when: manual
   dependencies: [dist]
 
-deploy-dollar:
-  extends: .default-job-settings
+deploy-lima:
+  tags:
+  - kontur
+  - ansible
   stage: deploy
-  image: williamyeh/ansible:alpine3-onbuild
-  script: ansible-playbook ansible/deploy.yml --extra-vars "deploy_target=dollar version=$CI_COMMIT_REF_SLUG-$CI_PIPELINE_IID path_to_dist=$CI_PROJECT_DIR/$(find *.zip)"
-  environment: dollar
+  script: >
+    ansible-playbook ansible/deploy.yml
+    -i ansible/inv-lima.yml
+    --extra-vars
+    "version=$CI_COMMIT_REF_SLUG-$CI_PIPELINE_IID
+    path_to_dist=$CI_PROJECT_DIR/$(find *.zip)"
+  environment: lima
   only: [master]
   when: manual
   dependencies: [dist]
