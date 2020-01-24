@@ -1,0 +1,6 @@
+all:
+  children:
+    isochrone-api:
+      hosts:
+       geocint.kontur.io:
+          ansible_user: isochrone-api
