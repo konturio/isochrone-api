@@ -15,8 +15,8 @@ Environment=APP_HOME="%h/population-api"
 # Environment=APP_TMPDIR=""
 
 WorkingDirectory=%h/population-api
-ExecStart=/bin/bash -c "\"%h/bin/population-api.sh\" start"
-ExecStop=/bin/bash -c "\"%h/bin/population-api.sh\" stop"
+ExecStart=/bin/bash -c "\"%h/bin/population-api\" start"
+ExecStop=/bin/bash -c "\"%h/bin/population-api\" stop"
 
 [Install]
 WantedBy=default.target
