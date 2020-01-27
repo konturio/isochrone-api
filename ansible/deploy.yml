@@ -70,6 +70,8 @@
         regexp: '\$jar_file'
         replace: "{{ item.path | basename }}"
       with_items: "{{ files.files }}"
+  - name: Apply database migrations
+    command: "{{ app_home }}/current/start -u"
   - name: Restart
     systemd:
       name: isochrone-api
