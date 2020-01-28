@@ -104,8 +104,8 @@ public interface IsochroneMapper {
             "  from user_points up, isochrones i " +
             "  where i.id = #{id} and ST_Contains(i.points, up.geom)" +
             ") as p, " +
-            "calculate_isochrones_dumppoints(p.ids, 50);")
-    void calculateIsochrones(UUID id);
+            "calculate_isochrones_dumppoints(p.ids, 50, ${timeLimit}, ${interval});")
+    void calculateIsochrones(@Param("id") UUID id, @Param("timeLimit") Integer timeLimit, @Param("interval") Integer interval);
 
     /**
      * Marks isochrone as calculated

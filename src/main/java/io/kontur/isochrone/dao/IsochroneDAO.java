@@ -1,6 +1,7 @@
 package io.kontur.isochrone.dao;
 
 
+import io.kontur.isochrone.config.IsochroneApiSettingsFactory;
 import io.kontur.isochrone.domain.Isochrone;
 import io.kontur.isochrone.domain.IsochroneArea;
 import io.kontur.isochrone.domain.Tile;
@@ -26,10 +27,12 @@ public class IsochroneDAO {
 
     private static final Logger LOG = LoggerFactory.getLogger(IsochroneDAO.class);
     private final IsochroneMapper mapper;
+    private final IsochroneApiSettingsFactory settingsFactory;
 
     @Inject
-    public IsochroneDAO(IsochroneMapper mapper) {
+    public IsochroneDAO(IsochroneMapper mapper, IsochroneApiSettingsFactory settingsFactory) {
         this.mapper = mapper;
+        this.settingsFactory = settingsFactory;
     }
 
     /**
@@ -82,7 +85,9 @@ public class IsochroneDAO {
         Isochrone forUpdate = mapper.getForUpdate(isochrone.getId());
         if (forUpdate != null && !forUpdate.isCalculated()) {
             long start = new Date().getTime();
-            mapper.calculateIsochrones(forUpdate.getId());
+            mapper.calculateIsochrones(forUpdate.getId(),
+                    settingsFactory.getIsochroneTimeLimitSeconds(),
+                    settingsFactory.getIsochroneIntervalSeconds());
             mapper.generateVoronoiPolygons(forUpdate.getId());
             mapper.markIsochroneCalculated(forUpdate.getId());
             long finish =  new Date().getTime();

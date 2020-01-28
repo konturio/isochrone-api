@@ -81,3 +81,6 @@ databaseChangeLog:
 - include:
     relativeToChangelogFile: true
     file: calculate-isochrones-dumppoints-v3.yaml
+- include:
+    relativeToChangelogFile: true
+    file: add-calculate-isochrone-dumppoint-function-v4.yaml

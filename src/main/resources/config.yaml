@@ -1,8 +1,10 @@
 ## Application Configuration
 ---
-isochrone-api:
-  populationAPI: http://192.168.1.201:8615
+isochroneAPI:
+  populationAPI: http://localhost:8615
   calculationWorkersNumber: 7
+  isochroneTimeLimitSeconds: 7200
+  isochroneIntervalSeconds: 300
 jdbc:
   database:
     type: hikari

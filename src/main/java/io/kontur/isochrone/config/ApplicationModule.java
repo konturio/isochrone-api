@@ -19,7 +19,7 @@ public class ApplicationModule extends ConfigModule {
 
     @Override
     protected String defaultConfigPrefix() {
-        return "isochrone-api";
+        return "isochroneAPI";
     }
 
     @Override
@@ -32,8 +32,10 @@ public class ApplicationModule extends ConfigModule {
                 .declareVar("jdbc.database.username", "DB_USER")
                 .declareVar("jdbc.database.password", "DB_PASSWORD")
                 .declareVar("jdbc.database.maximumPoolSize", "DB_MAX_POOL_SIZE")
-                .declareVar("isochrone-api.populationAPI", "POPULATION_API")
-                .declareVar("isochrone-api.calculationWorkersNumber", "CALCULATION_WORKERS_NUMBER")
+                .declareVar("isochroneAPI.populationAPI", "POPULATION_API")
+                .declareVar("isochroneAPI.calculationWorkersNumber", "CALCULATION_WORKERS_NUMBER")
+                .declareVar("isochroneAPI.isochroneTimeLimitSeconds", "ISOCHRONE_TIME_LIMIT_SECONDS")
+                .declareVar("isochroneAPI.isochroneIntervalSeconds", "ISOCHRONE_INTERVAL_SECONDS")
                 .addCommand(CalculationRestartCommand.class)
                 .setDefaultCommand(ServerCommand.class)
                 .decorateCommand(ServerCommand.class, commandDecorator);

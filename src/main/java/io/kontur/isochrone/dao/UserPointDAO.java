@@ -1,5 +1,6 @@
 package io.kontur.isochrone.dao;
 
+import io.kontur.isochrone.config.IsochroneApiSettingsFactory;
 import io.kontur.isochrone.domain.UserPoint;
 import io.kontur.isochrone.domain.mapper.UserPointMapper;
 import io.kontur.isochrone.utils.Encoding;
@@ -14,10 +15,12 @@ import javax.inject.Inject;
 public class UserPointDAO {
 
     private final UserPointMapper mapper;
+    private final IsochroneApiSettingsFactory settingsFactory;
 
     @Inject
-    public UserPointDAO(UserPointMapper mapper) {
+    public UserPointDAO(UserPointMapper mapper, IsochroneApiSettingsFactory settingsFactory) {
         this.mapper = mapper;
+        this.settingsFactory = settingsFactory;
     }
 
     /**
@@ -55,7 +58,7 @@ public class UserPointDAO {
         //lock point for update. If point is not returned, then it is already locked by other process.
         UserPoint pointForUpdate = mapper.getForUpdate(point.getId());
         if (pointForUpdate != null && !pointForUpdate.isCalculated()) {
-            mapper.generateSpanningTree(pointForUpdate.getId());
+            mapper.generateSpanningTree(pointForUpdate.getId(), settingsFactory.getIsochroneTimeLimitSeconds());
             mapper.markPointCalculated(pointForUpdate.getId());
         }
     }
