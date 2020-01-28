@@ -1,6 +1,8 @@
 package io.kontur.isochrone.rest;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import io.kontur.isochrone.config.IsochroneApiSettingsFactory;
 import io.kontur.isochrone.dao.IsochroneDAO;
 import io.kontur.isochrone.service.IsochroneCalculationService;
 import io.swagger.annotations.Api;
@@ -34,18 +36,19 @@ public class IsochroneController {
     private final static Logger LOG = LoggerFactory.getLogger(IsochroneController.class);
 
     private final IsochroneDAO dao;
-    
     private final ExecutorService executor;
-
     private final IsochroneCalculationService calculationService;
+    private final IsochroneApiSettingsFactory settingsFactory;
     private final Gson gson = new Gson();
 
     @Inject
     public IsochroneController(IsochroneDAO dao, ExecutorService executor,
-                               IsochroneCalculationService calculationService) {
+                               IsochroneCalculationService calculationService,
+                               IsochroneApiSettingsFactory settingsFactory) {
         this.dao = dao;
         this.executor = executor;
         this.calculationService = calculationService;
+        this.settingsFactory = settingsFactory;
     }
     
     @GET
@@ -111,6 +114,19 @@ public class IsochroneController {
                         }
                     }
                 });
+    }
+
+    @GET
+    @Path("configuration")
+    @Produces(MediaType.APPLICATION_JSON)
+    @ApiOperation(value = "Returns isochrone configuration parameters")
+    public String getIsochroneConfig() {
+        JsonObject result = new JsonObject();
+        result.addProperty("min_value", 0);
+        result.addProperty("step_size", settingsFactory.getIsochroneIntervalSeconds() / 60);
+        result.addProperty("max_value", settingsFactory.getIsochroneTimeLimitSeconds() / 60);
+
+        return gson.toJson(result);
     }
     
 }

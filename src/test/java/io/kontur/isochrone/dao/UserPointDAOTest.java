@@ -1,5 +1,6 @@
 package io.kontur.isochrone.dao;
 
+import io.kontur.isochrone.config.IsochroneApiSettingsFactory;
 import io.kontur.isochrone.domain.UserPoint;
 import io.kontur.isochrone.domain.mapper.UserPointMapper;
 import io.kontur.isochrone.utils.Encoding;
@@ -24,11 +25,11 @@ public class UserPointDAOTest {
         when(mapper.getByGeometry(userPoint.getGeom())).thenReturn(userPoint);
         when(mapper.getForUpdate(any())).thenReturn(userPoint);
 
-        UserPointDAO userPointDAO = new UserPointDAO(mapper);
+        UserPointDAO userPointDAO = new UserPointDAO(mapper, new IsochroneApiSettingsFactory());
         userPointDAO.generateSpanningTree(userPoint.getGeom());
 
         Mockito.verify(mapper, times(0)).create(any());
-        Mockito.verify(mapper, times(0)).generateSpanningTree(userPoint.getId());
+        Mockito.verify(mapper, times(0)).generateSpanningTree(eq(userPoint.getId()), anyInt());
         Mockito.verify(mapper, times(0)).markPointCalculated(userPoint.getId());
         Mockito.verify(mapper, times(1)).getForUpdate(any());
     }
@@ -44,11 +45,11 @@ public class UserPointDAOTest {
         when(mapper.getByGeometry(userPoint.getGeom())).thenReturn(userPoint);
         when(mapper.getForUpdate(any())).thenReturn(userPoint);
 
-        UserPointDAO userPointDAO = new UserPointDAO(mapper);
+        UserPointDAO userPointDAO = new UserPointDAO(mapper, new IsochroneApiSettingsFactory());
         userPointDAO.generateSpanningTree(userPoint.getGeom());
 
         Mockito.verify(mapper, times(0)).create(any());
-        Mockito.verify(mapper, times(1)).generateSpanningTree(userPoint.getId());
+        Mockito.verify(mapper, times(1)).generateSpanningTree(eq(userPoint.getId()), anyInt());
         Mockito.verify(mapper, times(1)).markPointCalculated(userPoint.getId());
         Mockito.verify(mapper, times(1)).getForUpdate(any());
     }
@@ -64,11 +65,11 @@ public class UserPointDAOTest {
         when(mapper.getByGeometry(point)).thenReturn(null);
         when(mapper.getForUpdate(any())).thenReturn(userPoint);
 
-        UserPointDAO userPointDAO = new UserPointDAO(mapper);
+        UserPointDAO userPointDAO = new UserPointDAO(mapper, new IsochroneApiSettingsFactory());
         userPointDAO.generateSpanningTree(point);
 
         Mockito.verify(mapper, times(1)).create(any());
-        Mockito.verify(mapper, times(1)).generateSpanningTree(any());
+        Mockito.verify(mapper, times(1)).generateSpanningTree(any(), anyInt());
         Mockito.verify(mapper, times(1)).markPointCalculated(any());
         Mockito.verify(mapper, times(1)).getForUpdate(any());
     }

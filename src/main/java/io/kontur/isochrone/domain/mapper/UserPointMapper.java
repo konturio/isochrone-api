@@ -45,8 +45,8 @@ public interface UserPointMapper {
      * @param id user point id
      */
     @Insert("insert into spanning_tree (point_id, geom) " +
-            "select id, time_annotated_spanning_tree(geom) from user_points where id = #{id}")
-    void generateSpanningTree(UUID id);
+            "select id, time_annotated_spanning_tree(geom, 1.4, ${timeLimit}) from user_points where id = #{id}")
+    void generateSpanningTree(@Param("id") UUID id, @Param("timeLimit") Integer timeLimit);
 
     /**
      * Marks point as calculated
