@@ -12,6 +12,7 @@ import io.kontur.isochrone.dto.IsochroneDTO;
 import io.kontur.isochrone.dto.IsochroneVoronoiDTO;
 import io.kontur.isochrone.dto.PopulationApiInputDTO;
 import io.kontur.isochrone.dto.PopulationApiOutputDTO;
+import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.io.ParseException;
@@ -89,6 +90,7 @@ public class IsochroneCalculationServiceImpl implements IsochroneCalculationServ
                         .filter(this::filterOnePointIsochrone)
                         .flatMapIterable(this::convertIsochroneIntoVoronoi))
                 .collectList()
+                .filter(CollectionUtils::isNotEmpty)
                 .flatMap(this::callPopulationApi)
                 .toFuture();
     }
