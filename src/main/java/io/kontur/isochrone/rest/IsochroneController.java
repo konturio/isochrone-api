@@ -97,7 +97,7 @@ public class IsochroneController {
                 .whenComplete((r, e) -> {
                     if (e == null) {
                         if (r == null) {
-                            response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
+                            response.resume(Response.noContent().status(Response.Status.NO_CONTENT).build());
                         } else {
                             Response.ResponseBuilder builder = Response.ok(gson.toJson(r));
                             CacheControl cc = new CacheControl();
