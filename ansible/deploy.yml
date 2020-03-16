@@ -2,7 +2,7 @@
   vars:
     app_name: "isochrone-api"
     home: "{{ ansible_env.HOME }}"
-    app_home: "{{ home }}/{{ app_name }}"
+    app_home: "{{ home }}"
   tasks:
   - name: make app dir
     file:
@@ -26,8 +26,8 @@
   - name: Prepare hosted files
     block:
     - copy:
-        src: "{{ app_home }}/current/config.yaml"
-        dest: "{{ app_home }}/config.local.yaml"
+        src: "{{ app_home }}/current/config.yml"
+        dest: "{{ app_home }}/config.local.yml"
         remote_src: yes
         force: no
     - copy:
@@ -35,6 +35,7 @@
         dest: "{{ app_home }}/environment.rc"
         remote_src: yes
         force: no
+
   - name: Deploy isochrone-api.service
     block:
     - file:
@@ -70,8 +71,7 @@
         regexp: '\$jar_file'
         replace: "{{ item.path | basename }}"
       with_items: "{{ files.files }}"
-  - name: Apply database migrations
-    command: "{{ app_home }}/current/start -u"
+
   - name: Restart
     systemd:
       name: isochrone-api

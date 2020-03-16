@@ -22,7 +22,7 @@ public class LauncherIT {
     
     @BeforeClass
     public static void setUp() {
-        runtime = testFactory.app("--config=src/test/resources/config.yaml", "-u")
+        runtime = testFactory.app("--config=src/test/resources/config.yml", "-u")
                 .autoLoadModules()
                 .module(ApplicationModule.class)
                 .module(MyBatisModule.class)

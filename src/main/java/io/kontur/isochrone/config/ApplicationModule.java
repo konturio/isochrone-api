@@ -27,7 +27,7 @@ public class ApplicationModule extends ConfigModule {
         CommandDecorator commandDecorator = CommandDecorator.builder().alsoRun(CalculationRestartCommand.class).build();
 
         BQCoreModule.extend(binder)
-                .addConfig("classpath:config.yaml")
+                .addConfig("classpath:config.yml")
                 .declareVar("jdbc.database.jdbcUrl", "DB_URL")
                 .declareVar("jdbc.database.username", "DB_USER")
                 .declareVar("jdbc.database.password", "DB_PASSWORD")

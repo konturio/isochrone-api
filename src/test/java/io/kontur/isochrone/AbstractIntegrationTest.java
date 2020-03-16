@@ -16,7 +16,7 @@ public abstract class AbstractIntegrationTest {
 
     @BeforeClass
     public static void setUp() {
-        runtime = testFactory.app("--config=src/test/resources/config.yaml", "-u")
+        runtime = testFactory.app("--config=src/test/resources/config.yml", "-u")
                 .autoLoadModules()
                 .module(MyBatisModule.class)
                 .createRuntime();

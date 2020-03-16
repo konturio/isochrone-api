@@ -35,7 +35,10 @@ clean-failed-build:
   when: on_failure
 
 test:
-  extends: .default-job-settings
+  tags:
+    - maven
+    - java
+    - docker
   stage: test
   script: mvn $MAVEN_CLI_OPTS verify
 
@@ -65,18 +68,36 @@ deploy-geocint:
   when: manual
   dependencies: [dist]
 
-deploy-lima:
+deploy-sonic:
   tags:
-  - kontur
-  - ansible
+    - ansible
+    - kontur
   stage: deploy
   script: >
-    ansible-playbook ansible/deploy.yml
-    -i ansible/inv-lima.yml
-    --extra-vars
-    "version=$CI_COMMIT_REF_SLUG-$CI_PIPELINE_IID
-    path_to_dist=$CI_PROJECT_DIR/$(find *.zip)"
+    ansible-playbook
+    -vD
+    -e "version=$CI_COMMIT_REF_SLUG-$CI_PIPELINE_IID path_to_dist=$(find $CI_PROJECT_DIR -maxdepth 1 -name \*.zip -print -quit)"
+    --limit=sonic_isochrone_api
+    ansible/deploy.yml
+  environment: sonic
+  when: manual
+  dependencies: [dist]
+
+deploy-lima:
+  tags:
+    - kontur
+    - ansible
+  stage: deploy
+  script: >
+    ansible-playbook
+    -vD
+    -e "version=$CI_COMMIT_REF_SLUG-$CI_PIPELINE_IID path_to_dist=$(find $CI_PROJECT_DIR -maxdepth 1 -name \*.zip -print -quit)"
+    --limit=lima_isochrone_api
+    ansible/deploy.yml
   environment: lima
-  only: [master]
+  only:
+    - master
+    - /^release/.*$/
+    - tags
   when: manual
   dependencies: [dist]
