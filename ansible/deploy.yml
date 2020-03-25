@@ -46,12 +46,12 @@
         dest: "{{ home }}/bin/"
         remote_src: yes
         mode: 0750
-        force: no
+        force: yes
     - file:
         src: "{{ home }}/bin/wrapper.sh"
         dest: "{{ home }}/bin/{{ app_name }}"
         state: link
-        force: no
+        force: yes
     - file:
         path: "{{ home }}/.config/systemd/user/"
         state: directory
