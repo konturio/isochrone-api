@@ -1,8 +1,6 @@
-#!/bin/sh
-
-export DB_URL=jdbc:postgresql://localhost:5432/gis
-export DB_USER=user
-export DB_PASSWORD=pswd
-export POPULATION_API=http://192.168.1.201:8615
-export CALCULATION_WORKERS_NUMBER=20
-export DB_MAX_POOL_SIZE=32
+export DB_URL="jdbc:postgresql://localhost:5432/isochrone-api"
+export DB_USER="isochrone-api"
+export DB_PASSWORD="CHANGE_TO_SECURE_PASSWORD"
+export POPULATION_API="http://127.0.0.1:8615"
+export CALCULATION_WORKERS_NUMBER="20"
+export DB_MAX_POOL_SIZE="64"

@@ -1,5 +1,5 @@
 [Unit]
-Description=population-api: Population Api System (Bootique)
+Description=isochrone-api: API to serve and calculate isochrones (Bootique)
 
 [Service]
 Type=forking
@@ -10,13 +10,15 @@ Type=forking
 Environment=APP_JAVA_OPTS="-Xmx128M"
 Environment=CLASSPATH=""
 Environment=APP_ENTRY_POINT="-jar $jar_file"
-Environment=APP_ARGS="-c %h/population-api/config.local.yaml --server"
-Environment=APP_HOME="%h/population-api"
+Environment=APP_ARGS="-c %h/config.local.yaml --server"
+Environment=APP_HOME="%h"
 # Environment=APP_TMPDIR=""
 
-WorkingDirectory=%h/population-api
-ExecStart=/bin/bash -c "\"%h/bin/population-api\" start"
-ExecStop=/bin/bash -c "\"%h/bin/population-api\" stop"
+WorkingDirectory=%h/current
+ExecStartPre=/bin/bash -c 'while ! pg_isready -q -h localhost -p 5432; do sleep $((RANDOM % 5)); done'
+ExecStartPre=/bin/bash -c "APP_ARGS=\"-c %h/config.local.yaml -u\" \"%h/bin/isochrone-api\" run"
+ExecStart=/bin/bash -c "\"%h/bin/isochrone-api\" start"
+ExecStop=/bin/bash -c "\"%h/bin/isochrone-api\" stop"
 
 [Install]
 WantedBy=default.target

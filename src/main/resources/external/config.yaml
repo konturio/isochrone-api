@@ -1,22 +1,25 @@
-## Application Configuration
----
+jetty:
+  connectors:
+    - port: 8614
+
 isochrone-api:
-  populationAPI: http://192.168.1.201:8615
+  populationAPI: 'http://127.0.0.1:8615'
   calculationWorkersNumber: 7
+
 jdbc:
   database:
     type: hikari
     autoCommit: false
     maximumPoolSize: 10
     minimumIdle: 3
+
 myBatis:
   datasource: database
+
 liquibase:
   datasource: database
   changeLogs:
-  - classpath:changelog/changelog-master.yaml
-jetty:
-  connectors:
-    - port: 8614
+    - 'classpath:changelog/changelog-master.yaml'
+
 log:
-  useLogbackConfig: yes
+  useLogbackConfig: true

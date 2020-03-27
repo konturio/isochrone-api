@@ -1,82 +1,81 @@
-- hosts: "isochrone-api"
+- hosts: all
+  any_errors_fatal: true
   vars:
-    app_name: "isochrone-api"
-    home: "{{ ansible_env.HOME }}"
-    app_home: "{{ home }}/{{ app_name }}"
+    app_name: isochrone-api
+    home: '{{ ansible_env.HOME }}'
+    app_home: '{{ home }}'
   tasks:
-  - name: make app dir
-    file:
-      path: "{{ app_home }}/{{ app_name }}_{{ version }}"
-      state: directory
-      mode: 0750
-  - name: Upload and unpack an artifact
-    unarchive:
-      src: "{{ path_to_dist }}"
-      dest: "{{ app_home }}/{{ app_name }}_{{ version }}"
-  - name: Remove old symlink to the current version
-    file:
-      path: "{{ app_home }}/current"
-      state: absent
-  - name: Make symlink to the current version
-    file:
-      src: "{{ app_name }}_{{ version }}"
-      dest: "{{ app_home }}/current"
-      state: link
-      force: yes
-  - name: Prepare hosted files
-    block:
-    - copy:
-        src: "{{ app_home }}/current/config.yaml"
-        dest: "{{ app_home }}/config.local.yaml"
-        remote_src: yes
-        force: no
-    - copy:
-        src: "{{ app_home }}/current/environment.rc.sample"
-        dest: "{{ app_home }}/environment.rc"
-        remote_src: yes
-        force: no
-  - name: Deploy isochrone-api.service
-    block:
-    - file:
-        path: "{{ home }}/bin/"
+    - name: make app dir
+      file:
+        path: '{{ app_home }}/{{ app_name }}_{{ version }}'
         state: directory
-        recurse: yes
-    - copy:
-        src: "{{ app_home }}/current/wrapper.sh"
-        dest: "{{ home }}/bin/"
-        remote_src: yes
         mode: 0750
-        force: yes
-    - file:
-        src: "{{ home }}/bin/wrapper.sh"
-        dest: "{{ home }}/bin/{{ app_name }}"
+    - name: Upload and unpack an artifact
+      unarchive:
+        src: '{{ path_to_dist }}'
+        dest: '{{ app_home }}/{{ app_name }}_{{ version }}'
+    - name: Remove old symlink to the current version
+      file:
+        path: '{{ app_home }}/current'
+        state: absent
+    - name: Make symlink to the current version
+      file:
+        src: '{{ app_name }}_{{ version }}'
+        dest: '{{ app_home }}/current'
         state: link
-        force: yes
-    - file:
-        path: "{{ home }}/.config/systemd/user/"
-        state: directory
-        recurse: yes
-    - copy:
-        src: "{{ app_home }}/current/isochrone-api.service"
-        dest: "{{ home }}/.config/systemd/user/isochrone-api.service"
-        remote_src: yes
-        force: no
-    - find:
-        paths: "{{ app_home }}/current"
-        patterns: "isochrone-*.jar"
-      register: files
-    - replace:
-        path: "{{ home }}/.config/systemd/user/isochrone-api.service"
-        regexp: '\$jar_file'
-        replace: "{{ item.path | basename }}"
-      with_items: "{{ files.files }}"
-  - name: Apply database migrations
-    command: "{{ app_home }}/current/start -u"
-  - name: Restart
-    systemd:
-      name: isochrone-api
-      state: restarted
-      enabled: yes
-      force: yes
-      scope: user
-      daemon_reload: yes
+        force: 'yes'
+    - name: Prepare hosted files
+      block:
+        - copy:
+            src: '{{ app_home }}/current/config.yaml'
+            dest: '{{ app_home }}/config.local.yaml'
+            remote_src: 'yes'
+            force: 'no'
+        - copy:
+            src: '{{ app_home }}/current/environment.rc.sample'
+            dest: '{{ app_home }}/environment.rc'
+            remote_src: 'yes'
+            force: 'no'
+    - name: Deploy isochrone-api.service
+      block:
+        - file:
+            path: '{{ home }}/bin/'
+            state: directory
+            recurse: 'yes'
+        - copy:
+            src: '{{ app_home }}/current/wrapper.sh'
+            dest: '{{ home }}/bin/'
+            remote_src: 'yes'
+            mode: 0750
+            force: 'yes'
+        - file:
+            src: '{{ home }}/bin/wrapper.sh'
+            dest: '{{ home }}/bin/{{ app_name }}'
+            state: link
+            force: 'yes'
+        - file:
+            path: '{{ home }}/.config/systemd/user/'
+            state: directory
+            recurse: 'yes'
+        - copy:
+            src: '{{ app_home }}/current/isochrone-api.service'
+            dest: '{{ home }}/.config/systemd/user/isochrone-api.service'
+            remote_src: 'yes'
+            force: 'no'
+        - find:
+            paths: '{{ app_home }}/current'
+            patterns: isochrone-*.jar
+          register: files
+        - replace:
+            path: '{{ home }}/.config/systemd/user/isochrone-api.service'
+            regexp: '\$jar_file'
+            replace: '{{ item.path | basename }}'
+          with_items: '{{ files.files }}'
+    - name: Restart
+      systemd:
+        name: isochrone-api
+        state: restarted
+        enabled: 'yes'
+        force: 'yes'
+        scope: user
+        daemon_reload: 'yes'
