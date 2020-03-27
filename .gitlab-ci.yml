@@ -1,27 +1,28 @@
-## gitlb ci configuration
 ---
 image: maven:latest
 
 variables:
-  MAVEN_CLI_OPTS: "--batch-mode"
-  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  MAVEN_CLI_OPTS: '--batch-mode'
+  MAVEN_OPTS: '-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository'
+#  CI_DEBUG_TRACE: true
 
 cache:
   paths:
-  - .m2/repository/
-  - target/
+    - .m2/repository/
+    - target/
 
 .default-job-settings:
   tags:
-  - maven
-  - java
+    - kontur
+    - maven
+    - java
 
 stages:
-- build
-- clean-failed-build
-- test
-- package
-- deploy
+  - build
+  - clean-failed-build
+  - test
+  - package
+  - deploy
 
 build:
   extends: .default-job-settings
@@ -35,7 +36,11 @@ clean-failed-build:
   when: on_failure
 
 test:
-  extends: .default-job-settings
+  tags:
+    - kontur
+    - maven
+    - java
+    - docker
   stage: test
   script: mvn $MAVEN_CLI_OPTS verify
 
@@ -43,40 +48,59 @@ dist:
   extends: .default-job-settings
   stage: package
   script:
-  - mvn $MAVEN_CLI_OPTS package -Prelease
-  - mv target/*.zip .
+    - mvn $MAVEN_CLI_OPTS package -Prelease
+    - mv target/*.zip .
   artifacts:
-    name: "isochrone-api-$CI_COMMIT_REF_SLUG"
+    name: isochrone-api-$CI_COMMIT_REF_SLUG
     paths:
-    - "*.zip"
+      - '*.zip'
 
 deploy-geocint:
   tags:
-  - ansible
-  - kirova8
+    - kirova8
+    - ansible
   stage: deploy
   script: >
-    ansible-playbook ansible/deploy.yml
-    -i ansible/inv-geocint.yml
-    --extra-vars
-    "version=$CI_COMMIT_REF_SLUG-$CI_PIPELINE_IID
-    path_to_dist=$CI_PROJECT_DIR/$(find *.zip)"
+    ansible-playbook
+    -vD
+    -e "version=$CI_COMMIT_REF_SLUG-$CI_PIPELINE_IID path_to_dist=$(find $CI_PROJECT_DIR -maxdepth 1 -name \*.zip -print -quit)"
+    --limit=geocint_isochrone_api
+    ansible/deploy.yml
   environment: geocint
   when: manual
-  dependencies: [dist]
-
-deploy-lima:
+  dependencies:
+    - dist
+deploy-sonic:
   tags:
-  - kontur
-  - ansible
+    - kontur
+    - ansible
   stage: deploy
   script: >
-    ansible-playbook ansible/deploy.yml
-    -i ansible/inv-lima.yml
-    --extra-vars
-    "version=$CI_COMMIT_REF_SLUG-$CI_PIPELINE_IID
-    path_to_dist=$CI_PROJECT_DIR/$(find *.zip)"
-  environment: lima
-  only: [master]
+    ansible-playbook
+    -vD
+    -e "version=$CI_COMMIT_REF_SLUG-$CI_PIPELINE_IID path_to_dist=$(find $CI_PROJECT_DIR -maxdepth 1 -name \*.zip -print -quit)"
+    --limit=sonic_isochrone_api
+    ansible/deploy.yml
+  environment: sonic
   when: manual
-  dependencies: [dist]
+  dependencies:
+    - dist
+deploy-lima:
+  tags:
+    - kontur
+    - ansible
+  stage: deploy
+  script: >
+    ansible-playbook
+    -vD
+    -e "version=$CI_COMMIT_REF_SLUG-$CI_PIPELINE_IID path_to_dist=$(find $CI_PROJECT_DIR -maxdepth 1 -name \*.zip -print -quit)"
+    --limit=lima_isochrone_api
+    ansible/deploy.yml
+  environment: lima
+  only:
+    - master
+    - /^release/.*$/
+    - tags
+  when: manual
+  dependencies:
+    - dist

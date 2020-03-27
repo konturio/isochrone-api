@@ -1,5 +1,0 @@
-all:
-  children:
-    isochrone-api:
-      hosts:
-        localhost:

@@ -1,6 +1,0 @@
-all:
-  children:
-    isochrone-api:
-      hosts:
-        lima.kontur.io:
-          ansible_user: isochrone-api
