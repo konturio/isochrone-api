@@ -10,7 +10,7 @@ Type=forking
 Environment=APP_JAVA_OPTS="-Xmx128M"
 Environment=CLASSPATH=""
 Environment=APP_ENTRY_POINT="-jar $jar_file"
-Environment=APP_ARGS="-c %h/config.local.yaml --server"
+Environment=APP_ARGS="-c %h/config.local.yaml"
 Environment=APP_HOME="%h"
 # Environment=APP_TMPDIR=""
 
