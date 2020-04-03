@@ -4,7 +4,9 @@ API to serve and calculate isochrones
 
 To start Jetty Server run app without any options. After server is run it restarts processing for uncalculated isochrones.
 
-As `-h` option is not working for this app due to MyBatis integration here is list of available options and env variables:
+Due to MyBatis integration `-h` option requires DB connection and either should be run with `--config=yaml_location` or environment variables with db connection should be set. 
+
+Here is list of available options and env variables:
 
 ##### OPTIONS
       --calculation-restart
@@ -15,6 +17,13 @@ As `-h` option is not working for this app due to MyBatis integration here is li
 
       --config=yaml_location
            Specifies YAML config location, which can be a file path or a URL.
+
+      -h, --help
+           Prints this message.
+
+      -H, --help-config
+           Prints information about application modules and their configuration
+           options.
 
       --lb-changelog-sync
            Mark all changes as executed in the database.
