@@ -6,7 +6,7 @@ To start Jetty Server run app without any options. After server is run it restar
 
 As `-h` option is not working for this app due to MyBatis integration here is list of available options and env variables:
 
-#####OPTIONS
+##### OPTIONS
       --calculation-restart
            Restarts isochrone calculation.
 
@@ -47,7 +47,7 @@ As `-h` option is not working for this app due to MyBatis integration here is li
       -s schema_name, --schema=schema_name
            Schema against which 'liquibase dropAll' will be executed.
 
-#####ENVIRONMENT
+##### ENVIRONMENT
       DB_MAX_POOL_SIZE
 
       DB_PASSWORD
@@ -57,4 +57,3 @@ As `-h` option is not working for this app due to MyBatis integration here is li
       DB_USER
 
 
-Process finished with exit code 0
