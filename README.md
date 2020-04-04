@@ -4,7 +4,9 @@ API to serve and calculate isochrones
 
 To start Jetty Server run app without any options. After server is run it restarts processing for uncalculated isochrones.
 
-Due to MyBatis integration `-h` option requires DB connection and either should be run with `--config=yaml_location` or environment variables with db connection should be set. 
+Due to MyBatis integration `-h` option requires DB connection and either should be run with `--config=<yaml_location>` or environment variables with db connection should be set. 
+
+Example: `java -jar isochrone-api-1.0-SNAPSHOT.jar --config=<yaml_location> -h `
 
 Here is list of available options and env variables:
 
