@@ -11,7 +11,7 @@ jdbc:
     autoCommit: false
     maximumPoolSize: 10
     minimumIdle: 3
-myBatis:
+mybatis:
   datasource: database
 liquibase:
   datasource: database

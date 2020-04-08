@@ -2,7 +2,6 @@ package io.kontur.isochrone.rest;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.google.inject.Inject;
 import io.kontur.isochrone.dto.IsochroneDTO;
 import io.kontur.isochrone.service.IsochroneCalculationService;
 import io.swagger.annotations.Api;
@@ -15,6 +14,7 @@ import org.locationtech.jts.io.WKTReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import javax.inject.Inject;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.PUT;
 import javax.ws.rs.Path;

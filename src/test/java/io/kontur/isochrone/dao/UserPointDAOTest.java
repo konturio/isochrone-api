@@ -1,9 +1,11 @@
 package io.kontur.isochrone.dao;
 
-import io.kontur.isochrone.config.IsochroneApiSettingsFactory;
 import io.kontur.isochrone.domain.UserPoint;
+import io.kontur.isochrone.domain.mapper.IsochroneMapper;
 import io.kontur.isochrone.domain.mapper.UserPointMapper;
 import io.kontur.isochrone.utils.Encoding;
+import org.apache.ibatis.session.SqlSession;
+import org.apache.ibatis.session.SqlSessionManager;
 import org.junit.Test;
 import org.mockito.Mockito;
 
@@ -25,9 +27,18 @@ public class UserPointDAOTest {
         when(mapper.getByGeometry(userPoint.getGeom())).thenReturn(userPoint);
         when(mapper.getForUpdate(any())).thenReturn(userPoint);
 
-        UserPointDAO userPointDAO = new UserPointDAO(mapper, new IsochroneApiSettingsFactory());
+        SqlSessionManager sessionManager = mock(SqlSessionManager.class);
+        when(sessionManager.getMapper(UserPointMapper.class)).thenReturn(mapper);
+        SqlSession sqlSession = mock(SqlSession.class);
+        when(sqlSession.getMapper(UserPointMapper.class)).thenReturn(mapper);
+        when(sessionManager.openSession()).thenReturn(sqlSession);
+
+        UserPointDAO userPointDAO = new UserPointDAO(sessionManager, 7200);
         userPointDAO.generateSpanningTree(userPoint.getGeom());
 
+        Mockito.verify(sessionManager, times(1)).openSession();
+        Mockito.verify(sqlSession, times(1)).getMapper(UserPointMapper.class);
+        Mockito.verify(sqlSession, times(1)).commit();
         Mockito.verify(mapper, times(0)).create(any());
         Mockito.verify(mapper, times(0)).generateSpanningTree(eq(userPoint.getId()), anyInt());
         Mockito.verify(mapper, times(0)).markPointCalculated(userPoint.getId());
@@ -45,9 +56,20 @@ public class UserPointDAOTest {
         when(mapper.getByGeometry(userPoint.getGeom())).thenReturn(userPoint);
         when(mapper.getForUpdate(any())).thenReturn(userPoint);
 
-        UserPointDAO userPointDAO = new UserPointDAO(mapper, new IsochroneApiSettingsFactory());
+        //prepare session
+        SqlSessionManager sessionManager = mock(SqlSessionManager.class);
+        when(sessionManager.getMapper(UserPointMapper.class)).thenReturn(mapper);
+        SqlSession sqlSession = mock(SqlSession.class);
+        when(sqlSession.getMapper(UserPointMapper.class)).thenReturn(mapper);
+        when(sessionManager.openSession()).thenReturn(sqlSession);
+
+        UserPointDAO userPointDAO = new UserPointDAO(sessionManager, 7200);
         userPointDAO.generateSpanningTree(userPoint.getGeom());
 
+        //check whether calculation was done in transaction
+        Mockito.verify(sessionManager, times(1)).openSession();
+        Mockito.verify(sqlSession, times(1)).getMapper(UserPointMapper.class);
+        Mockito.verify(sqlSession, times(1)).commit();
         Mockito.verify(mapper, times(0)).create(any());
         Mockito.verify(mapper, times(1)).generateSpanningTree(eq(userPoint.getId()), anyInt());
         Mockito.verify(mapper, times(1)).markPointCalculated(userPoint.getId());
@@ -65,9 +87,20 @@ public class UserPointDAOTest {
         when(mapper.getByGeometry(point)).thenReturn(null);
         when(mapper.getForUpdate(any())).thenReturn(userPoint);
 
-        UserPointDAO userPointDAO = new UserPointDAO(mapper, new IsochroneApiSettingsFactory());
+        //prepare session
+        SqlSessionManager sessionManager = mock(SqlSessionManager.class);
+        when(sessionManager.getMapper(UserPointMapper.class)).thenReturn(mapper);
+        SqlSession sqlSession = mock(SqlSession.class);
+        when(sqlSession.getMapper(UserPointMapper.class)).thenReturn(mapper);
+        when(sessionManager.openSession()).thenReturn(sqlSession);
+
+        UserPointDAO userPointDAO = new UserPointDAO(sessionManager, 7200);
         userPointDAO.generateSpanningTree(point);
 
+        //check whether calculation was done in transaction
+        Mockito.verify(sessionManager, times(1)).openSession();
+        Mockito.verify(sqlSession, times(1)).getMapper(UserPointMapper.class);
+        Mockito.verify(sqlSession, times(1)).commit();
         Mockito.verify(mapper, times(1)).create(any());
         Mockito.verify(mapper, times(1)).generateSpanningTree(any(), anyInt());
         Mockito.verify(mapper, times(1)).markPointCalculated(any());

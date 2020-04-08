@@ -1,7 +1,5 @@
 package io.kontur.isochrone.command;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
 import io.bootique.cli.Cli;
 import io.bootique.command.CommandOutcome;
 import io.bootique.command.CommandWithMetadata;
@@ -15,6 +13,8 @@ import reactor.core.publisher.FluxSink;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
+import javax.inject.Inject;
+import javax.inject.Provider;
 import java.util.function.Function;
 
 /**
