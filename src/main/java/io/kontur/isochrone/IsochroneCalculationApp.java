@@ -75,7 +75,7 @@ public class IsochroneCalculationApp implements BQModule {
 
     @Provides
     @Singleton
-    public IsochroneApiSettingsFactory createTrafficCamsSettings(ConfigurationFactory configFactory) {
+    public IsochroneApiSettingsFactory createSettingsFactory(ConfigurationFactory configFactory) {
         return configFactory.config(IsochroneApiSettingsFactory.class, "isochroneAPI");
     }
 
