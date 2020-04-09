@@ -13,11 +13,11 @@ liquibase:
   datasource: embedded
   changeLogs:
     - classpath:changelog/changelog-master.yaml
-myBatis:
+mybatis:
   datasource: embedded
 jetty:
   connectors:
-    - port: 8600
+    - port: 18000
 log:
   level: debug
   appenders:

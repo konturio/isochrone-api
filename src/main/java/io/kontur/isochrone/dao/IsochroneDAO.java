@@ -1,7 +1,5 @@
 package io.kontur.isochrone.dao;
 
-
-import io.kontur.isochrone.config.IsochroneApiSettingsFactory;
 import io.kontur.isochrone.domain.Isochrone;
 import io.kontur.isochrone.domain.IsochroneArea;
 import io.kontur.isochrone.domain.Tile;
@@ -10,29 +8,31 @@ import io.kontur.isochrone.dto.IsochroneDTO;
 import io.kontur.isochrone.dto.IsochroneVoronoiDTO;
 import io.kontur.isochrone.utils.Encoding;
 import org.apache.commons.lang3.StringUtils;
-import org.mybatis.guice.transactional.Transactional;
+import org.apache.ibatis.session.SqlSession;
+import org.apache.ibatis.session.SqlSessionManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.inject.Inject;
 import java.util.*;
 
 /**
  * Data access object for isochrone-related data.
- *
- * @author Oleg Kurbatov &lt;okurbatov@objectstyle.com&gt;
  */
-@Transactional
 public class IsochroneDAO {
 
     private static final Logger LOG = LoggerFactory.getLogger(IsochroneDAO.class);
     private final IsochroneMapper mapper;
-    private final IsochroneApiSettingsFactory settingsFactory;
+    private final Integer isochroneTimeLimitSeconds;
+    private final Integer isochroneIntervalSeconds;
 
-    @Inject
-    public IsochroneDAO(IsochroneMapper mapper, IsochroneApiSettingsFactory settingsFactory) {
-        this.mapper = mapper;
-        this.settingsFactory = settingsFactory;
+    private final SqlSessionManager sessionManager;
+
+    public IsochroneDAO(SqlSessionManager sessionManager, Integer isochroneTimeLimitSeconds,
+                        Integer isochroneIntervalSeconds) {
+        this.mapper = sessionManager.getMapper(IsochroneMapper.class);
+        this.sessionManager = sessionManager;
+        this.isochroneTimeLimitSeconds = isochroneTimeLimitSeconds;
+        this.isochroneIntervalSeconds = isochroneIntervalSeconds;
     }
 
     /**
@@ -82,16 +82,21 @@ public class IsochroneDAO {
      * @param isochrone isochrone to calculate
      */
     public void calculateIsochrone(Isochrone isochrone) {
-        Isochrone forUpdate = mapper.getForUpdate(isochrone.getId());
-        if (forUpdate != null && !forUpdate.isCalculated()) {
-            long start = new Date().getTime();
-            mapper.calculateIsochrones(forUpdate.getId(),
-                    settingsFactory.getIsochroneTimeLimitSeconds(),
-                    settingsFactory.getIsochroneIntervalSeconds());
-            mapper.generateVoronoiPolygons(forUpdate.getId());
-            mapper.markIsochroneCalculated(forUpdate.getId());
-            long finish =  new Date().getTime();
-            LOG.info("Isochrone calculation is done. '{}' {} ms", isochrone.getId(), finish - start);
+        //calculation is done in transaction
+        try (SqlSession session = sessionManager.openSession()) {
+            IsochroneMapper isochroneMapper = session.getMapper(IsochroneMapper.class);
+
+            Isochrone forUpdate = isochroneMapper.getForUpdate(isochrone.getId());
+            if (forUpdate != null && !forUpdate.isCalculated()) {
+                long start = new Date().getTime();
+                isochroneMapper.calculateIsochrones(forUpdate.getId(), isochroneTimeLimitSeconds,
+                        isochroneIntervalSeconds);
+                isochroneMapper.generateVoronoiPolygons(forUpdate.getId());
+                isochroneMapper.markIsochroneCalculated(forUpdate.getId());
+                long finish = new Date().getTime();
+                LOG.info("Isochrone calculation is done. '{}' {} ms", isochrone.getId(), finish - start);
+            }
+            session.commit();
         }
     }
 

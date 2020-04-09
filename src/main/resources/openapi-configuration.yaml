@@ -1,0 +1,16 @@
+resourcePackages:
+  - io.kontur.isochrone.rest
+prettyPrint: true
+cacheTTL: 0
+openAPI:
+  info:
+    version: '0.1'
+    title: Isochrone Calculation API
+    description: 'HTTP API for population provided by Kontur'
+    termsOfService: http://swagger.io/terms/
+    contact:
+      email: support@kontur.io
+      name: "Kontur"
+      url: "http://kontur.io"
+  tags:
+    - name: "IsochroneAPI"

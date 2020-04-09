@@ -48,7 +48,7 @@ dist:
   extends: .default-job-settings
   stage: package
   script:
-    - mvn $MAVEN_CLI_OPTS package -Prelease
+    - mvn $MAVEN_CLI_OPTS package -Prelease -Dmaven.test.skip
     - mv target/*.zip .
   artifacts:
     name: isochrone-api-$CI_COMMIT_REF_SLUG

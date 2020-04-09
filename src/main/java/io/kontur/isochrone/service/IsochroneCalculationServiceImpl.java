@@ -2,8 +2,6 @@ package io.kontur.isochrone.service;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import com.google.inject.Inject;
-import io.kontur.isochrone.config.IsochroneApiSettingsFactory;
 import io.kontur.isochrone.dao.IsochroneDAO;
 import io.kontur.isochrone.dao.UserPointDAO;
 import io.kontur.isochrone.domain.Isochrone;
@@ -25,6 +23,7 @@ import reactor.core.publisher.Mono;
 import reactor.netty.ByteBufFlux;
 import reactor.netty.http.client.HttpClient;
 
+import javax.inject.Inject;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
@@ -35,17 +34,16 @@ public class IsochroneCalculationServiceImpl implements IsochroneCalculationServ
 
     private final UserPointDAO userPointDAO;
     private final IsochroneDAO isochroneDAO;
-    private final IsochroneApiSettingsFactory settingsFactory;
+    private final String populationApiLink;
     private final FluxSink<Isochrone> calculationSink;
     private final WKTReader wktReader = new WKTReader();
 
     @Inject
     public IsochroneCalculationServiceImpl(UserPointDAO userPointDAO, IsochroneDAO isochroneDAO,
-                                           IsochroneApiSettingsFactory settingsFactory,
-                                           FluxSink<Isochrone> calculationProcessor) {
+                                           String populationApiLink, FluxSink<Isochrone> calculationProcessor) {
         this.userPointDAO = userPointDAO;
         this.isochroneDAO = isochroneDAO;
-        this.settingsFactory = settingsFactory;
+        this.populationApiLink = populationApiLink;
 
         calculationSink = calculationProcessor;
     }
@@ -137,7 +135,7 @@ public class IsochroneCalculationServiceImpl implements IsochroneCalculationServ
                 .wiretap()
                 .headers(entries -> entries.add("Content-Type", "application/json"))
                 .post()
-                .uri(settingsFactory.getPopulationAPI() + "/population/several")
+                .uri(populationApiLink + "/population/several")
                 .send(ByteBufFlux.fromString(Flux.just(gson.toJson(apiInput))))
                 .responseSingle((resp, cont) ->
                 {

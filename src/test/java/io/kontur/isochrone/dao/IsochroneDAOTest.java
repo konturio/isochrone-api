@@ -1,9 +1,10 @@
 package io.kontur.isochrone.dao;
 
-import io.kontur.isochrone.config.IsochroneApiSettingsFactory;
 import io.kontur.isochrone.domain.Isochrone;
 import io.kontur.isochrone.domain.mapper.IsochroneMapper;
 import io.kontur.isochrone.dto.IsochroneDTO;
+import org.apache.ibatis.session.SqlSession;
+import org.apache.ibatis.session.SqlSessionManager;
 import org.junit.Test;
 import org.mockito.Mockito;
 
@@ -17,8 +18,10 @@ public class IsochroneDAOTest {
 
     @Test
     public void createTest() {
+        SqlSessionManager sessionManager = mock(SqlSessionManager.class);
         IsochroneMapper mapper = mock(IsochroneMapper.class);
-        IsochroneDAO dao = new IsochroneDAO(mapper, new IsochroneApiSettingsFactory());
+        when(sessionManager.getMapper(IsochroneMapper.class)).thenReturn(mapper);
+        IsochroneDAO dao = new IsochroneDAO(sessionManager, 7200, 300);
 
         IsochroneDTO dto = new IsochroneDTO();
         dto.setShape("POLYGON((34.49 34.1,36.8 34.1,36.8 33.37,34.49 33.37,34.49 34.1))");
@@ -38,8 +41,9 @@ public class IsochroneDAOTest {
 
         IsochroneMapper mapper = mock(IsochroneMapper.class);
         when(mapper.getById(id)).thenReturn(expected);
-
-        IsochroneDAO dao = new IsochroneDAO(mapper, null);
+        SqlSessionManager sessionManager = mock(SqlSessionManager.class);
+        when(sessionManager.getMapper(IsochroneMapper.class)).thenReturn(mapper);
+        IsochroneDAO dao = new IsochroneDAO(sessionManager, 7200, 300);
 
         Optional<Isochrone> actual = dao.getById(id);
         assertTrue(actual.isPresent());
@@ -56,7 +60,10 @@ public class IsochroneDAOTest {
 
         IsochroneMapper mapper = mock(IsochroneMapper.class);
         when(mapper.getByGeometries(points, shape)).thenReturn(expected);
-        IsochroneDAO dao = new IsochroneDAO(mapper, new IsochroneApiSettingsFactory());
+        SqlSessionManager sessionManager = mock(SqlSessionManager.class);
+        when(sessionManager.getMapper(IsochroneMapper.class)).thenReturn(mapper);
+
+        IsochroneDAO dao = new IsochroneDAO(sessionManager, 7200, 300);
 
         Optional<Isochrone> actual = dao.getByGeometries(points, shape);
         assertTrue(actual.isPresent());
@@ -70,9 +77,18 @@ public class IsochroneDAOTest {
         isochrone.setId(UUID.randomUUID());
         IsochroneMapper mapper = mock(IsochroneMapper.class);
         when(mapper.getForUpdate(isochrone.getId())).thenReturn(isochrone);
-        IsochroneDAO dao = new IsochroneDAO(mapper, new IsochroneApiSettingsFactory());
+        SqlSessionManager sessionManager = mock(SqlSessionManager.class);
+        when(sessionManager.getMapper(IsochroneMapper.class)).thenReturn(mapper);
+        SqlSession sqlSession = mock(SqlSession.class);
+        when(sqlSession.getMapper(IsochroneMapper.class)).thenReturn(mapper);
+        when(sessionManager.openSession()).thenReturn(sqlSession);
+
+        IsochroneDAO dao = new IsochroneDAO(sessionManager, 7200, 300);
         dao.calculateIsochrone(isochrone);
         Thread.sleep(100);
+        Mockito.verify(sessionManager, times(1)).openSession();
+        Mockito.verify(sqlSession, times(1)).getMapper(IsochroneMapper.class);
+        Mockito.verify(sqlSession, times(1)).commit();
         Mockito.verify(mapper, times(1)).calculateIsochrones(isochrone.getId(), 7200, 300);
         Mockito.verify(mapper, times(1)).markIsochroneCalculated(isochrone.getId());
         Mockito.verify(mapper, times(1)).generateVoronoiPolygons(isochrone.getId());

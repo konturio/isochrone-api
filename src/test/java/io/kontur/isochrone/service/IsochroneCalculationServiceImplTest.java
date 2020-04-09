@@ -1,6 +1,5 @@
 package io.kontur.isochrone.service;
 
-import io.kontur.isochrone.config.IsochroneApiSettingsFactory;
 import io.kontur.isochrone.dao.IsochroneDAO;
 import io.kontur.isochrone.dao.UserPointDAO;
 import io.kontur.isochrone.domain.Isochrone;
@@ -31,9 +30,7 @@ public class IsochroneCalculationServiceImplTest {
         isochroneDAO = mock(IsochroneDAO.class);
         userPointDAO = mock(UserPointDAO.class);
         calculationProcessor = mock(FluxSink.class);
-        calculationService = new IsochroneCalculationServiceImpl(
-                userPointDAO, isochroneDAO, new IsochroneApiSettingsFactory(),
-                calculationProcessor);
+        calculationService = new IsochroneCalculationServiceImpl(userPointDAO, isochroneDAO, "", calculationProcessor);
     }
 
     @After

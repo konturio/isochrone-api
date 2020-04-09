@@ -2,6 +2,7 @@ package io.kontur.isochrone.domain.mapper;
 
 import io.kontur.isochrone.AbstractIntegrationTest;
 import io.kontur.isochrone.domain.Isochrone;
+import org.apache.ibatis.session.SqlSessionManager;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -13,7 +14,7 @@ public class IsochroneMapperIT extends AbstractIntegrationTest {
 
     @BeforeClass
     public static void init() {
-        mapper = runtime.getInstance(IsochroneMapper.class);
+        mapper = runtime.getInstance(SqlSessionManager.class).getMapper(IsochroneMapper.class);
     }
 
     @Test

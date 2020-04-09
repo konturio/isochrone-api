@@ -7,10 +7,10 @@ Type=forking
 # WARNING: environment.rc and config files can override any variable defined here.
 # WARNING: Do not guess, but read wrapper.sh script instead.
 
-Environment=APP_JAVA_OPTS="-Xmx128M"
+Environment=APP_JAVA_OPTS="-Xmx300M"
 Environment=CLASSPATH=""
 Environment=APP_ENTRY_POINT="-jar $jar_file"
-Environment=APP_ARGS="-c %h/config.local.yaml"
+Environment=APP_ARGS="-c %h/config.local.yaml --server"
 Environment=APP_HOME="%h"
 # Environment=APP_TMPDIR=""
 
