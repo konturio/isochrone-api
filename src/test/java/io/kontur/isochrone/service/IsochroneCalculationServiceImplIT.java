@@ -31,7 +31,7 @@ public class IsochroneCalculationServiceImplIT extends ApplicationServerIT {
         UserPointDAO userPointDAO = mock(UserPointDAO.class);
 
         IsochroneCalculationServiceImpl service = new IsochroneCalculationServiceImpl(userPointDAO,
-                isochroneDAO, "", null);
+                isochroneDAO, runtime.getInstance(IsochroneApiSettingsFactory.class).getPopulationAPI(), null);
 
         Map<String, Map<String, Integer>> result = service.calculatePopulation(uuid.toString()).join();
 
@@ -71,7 +71,7 @@ public class IsochroneCalculationServiceImplIT extends ApplicationServerIT {
         UserPointDAO userPointDAO = mock(UserPointDAO.class);
 
         IsochroneCalculationServiceImpl service = new IsochroneCalculationServiceImpl(userPointDAO,
-                isochroneDAO, "", null);
+                isochroneDAO, runtime.getInstance(IsochroneApiSettingsFactory.class).getPopulationAPI(), null);
 
         Map<String, Map<String, Integer>> result = service.calculatePopulation(uuid.toString()).join();
         verify(isochroneDAO, times(1)).getVoronoiIsochrone(uuid);
