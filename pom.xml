@@ -232,7 +232,7 @@
                         <manifest>
                             <addClasspath>true</addClasspath>
                             <classpathPrefix>lib/</classpathPrefix>
-                            <mainClass>${project.groupId}.${project.artifactId}.Launcher</mainClass>
+                            <mainClass>${project.groupId}.${project.artifactId}.IsochroneCalculationApp</mainClass>
                         </manifest>
                         <manifestEntries>
                             <Created-By>Kontur</Created-By>
