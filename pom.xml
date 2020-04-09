@@ -15,18 +15,18 @@
 
     <properties>
         <app.name>isochrone-api</app.name>
+        <main.class>io.kontur.isochrone.IsochroneCalculationApp</main.class>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <project.resource.directory>src/main/resources</project.resource.directory>
         <test.resource.directory>src/test/resources</test.resource.directory>
         <project.generated.directory>${project.build.directory}/generated-sources</project.generated.directory>
-        <properties-maven-plugin.version>1.0.0</properties-maven-plugin.version>
         <maven-release-plugin.version>2.5.3</maven-release-plugin.version>
         <maven-clean-plugin.version>2.6</maven-clean-plugin.version>
         <maven-resources-plugin.version>2.7</maven-resources-plugin.version>
         <maven-compiler-plugin.version>3.5.1</maven-compiler-plugin.version>
         <maven-archiver.version>2.6</maven-archiver.version>
-        <maven-jar-plugin.version>2.5</maven-jar-plugin.version>
+        <maven-jar-plugin.version>3.1.2</maven-jar-plugin.version>
         <maven-dependency-plugin.version>2.10</maven-dependency-plugin.version>
         <maven-surefire-plugin.version>3.0.0-M1</maven-surefire-plugin.version>
         <maven-failsafe-plugin.version>3.0.0-M1</maven-failsafe-plugin.version>
@@ -179,19 +179,6 @@
         </testResources>
         <plugins>
             <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>properties-maven-plugin</artifactId>
-                <version>${properties-maven-plugin.version}</version>
-                <executions>
-                    <execution>
-                        <phase>initialize</phase>
-                        <goals>
-                            <goal>read-project-properties</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-clean-plugin</artifactId>
                 <version>${maven-clean-plugin.version}</version>
@@ -225,19 +212,17 @@
                 <artifactId>maven-jar-plugin</artifactId>
                 <version>${maven-jar-plugin.version}</version>
                 <configuration>
-                    <useDefaultManifestFile>true</useDefaultManifestFile>
                     <archive>
-                        <index>false</index>
-                        <addMavenDescriptor>false</addMavenDescriptor>
                         <manifest>
+                            <mainClass>${main.class}</mainClass>
+                            <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+
                             <addClasspath>true</addClasspath>
                             <classpathPrefix>lib/</classpathPrefix>
-                            <mainClass>${project.groupId}.${project.artifactId}.IsochroneCalculationApp</mainClass>
+                            <useUniqueVersions>false</useUniqueVersions>
                         </manifest>
                         <manifestEntries>
-                            <Created-By>Kontur</Created-By>
-                            <Specification-Version>${project.version}</Specification-Version>
-                            <Bundle-RequiredExecutionEnvironment>JavaSE-1.8</Bundle-RequiredExecutionEnvironment>
+                            <Implementation-Build-Time>${maven.build.timestamp}</Implementation-Build-Time>
                         </manifestEntries>
                     </archive>
                 </configuration>

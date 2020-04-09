@@ -2,13 +2,9 @@ package io.kontur.isochrone;
 
 import io.bootique.BQCoreModule;
 import io.bootique.Bootique;
-import io.bootique.ConfigModule;
 import io.bootique.command.CommandDecorator;
 import io.bootique.config.ConfigurationFactory;
-import io.bootique.di.Binder;
-import io.bootique.di.Key;
-import io.bootique.di.Provides;
-import io.bootique.di.TypeLiteral;
+import io.bootique.di.*;
 import io.bootique.jersey.JerseyModule;
 import io.bootique.jetty.command.ServerCommand;
 import io.bootique.mybatis.MybatisModule;
@@ -36,18 +32,13 @@ import java.util.concurrent.Executors;
 /**
  * This class prepares and launches the application.
  */
-public class IsochroneCalculationApp extends ConfigModule {
+public class IsochroneCalculationApp implements BQModule {
 
     public static void main(String[] args) {
         Bootique.app(args)
                 .autoLoadModules()
                 .exec()
                 .exit();
-    }
-
-    @Override
-    protected String defaultConfigPrefix() {
-        return "isochroneAPI";
     }
 
     @Override
@@ -85,7 +76,7 @@ public class IsochroneCalculationApp extends ConfigModule {
     @Provides
     @Singleton
     public IsochroneApiSettingsFactory createTrafficCamsSettings(ConfigurationFactory configFactory) {
-        return configFactory.config(IsochroneApiSettingsFactory.class, configPrefix);
+        return configFactory.config(IsochroneApiSettingsFactory.class, "isochroneAPI");
     }
 
     @Provides
