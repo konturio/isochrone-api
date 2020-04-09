@@ -22,3 +22,5 @@ jetty:
     - port: 8614
 log:
   useLogbackConfig: yes
+swaggerui:
+  specPath: "openapi.json"

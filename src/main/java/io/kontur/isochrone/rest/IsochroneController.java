@@ -5,14 +5,11 @@ import com.google.gson.JsonObject;
 import io.kontur.isochrone.config.IsochroneApiSettingsFactory;
 import io.kontur.isochrone.dao.IsochroneDAO;
 import io.kontur.isochrone.service.IsochroneCalculationService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
 import javax.inject.Inject;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
@@ -23,13 +20,14 @@ import javax.ws.rs.container.Suspended;
 import javax.ws.rs.core.CacheControl;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
 
 /**
  * Provides access to Isochrones.
  *
  * @author Oleg Kurbatov &lt;okurbatov@objectstyle.com&gt;
  */
-@Api(value = "Isochrone")
 @Path("isochrone")
 public class IsochroneController {
 
@@ -54,12 +52,12 @@ public class IsochroneController {
     @GET
     @Path("{id}/{zoom}/{x}/{y}")
     @Produces("application/vnd.mapbox-vector-tile")
-    @ApiOperation(value = "Returns an isochrone tile by isochrone id, tile zoom, x and y")
+    @Operation(summary = "Returns an isochrone tile by isochrone id, tile zoom, x and y")
     public void getTileById(
-            @ApiParam("String representation of UUID") @PathParam("id") String id,
-            @ApiParam("Zoom") @PathParam("zoom") Integer zoom,
-            @ApiParam("x") @PathParam("x") Integer x,
-            @ApiParam("y") @PathParam("y") Integer y,
+            @Parameter(description = "String representation of UUID") @PathParam("id") String id,
+            @Parameter(description = "Zoom") @PathParam("zoom") Integer zoom,
+            @Parameter(description = "x") @PathParam("x") Integer x,
+            @Parameter(description = "y") @PathParam("y") Integer y,
             @Suspended AsyncResponse response
     ) {
         CompletableFuture.supplyAsync(() -> dao.getTileById(id, zoom, x ,y), executor)
@@ -88,9 +86,9 @@ public class IsochroneController {
     @GET
     @Path("population/{id}")
     @Produces(MediaType.APPLICATION_JSON)
-    @ApiOperation(value = "Returns an isochrone population by isochrone id")
+    @Operation(summary = "Returns an isochrone population by isochrone id")
     public void getPopulation(
-            @ApiParam("String representation of UUID") @PathParam("id") String id,
+            @Parameter(description = "String representation of UUID") @PathParam("id") String id,
             @Suspended AsyncResponse response
     ) {
         calculationService.calculatePopulation(id)
@@ -119,7 +117,7 @@ public class IsochroneController {
     @GET
     @Path("configuration")
     @Produces(MediaType.APPLICATION_JSON)
-    @ApiOperation(value = "Returns isochrone configuration parameters")
+    @Operation(summary = "Returns isochrone configuration parameters")
     public String getIsochroneConfig() {
         JsonObject result = new JsonObject();
         result.addProperty("min_value", 0);
