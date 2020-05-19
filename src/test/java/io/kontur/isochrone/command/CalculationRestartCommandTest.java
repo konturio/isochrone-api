@@ -3,9 +3,9 @@ package io.kontur.isochrone.command;
 import io.bootique.cli.Cli;
 import io.kontur.isochrone.dao.IsochroneDAO;
 import io.kontur.isochrone.domain.Isochrone;
-import org.junit.After;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import reactor.core.publisher.FluxSink;
 
@@ -22,14 +22,14 @@ public class CalculationRestartCommandTest {
     private static CalculationRestartCommand calculationRestartCommand = new CalculationRestartCommand(
             () -> calculationProcessor, () -> isochroneDAO);
 
-    @BeforeClass
+    @BeforeAll
     @SuppressWarnings("unchecked")
     public static void init() {
         isochroneDAO = mock(IsochroneDAO.class);
         calculationProcessor = mock(FluxSink.class);
     }
 
-    @After
+    @AfterEach
     public void cleanup() {
         Mockito.reset(isochroneDAO);
         Mockito.reset(calculationProcessor);

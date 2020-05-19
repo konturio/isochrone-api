@@ -1,0 +1,27 @@
+package io.kontur.isochrone.rest;
+
+import io.kontur.isochrone.ApplicationServerIT;
+import org.junit.jupiter.api.Test;
+
+import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
+
+import static com.jayway.jsonpath.matchers.JsonPathMatchers.hasJsonPath;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.is;
+
+public class IsochroneControllerIT extends ApplicationServerIT {
+
+    @Test
+    public void testIfConfigurationApiWorks() {
+        //GIVEN
+        //WHEN
+        Response response = webClient.path("isochrone/configuration").request(MediaType.APPLICATION_JSON_TYPE).get();
+        //THEN
+        String json = assertStatusAndReadBody(response, Response.Status.OK);
+        assertThat(json, hasJsonPath("$.min_value", is(0)));
+        assertThat(json, hasJsonPath("$.step_size", is(3)));
+        assertThat(json, hasJsonPath("$.max_value", is(2)));
+    }
+
+}

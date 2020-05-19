@@ -1,12 +1,11 @@
 package io.kontur.isochrone.dao;
 
 import io.kontur.isochrone.domain.UserPoint;
-import io.kontur.isochrone.domain.mapper.IsochroneMapper;
 import io.kontur.isochrone.domain.mapper.UserPointMapper;
 import io.kontur.isochrone.utils.Encoding;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionManager;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import java.util.UUID;

@@ -3,8 +3,8 @@ package io.kontur.isochrone.domain.mapper;
 import io.kontur.isochrone.AbstractIntegrationTest;
 import io.kontur.isochrone.domain.UserPoint;
 import org.apache.ibatis.session.SqlSessionManager;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
 
@@ -14,7 +14,7 @@ public class UserPointMapperIT extends AbstractIntegrationTest {
 
     private static UserPointMapper mapper;
 
-    @BeforeClass
+    @BeforeAll
     public static void init() {
         mapper = runtime.getInstance(SqlSessionManager.class).getMapper(UserPointMapper.class);
     }

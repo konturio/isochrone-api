@@ -2,16 +2,15 @@ package io.kontur.isochrone;
 
 import io.bootique.BQRuntime;
 import io.bootique.jersey.JerseyModule;
-import io.bootique.test.junit.BQTestFactory;
+import io.bootique.test.junit5.BQTestClassFactory;
 import io.kontur.isochrone.config.IsochroneApiSettingsFactory;
 import io.kontur.isochrone.dto.PopulationApiInputDTO;
 import org.eclipse.jetty.server.Connector;
 import org.eclipse.jetty.server.Server;
 import org.glassfish.jersey.client.ClientConfig;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.ClassRule;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.locationtech.jts.io.ParseException;
 import org.locationtech.jts.io.WKTReader;
 
@@ -19,23 +18,25 @@ import javax.ws.rs.Consumes;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
-import javax.ws.rs.client.Client;
 import javax.ws.rs.client.ClientBuilder;
+import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.MediaType;
-import java.net.URI;
+import javax.ws.rs.core.Response;
 import java.util.List;
+
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.is;
 
 public class ApplicationServerIT {
 
-    @ClassRule
-    public static BQTestFactory TEST_FACTORY = new BQTestFactory().autoLoadModules();
+    @RegisterExtension
+    public static BQTestClassFactory TEST_FACTORY = new BQTestClassFactory();
 
     protected static BQRuntime runtime;
-    protected Client client;
+    protected WebTarget webClient;
     private static Server jetty;
-    protected URI baseUri;
 
-    @BeforeClass
+    @BeforeAll
     public static void startJetty() {
 
         runtime = TEST_FACTORY.app("--server")
@@ -51,27 +52,21 @@ public class ApplicationServerIT {
         Connector http = jetty.getConnectors()[0];
         String baseUri = http.getServer().getURI().toString();
 
-
         IsochroneApiSettingsFactory config = runtime.getInstance(IsochroneApiSettingsFactory.class);
         config.setPopulationAPI(baseUri.endsWith("/") ? baseUri.substring(0, baseUri.length() - 1) : baseUri);
     }
 
-    @AfterClass
-    public static void stopJetty() throws Exception {
-        if (jetty != null) {
-            jetty.stop();
-        }
-        if (runtime != null) {
-            runtime.shutdown();
-        }
-    }
-
-    @Before
+    @BeforeEach
     public void before() {
         Connector http = jetty.getConnectors()[0];
-        baseUri = http.getServer().getURI();
         ClientConfig config = new ClientConfig();
-        this.client = ClientBuilder.newClient(config);
+        this.webClient = ClientBuilder.newClient(config).target(http.getServer().getURI());
+    }
+
+    protected String assertStatusAndReadBody(Response response, Response.StatusType expectedStatusType) {
+        final String json = response.readEntity(String.class);
+        assertThat(response.getStatusInfo(), is(expectedStatusType));
+        return json;
     }
 
     @Path("/population")
@@ -86,5 +81,7 @@ public class ApplicationServerIT {
             return "[{\"id\":\"" + data.get(0).getId() + "\",\"statistic\":{\"population\":372300,\"urban\":208603}}]";
         }
     }
+
+
 
 }

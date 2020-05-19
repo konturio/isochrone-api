@@ -1,23 +1,23 @@
 package io.kontur.isochrone;
 
 import io.bootique.BQRuntime;
-import io.bootique.test.junit.BQTestFactory;
+import io.bootique.test.junit5.BQTestClassFactory;
 import org.apache.ibatis.session.SqlSessionFactory;
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.ClassRule;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.Assert.assertNotNull;
 
 public class IsochroneCalculationAppIT {
     
-    @ClassRule
-    public static BQTestFactory testFactory = new BQTestFactory();
+    @RegisterExtension
+    public static BQTestClassFactory testFactory = new BQTestClassFactory();
     
     private static BQRuntime runtime;
     
-    @BeforeClass
+    @BeforeAll
     public static void setUp() {
         runtime = testFactory.app("--config=src/test/resources/config.yaml", "-u")
                 .autoLoadModules()
@@ -25,7 +25,7 @@ public class IsochroneCalculationAppIT {
         runtime.run();
     }
 
-    @AfterClass
+    @AfterAll
     public static void tearDown() {
         if (runtime != null) {
             runtime.shutdown();

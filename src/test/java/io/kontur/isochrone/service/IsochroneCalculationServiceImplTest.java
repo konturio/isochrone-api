@@ -4,9 +4,9 @@ import io.kontur.isochrone.dao.IsochroneDAO;
 import io.kontur.isochrone.dao.UserPointDAO;
 import io.kontur.isochrone.domain.Isochrone;
 import io.kontur.isochrone.dto.IsochroneDTO;
-import org.junit.After;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import reactor.core.publisher.FluxSink;
 
@@ -24,7 +24,7 @@ public class IsochroneCalculationServiceImplTest {
     private static IsochroneCalculationServiceImpl calculationService;
     private static FluxSink<Isochrone> calculationProcessor;
 
-    @BeforeClass
+    @BeforeAll
     @SuppressWarnings("unchecked")
     public static void init() {
         isochroneDAO = mock(IsochroneDAO.class);
@@ -33,7 +33,7 @@ public class IsochroneCalculationServiceImplTest {
         calculationService = new IsochroneCalculationServiceImpl(userPointDAO, isochroneDAO, "", calculationProcessor);
     }
 
-    @After
+    @AfterEach
     public void cleanup() {
         Mockito.reset(isochroneDAO);
         Mockito.reset(userPointDAO);

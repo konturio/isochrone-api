@@ -26,3 +26,6 @@ log:
   loggers:
     org.apache.cayenne:
       level: warn
+isochroneAPI:
+  isochroneTimeLimitSeconds: 120
+  isochroneIntervalSeconds: 180

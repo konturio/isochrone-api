@@ -7,7 +7,7 @@ import io.kontur.isochrone.dao.UserPointDAO;
 import io.kontur.isochrone.domain.Isochrone;
 import io.kontur.isochrone.domain.IsochroneArea;
 import io.kontur.isochrone.dto.IsochroneVoronoiDTO;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.*;
 
