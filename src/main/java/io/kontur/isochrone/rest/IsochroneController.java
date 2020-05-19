@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import io.kontur.isochrone.config.IsochroneApiSettingsFactory;
 import io.kontur.isochrone.dao.IsochroneDAO;
+import io.kontur.isochrone.processor.CalculationModes;
 import io.kontur.isochrone.service.IsochroneCalculationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -25,8 +26,6 @@ import java.util.concurrent.ExecutorService;
 
 /**
  * Provides access to Isochrones.
- *
- * @author Oleg Kurbatov &lt;okurbatov@objectstyle.com&gt;
  */
 @Path("isochrone")
 public class IsochroneController {
@@ -123,7 +122,7 @@ public class IsochroneController {
         result.addProperty("min_value", 0);
         result.addProperty("step_size", settingsFactory.getIsochroneIntervalSeconds() / 60);
         result.addProperty("max_value", settingsFactory.getIsochroneTimeLimitSeconds() / 60);
-
+        result.add("calculation_modes", gson.toJsonTree(CalculationModes.getModeNames()));
         return gson.toJson(result);
     }
     
