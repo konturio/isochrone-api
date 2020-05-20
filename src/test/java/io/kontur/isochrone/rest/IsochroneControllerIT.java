@@ -1,6 +1,6 @@
 package io.kontur.isochrone.rest;
 
-import io.kontur.isochrone.ApplicationServerIT;
+import io.kontur.isochrone.test.AbstractFunctionalIT;
 import io.kontur.isochrone.processor.CalculationModes;
 import org.junit.jupiter.api.Test;
 
@@ -12,7 +12,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.is;
 
-public class IsochroneControllerIT extends ApplicationServerIT {
+public class IsochroneControllerIT extends AbstractFunctionalIT {
 
     @Test
     public void configurationApiShouldReturnExpectedConfigs() {
@@ -27,5 +27,5 @@ public class IsochroneControllerIT extends ApplicationServerIT {
         assertThat(json, hasJsonPath("$.calculation_modes[*]",
                 containsInAnyOrder(CalculationModes.getModeNames().toArray())));
     }
-
+ 
 }

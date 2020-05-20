@@ -18,6 +18,8 @@ import io.kontur.isochrone.domain.mapper.UserPointMapper;
 import io.kontur.isochrone.domain.typehandler.UUIDArrayTypeHandler;
 import io.kontur.isochrone.domain.typehandler.UUIDTypeHandler;
 import io.kontur.isochrone.processor.IsochroneCalculationProcessor;
+import io.kontur.isochrone.processor.SpanningTreeGenerator;
+import io.kontur.isochrone.processor.WalkingTimeSpanningTreeGenerator;
 import io.kontur.isochrone.rest.IsochroneController;
 import io.kontur.isochrone.rest.PointsController;
 import io.kontur.isochrone.service.IsochroneCalculationService;
@@ -71,6 +73,8 @@ public class IsochroneCalculationApp implements BQModule {
                 .addMapper(UserPointMapper.class)
                 .addTypeHandler(UUIDArrayTypeHandler.class)
                 .addTypeHandler(UUIDTypeHandler.class);
+
+        defineSpanningTreeGenerators(binder);
     }
 
     @Provides
@@ -102,6 +106,11 @@ public class IsochroneCalculationApp implements BQModule {
                                                                           FluxSink<Isochrone> calculationProcessor) {
         return new IsochroneCalculationServiceImpl(userPointDAO, isochroneDAO, settingsFactory.getPopulationAPI(),
                 calculationProcessor);
+    }
+
+    private void defineSpanningTreeGenerators(Binder binder) {
+        MapBuilder<String, SpanningTreeGenerator> locationMap = binder.bindMap(String.class, SpanningTreeGenerator.class);
+        locationMap.put(WalkingTimeSpanningTreeGenerator.MODE_NAME, WalkingTimeSpanningTreeGenerator.class);
     }
 
 }

@@ -1,6 +1,5 @@
 package io.kontur.isochrone.domain;
 
-import java.beans.Transient;
 import java.util.UUID;
 
 /**
@@ -12,6 +11,8 @@ public class Isochrone {
     private boolean isCalculated;
     private String points;
     private String shape;
+    private String calculationMode;
+    private String direction;
 
     public UUID getId() {
         return id;
@@ -43,5 +44,21 @@ public class Isochrone {
 
     public void setShape(String shape) {
         this.shape = shape;
+    }
+
+    public String getCalculationMode() {
+        return calculationMode;
+    }
+
+    public void setCalculationMode(String calculationMode) {
+        this.calculationMode = calculationMode;
+    }
+
+    public String getDirection() {
+        return direction;
+    }
+
+    public void setDirection(String direction) {
+        this.direction = direction;
     }
 }

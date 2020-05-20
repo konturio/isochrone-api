@@ -1,12 +1,12 @@
 package io.kontur.isochrone.service;
 
-import io.kontur.isochrone.ApplicationServerIT;
 import io.kontur.isochrone.config.IsochroneApiSettingsFactory;
 import io.kontur.isochrone.dao.IsochroneDAO;
 import io.kontur.isochrone.dao.UserPointDAO;
 import io.kontur.isochrone.domain.Isochrone;
 import io.kontur.isochrone.domain.IsochroneArea;
 import io.kontur.isochrone.dto.IsochroneVoronoiDTO;
+import io.kontur.isochrone.test.AbstractFunctionalIT;
 import org.junit.jupiter.api.Test;
 
 import java.util.*;
@@ -15,7 +15,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.*;
 
-public class IsochroneCalculationServiceImplIT extends ApplicationServerIT {
+public class IsochroneCalculationServiceImplIT extends AbstractFunctionalIT {
 
     @Test
     public void calculatePopulationTest() {

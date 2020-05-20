@@ -9,7 +9,7 @@ public enum CalculationModes {
     CAR_DISTANCE("car_distance"),
     EMERGENCY_DISTANCE("emergency_distance");
 
-    private String name;
+    public final String name;
 
     CalculationModes(String name) {
         this.name = name;

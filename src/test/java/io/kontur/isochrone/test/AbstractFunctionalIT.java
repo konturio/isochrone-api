@@ -1,52 +1,43 @@
-package io.kontur.isochrone;
+package io.kontur.isochrone.test;
 
 import io.bootique.BQRuntime;
-import io.bootique.jersey.JerseyModule;
 import io.bootique.test.junit5.BQTestClassFactory;
+import io.kontur.isochrone.IsochroneCalculationApp;
 import io.kontur.isochrone.config.IsochroneApiSettingsFactory;
-import io.kontur.isochrone.dto.PopulationApiInputDTO;
+import io.kontur.isochrone.dao.IsochroneDAO;
+import io.kontur.isochrone.dao.UserPointDAO;
+import io.kontur.isochrone.service.IsochroneCalculationService;
 import org.eclipse.jetty.server.Connector;
 import org.eclipse.jetty.server.Server;
 import org.glassfish.jersey.client.ClientConfig;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.RegisterExtension;
-import org.locationtech.jts.io.ParseException;
-import org.locationtech.jts.io.WKTReader;
+import org.mockito.Mockito;
 
-import javax.ws.rs.Consumes;
-import javax.ws.rs.POST;
-import javax.ws.rs.Path;
-import javax.ws.rs.Produces;
 import javax.ws.rs.client.ClientBuilder;
 import javax.ws.rs.client.WebTarget;
-import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import java.util.List;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 
-public class ApplicationServerIT {
+public class AbstractFunctionalIT {
 
     @RegisterExtension
     public static BQTestClassFactory TEST_FACTORY = new BQTestClassFactory();
 
     protected static BQRuntime runtime;
-    protected WebTarget webClient;
-    private static Server jetty;
+    protected static WebTarget webClient;
+    protected static IsochroneCalculationService isochroneCalculationServiceMock;
 
     @BeforeAll
     public static void startJetty() {
-
         runtime = TEST_FACTORY.app("--server")
-                .module(binder -> {
-                    JerseyModule.extend(binder)
-                            .addResource(TestPopulationApiResource.class);
-                })
+                .override(IsochroneCalculationApp.class).with(TestModule.class)
                 .autoLoadModules()
                 .createRuntime();
-        jetty = runtime.getInstance(Server.class);
+        Server jetty = runtime.getInstance(Server.class);
         runtime.run();
 
         Connector http = jetty.getConnectors()[0];
@@ -54,13 +45,19 @@ public class ApplicationServerIT {
 
         IsochroneApiSettingsFactory config = runtime.getInstance(IsochroneApiSettingsFactory.class);
         config.setPopulationAPI(baseUri.endsWith("/") ? baseUri.substring(0, baseUri.length() - 1) : baseUri);
+
+        ClientConfig clientConfig = new ClientConfig();
+        webClient = ClientBuilder.newClient(clientConfig).target(http.getServer().getURI());
+
+        isochroneCalculationServiceMock = ((IsochroneCalculationSpyServiceImpl) runtime
+                .getInstance(IsochroneCalculationService.class)).delegate;
     }
 
-    @BeforeEach
-    public void before() {
-        Connector http = jetty.getConnectors()[0];
-        ClientConfig config = new ClientConfig();
-        this.webClient = ClientBuilder.newClient(config).target(http.getServer().getURI());
+    @AfterEach
+    public void testCleanup() {
+        Mockito.reset(isochroneCalculationServiceMock);
+        Mockito.reset(runtime.getInstance(UserPointDAO.class));
+        Mockito.reset(runtime.getInstance(IsochroneDAO.class));
     }
 
     protected String assertStatusAndReadBody(Response response, Response.StatusType expectedStatusType) {
@@ -68,20 +65,5 @@ public class ApplicationServerIT {
         assertThat(response.getStatusInfo(), is(expectedStatusType));
         return json;
     }
-
-    @Path("/population")
-    @Consumes(MediaType.APPLICATION_JSON)
-    @Produces(MediaType.APPLICATION_JSON)
-    public static class TestPopulationApiResource {
-
-        @POST
-        @Path("/several")
-        public String post(List<PopulationApiInputDTO> data) throws ParseException {
-            new WKTReader().read(String.valueOf(data.get(0).getGeometry())); //validate incoming parameters
-            return "[{\"id\":\"" + data.get(0).getId() + "\",\"statistic\":{\"population\":372300,\"urban\":208603}}]";
-        }
-    }
-
-
 
 }

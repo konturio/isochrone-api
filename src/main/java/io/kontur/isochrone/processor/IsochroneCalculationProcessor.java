@@ -2,29 +2,19 @@ package io.kontur.isochrone.processor;
 
 import io.kontur.isochrone.config.IsochroneApiSettingsFactory;
 import io.kontur.isochrone.dao.IsochroneDAO;
-import io.kontur.isochrone.dao.UserPointDAO;
 import io.kontur.isochrone.domain.Isochrone;
-import org.apache.commons.collections.CollectionUtils;
-import org.locationtech.jts.geom.Geometry;
-import org.locationtech.jts.geom.GeometryCollection;
-import org.locationtech.jts.io.ParseException;
-import org.locationtech.jts.io.WKTReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.FluxSink;
-import reactor.core.publisher.Mono;
 import reactor.core.publisher.UnicastProcessor;
 import reactor.core.scheduler.Scheduler;
 import reactor.core.scheduler.Schedulers;
-import reactor.util.function.Tuple2;
 import reactor.util.function.Tuples;
 
 import javax.inject.Inject;
 import javax.inject.Provider;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.util.Map;
 
 /**
  * Calculates isochrones.
@@ -38,66 +28,18 @@ public class IsochroneCalculationProcessor implements Provider<FluxSink<Isochron
 
     private static FluxSink<Isochrone> calculationSink = null;
 
-    private final WKTReader wktReader = new WKTReader();
-    private final UserPointDAO userPointDAO;
     private final IsochroneDAO isochroneDAO;
-    private final IsochroneApiSettingsFactory config;
+    private final Map<String, SpanningTreeGenerator> treeGenerators;
+    private final Scheduler calculationScheduler;
 
     @Inject
-    public IsochroneCalculationProcessor(UserPointDAO userPointDAO, IsochroneDAO isochroneDAO,
-                                         IsochroneApiSettingsFactory config) {
-        this.userPointDAO = userPointDAO;
+    public IsochroneCalculationProcessor(IsochroneDAO isochroneDAO,
+                                         IsochroneApiSettingsFactory config,
+                                         Map<String, SpanningTreeGenerator> treeGenerators) {
         this.isochroneDAO = isochroneDAO;
-        this.config = config;
-    }
+        this.treeGenerators = treeGenerators;
 
-    private void init() {
-        Scheduler isochroneCalculationScheduler = Schedulers
-                .newParallel("isochrone-calc", config.getCalculationWorkersNumber());
-
-        CALCULATION_PROCESSOR
-                .publishOn(Schedulers.elastic())
-                .map(ischrn -> {
-                    try {
-                        Geometry points = wktReader.read(ischrn.getPoints());
-                        if (points instanceof GeometryCollection) {
-                            Tuple2<Isochrone, List<Geometry>> result = Tuples.of(ischrn, new ArrayList<>());
-                            for (int i = 0; i < points.getNumGeometries(); i++) {
-                                result.getT2().add(points.getGeometryN(i));
-                            }
-                            return result;
-                        } else {
-                            return Tuples.of(ischrn, Collections.singletonList(points));
-                        }
-                    } catch (ParseException e) {
-                        LOG.error(e.getMessage(), e);
-                        return Tuples.of(ischrn, Collections.emptyList());
-                    }
-                })
-                .flatMap(t -> {
-                    if (CollectionUtils.isNotEmpty(t.getT2())) {
-                        return Mono.just(t)
-                                .flatMapIterable(Tuple2::getT2)
-                                .cast(Geometry.class)
-                                .parallel()
-                                .runOn(isochroneCalculationScheduler)
-                                .doOnNext(o -> userPointDAO.generateSpanningTree(o.toText()))
-                                .sequential()
-                                .last()
-                                .map(geometry -> t.getT1())
-                                .doOnError(e -> LOG.error(e.getMessage(), e))
-                                .onErrorResume(e -> Mono.empty());
-                    } else {
-                        return Mono.just(t.getT1());
-                    }
-                })
-                .parallel()
-                .runOn(isochroneCalculationScheduler)
-                .doOnNext(isochroneDAO::calculateIsochrone)
-                .sequential()
-                .doOnError(e -> LOG.error(e.getMessage(), e))
-                .onErrorResume(e -> Flux.empty())
-                .subscribe();
+        calculationScheduler = Schedulers.newParallel("isochrone-calc", config.getCalculationWorkersNumber());
     }
 
     @Override
@@ -113,4 +55,24 @@ public class IsochroneCalculationProcessor implements Provider<FluxSink<Isochron
 
         return calculationSink;
     }
+
+    private void init() {
+        CALCULATION_PROCESSOR
+                .publishOn(Schedulers.elastic())
+                .map(isochrone -> Tuples.of(isochrone, chooseTreeGenerator(isochrone)))
+                .flatMap(tuple -> tuple.getT2().generateSpanningTree(tuple.getT1(), calculationScheduler))
+                .parallel()
+                .runOn(calculationScheduler)
+                .doOnNext(isochroneDAO::calculateIsochrone)
+                .sequential()
+                .doOnError(e -> LOG.error(e.getMessage(), e))
+                .onErrorResume(e -> Flux.empty())
+                .subscribe();
+    }
+
+    private SpanningTreeGenerator chooseTreeGenerator(Isochrone isochrone) {
+        return treeGenerators.getOrDefault(isochrone.getCalculationMode(),
+                treeGenerators.get(WalkingTimeSpanningTreeGenerator.MODE_NAME));
+    }
+
 }

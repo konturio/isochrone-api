@@ -7,6 +7,8 @@ public class IsochroneDTO {
     private UUID id;
     private String points;
     private String shape;
+    private String mode;
+    private String direction;
 
     public UUID getId() {
         return id;
@@ -30,5 +32,21 @@ public class IsochroneDTO {
 
     public void setShape(String shape) {
         this.shape = shape;
+    }
+
+    public String getMode() {
+        return mode;
+    }
+
+    public void setMode(String mode) {
+        this.mode = mode;
+    }
+
+    public String getDirection() {
+        return direction;
+    }
+
+    public void setDirection(String direction) {
+        this.direction = direction;
     }
 }
