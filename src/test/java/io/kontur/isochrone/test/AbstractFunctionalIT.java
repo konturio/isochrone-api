@@ -1,15 +1,15 @@
 package io.kontur.isochrone.test;
 
 import io.bootique.BQRuntime;
-import io.bootique.test.junit5.BQTestClassFactory;
+import io.bootique.junit5.BQTestClassFactory;
 import io.kontur.isochrone.IsochroneCalculationApp;
 import io.kontur.isochrone.config.IsochroneApiSettingsFactory;
 import io.kontur.isochrone.dao.IsochroneDAO;
 import io.kontur.isochrone.dao.UserPointDAO;
 import io.kontur.isochrone.service.IsochroneCalculationService;
+import io.kontur.isochrone.test.spy.SpyIsochroneCalculationServiceImpl;
 import org.eclipse.jetty.server.Connector;
 import org.eclipse.jetty.server.Server;
-import org.glassfish.jersey.client.ClientConfig;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -46,10 +46,9 @@ public class AbstractFunctionalIT {
         IsochroneApiSettingsFactory config = runtime.getInstance(IsochroneApiSettingsFactory.class);
         config.setPopulationAPI(baseUri.endsWith("/") ? baseUri.substring(0, baseUri.length() - 1) : baseUri);
 
-        ClientConfig clientConfig = new ClientConfig();
-        webClient = ClientBuilder.newClient(clientConfig).target(http.getServer().getURI());
+        webClient = ClientBuilder.newClient().target(http.getServer().getURI());
 
-        isochroneCalculationServiceMock = ((IsochroneCalculationSpyServiceImpl) runtime
+        isochroneCalculationServiceMock = ((SpyIsochroneCalculationServiceImpl) runtime
                 .getInstance(IsochroneCalculationService.class)).delegate;
     }
 

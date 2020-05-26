@@ -3,6 +3,7 @@ jetty:
     - port: 8614
 isochrone-api:
   populationAPI: 'http://127.0.0.1:8615'
+  routerAPI: 'https://test-api.konturlabs.com/'
   calculationWorkersNumber: 7
 jdbc:
   database:

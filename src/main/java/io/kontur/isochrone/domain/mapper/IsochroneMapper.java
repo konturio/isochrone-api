@@ -25,7 +25,7 @@ public interface IsochroneMapper {
      */
     @Options(useGeneratedKeys = true, keyProperty = "id")
     @Insert("<script>" +
-            "insert into isochrones (points, shape) values ('SRID=4326;${points}'::geometry, " +
+            "insert into isochrones (points, shape, calculation_mode, direction) values ('SRID=4326;${points}'::geometry, " +
             "<choose>" +
             "<when test='!(shape == null or shape == \"\")'>" +
             "'SRID=4326;${shape}'::geometry" +
@@ -34,7 +34,7 @@ public interface IsochroneMapper {
             "null " +
             "</otherwise>" +
             "</choose>" +
-            ")" +
+            ", #{calculationMode}, #{direction})" +
             "</script>")
     void create(Isochrone isochrone);
 
@@ -44,7 +44,7 @@ public interface IsochroneMapper {
      * @param id isochrone id
      * @return selected isochrone object
      */
-    @Select("select id, is_calculated as isCalculated, ST_AsText(points) as points, ST_AsText(shape) as shape from isochrones where id = #{id}")
+    @Select("select id, is_calculated as isCalculated, ST_AsText(points) as points, ST_AsText(shape) as shape, calculation_mode as calculationMode, direction from isochrones where id = #{id}")
     Isochrone getById(UUID id);
 
     /**
@@ -62,7 +62,7 @@ public interface IsochroneMapper {
      * @param id isochrone id
      * @return selected isochrone object
      */
-    @Select("select id, is_calculated as isCalculated, ST_AsText(points) as points, ST_AsText(shape) as shape from isochrones " +
+    @Select("select id, is_calculated as isCalculated, ST_AsText(points) as points, ST_AsText(shape) as shape, calculation_mode as calculationMode, direction from isochrones " +
             "where id = #{id} and is_calculated = false FOR UPDATE SKIP LOCKED")
     Isochrone getForUpdate(UUID id);
 
@@ -71,7 +71,7 @@ public interface IsochroneMapper {
      *
      * @return selected isochrone objects
      */
-    @Select("select id, is_calculated as isCalculated, ST_AsText(points) as points, ST_AsText(shape) as shape from isochrones " +
+    @Select("select id, is_calculated as isCalculated, ST_AsText(points) as points, ST_AsText(shape) as shape, calculation_mode as calculationMode, direction from isochrones " +
             "where is_calculated = false")
     List<Isochrone> getNotCalculated();
 
@@ -83,7 +83,7 @@ public interface IsochroneMapper {
      * @return selected isochrone object
      */
     @Select("<script>" +
-            "select id, is_calculated as isCalculated, ST_AsText(points) as points, ST_AsText(shape) as shape from isochrones " +
+            "select id, is_calculated as isCalculated, ST_AsText(points) as points, ST_AsText(shape) as shape, calculation_mode as calculationMode, direction from isochrones " +
             "where ST_EQUALS(points, 'SRID=4326;${points}'::geometry)" +
             "<if test='!(shape == null or shape == \"\")'>" +
             " and ST_EQUALS(shape, 'SRID=4326;${shape}'::geometry) " +

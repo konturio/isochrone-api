@@ -1,4 +1,4 @@
-package io.kontur.isochrone.test;
+package io.kontur.isochrone.test.spy;
 
 import io.kontur.isochrone.domain.Isochrone;
 import io.kontur.isochrone.dto.IsochroneDTO;
@@ -9,12 +9,12 @@ import javax.inject.Inject;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
-public class IsochroneCalculationSpyServiceImpl implements IsochroneCalculationService {
+public class SpyIsochroneCalculationServiceImpl implements IsochroneCalculationService {
 
-    protected final IsochroneCalculationService delegate;
+    public final IsochroneCalculationService delegate;
 
     @Inject
-    public IsochroneCalculationSpyServiceImpl(IsochroneCalculationService original) {
+    public SpyIsochroneCalculationServiceImpl(IsochroneCalculationService original) {
         this.delegate = Mockito.spy(original);
     }
 

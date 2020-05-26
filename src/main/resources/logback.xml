@@ -50,7 +50,8 @@
     <logger name="io.bootique.jersey.client.log.RequestLoggingFilter" level="info" additivity="false">
         <appender-ref ref="FILE-AUDIT" />
     </logger>
-    <logger name="io.kontur.isochrone" level="info" additivity="false">
+    <logger name="io.kontur.isochrone" level="info">
+<!--   TODO  <logger name="io.kontur.isochrone" level="info" additivity="false">-->
         <appender-ref ref="FILE-AUDIT" />
     </logger>
     <root level="info">

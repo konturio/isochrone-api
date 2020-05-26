@@ -72,6 +72,8 @@ public class IsochroneDAO {
         Isochrone isochrone = new Isochrone();
         isochrone.setPoints(Encoding.encodeSql(isochroneDTO.getPoints()));
         isochrone.setShape(Encoding.encodeSql(isochroneDTO.getShape()));
+        isochrone.setCalculationMode(isochroneDTO.getMode());
+        isochrone.setDirection(isochroneDTO.getDirection());
         mapper.create(isochrone);
         return isochrone;
     }
@@ -91,10 +93,12 @@ public class IsochroneDAO {
                 long start = new Date().getTime();
                 isochroneMapper.calculateIsochrones(forUpdate.getId(), isochroneTimeLimitSeconds,
                         isochroneIntervalSeconds);
+                LOG.info("Isochrone calculation is done. '{}' {} ms", isochrone.getId(), new Date().getTime() - start);
                 isochroneMapper.generateVoronoiPolygons(forUpdate.getId());
+                LOG.info("Voronoi calculation is done. '{}' {} ms", isochrone.getId(), new Date().getTime() - start);
                 isochroneMapper.markIsochroneCalculated(forUpdate.getId());
                 long finish = new Date().getTime();
-                LOG.info("Isochrone calculation is done. '{}' {} ms", isochrone.getId(), finish - start);
+                LOG.info("Isochrone has been fully calculated. '{}' {} ms", isochrone.getId(), finish - start);
             }
             session.commit();
         }

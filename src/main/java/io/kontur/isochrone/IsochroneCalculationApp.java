@@ -1,5 +1,11 @@
 package io.kontur.isochrone;
 
+import com.jayway.jsonpath.Configuration;
+import com.jayway.jsonpath.Option;
+import com.jayway.jsonpath.spi.json.JacksonJsonProvider;
+import com.jayway.jsonpath.spi.json.JsonProvider;
+import com.jayway.jsonpath.spi.mapper.JacksonMappingProvider;
+import com.jayway.jsonpath.spi.mapper.MappingProvider;
 import io.bootique.BQCoreModule;
 import io.bootique.Bootique;
 import io.bootique.command.CommandDecorator;
@@ -17,6 +23,7 @@ import io.kontur.isochrone.domain.mapper.IsochroneMapper;
 import io.kontur.isochrone.domain.mapper.UserPointMapper;
 import io.kontur.isochrone.domain.typehandler.UUIDArrayTypeHandler;
 import io.kontur.isochrone.domain.typehandler.UUIDTypeHandler;
+import io.kontur.isochrone.processor.CarDistanceSpanningTreeGenerator;
 import io.kontur.isochrone.processor.IsochroneCalculationProcessor;
 import io.kontur.isochrone.processor.SpanningTreeGenerator;
 import io.kontur.isochrone.processor.WalkingTimeSpanningTreeGenerator;
@@ -24,10 +31,13 @@ import io.kontur.isochrone.rest.IsochroneController;
 import io.kontur.isochrone.rest.PointsController;
 import io.kontur.isochrone.service.IsochroneCalculationService;
 import io.kontur.isochrone.service.IsochroneCalculationServiceImpl;
+import io.kontur.isochrone.service.RoutingService;
 import org.apache.ibatis.session.SqlSessionManager;
 import reactor.core.publisher.FluxSink;
 
 import javax.inject.Singleton;
+import java.util.EnumSet;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -75,6 +85,7 @@ public class IsochroneCalculationApp implements BQModule {
                 .addTypeHandler(UUIDTypeHandler.class);
 
         defineSpanningTreeGenerators(binder);
+        initJsonPathConfiguration();
     }
 
     @Provides
@@ -108,9 +119,39 @@ public class IsochroneCalculationApp implements BQModule {
                 calculationProcessor);
     }
 
+    @Provides
+    @Singleton
+    public RoutingService provideRoutingService(IsochroneApiSettingsFactory isochroneApiSettingsFactory) {
+        return isochroneApiSettingsFactory.createRoutingService();
+    }
+
+    private void initJsonPathConfiguration() {
+        Configuration.setDefaults(new Configuration.Defaults() {
+
+            private final JsonProvider jsonProvider = new JacksonJsonProvider();
+            private final MappingProvider mappingProvider = new JacksonMappingProvider();
+
+            @Override
+            public JsonProvider jsonProvider() {
+                return jsonProvider;
+            }
+
+            @Override
+            public MappingProvider mappingProvider() {
+                return mappingProvider;
+            }
+
+            @Override
+            public Set<Option> options() {
+                return EnumSet.noneOf(Option.class);
+            }
+        });
+    }
+
     private void defineSpanningTreeGenerators(Binder binder) {
         MapBuilder<String, SpanningTreeGenerator> locationMap = binder.bindMap(String.class, SpanningTreeGenerator.class);
         locationMap.put(WalkingTimeSpanningTreeGenerator.MODE_NAME, WalkingTimeSpanningTreeGenerator.class);
+        locationMap.put(CarDistanceSpanningTreeGenerator.MODE_NAME, CarDistanceSpanningTreeGenerator.class);
     }
 
 }

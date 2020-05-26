@@ -1,7 +1,9 @@
 package io.kontur.isochrone.processor;
 
 import io.kontur.isochrone.dao.UserPointDAO;
-import org.locationtech.jts.geom.Geometry;
+import io.kontur.isochrone.domain.Isochrone;
+import io.kontur.isochrone.domain.UserPoint;
+import org.locationtech.jts.geom.Point;
 
 import javax.inject.Inject;
 
@@ -16,7 +18,11 @@ public class WalkingTimeSpanningTreeGenerator extends SpanningTreeGenerator {
     }
 
     @Override
-    public void generateTree(Geometry geometry) {
-        userPointDAO.generateSpanningTree(geometry.toText());
+    public void generateTree(Isochrone isochrone, Point geometry) {
+        // TODO add direction(to point) calculation
+
+        UserPoint userPoint = userPointDAO.getOrCreateUserPoint(geometry);
+        if (userPoint == null) return;
+        userPointDAO.generateSpanningTree(userPoint);
     }
 }

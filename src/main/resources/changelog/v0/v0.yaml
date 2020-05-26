@@ -84,3 +84,9 @@ databaseChangeLog:
 - include:
     relativeToChangelogFile: true
     file: add-calculate-isochrone-dumppoint-function-v4.yaml
+- include:
+    relativeToChangelogFile: true
+    file: add-calculation-mode-and-direction-to-isochrone.sql
+- include:
+    relativeToChangelogFile: true
+    file: spanning-tree-edge-calculation-function.sql

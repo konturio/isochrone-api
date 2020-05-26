@@ -2,6 +2,7 @@
 ---
 isochroneAPI:
   populationAPI: http://localhost:8615
+  routerAPI: http://localhost:9000
   calculationWorkersNumber: 7
   isochroneTimeLimitSeconds: 7200
   isochroneIntervalSeconds: 300

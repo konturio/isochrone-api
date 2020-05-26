@@ -1,16 +1,27 @@
 package io.kontur.isochrone.dao;
 
+import io.kontur.isochrone.domain.IsochroneRoadSegment;
 import io.kontur.isochrone.domain.UserPoint;
 import io.kontur.isochrone.domain.mapper.UserPointMapper;
 import io.kontur.isochrone.utils.Encoding;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionManager;
+import org.locationtech.jts.geom.Point;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.Date;
+import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Data access object for user points and spanning trees generation.
  */
 public class UserPointDAO {
+
+    private static final Logger LOG = LoggerFactory.getLogger(UserPointDAO.class);
 
     private final UserPointMapper mapper;
     private final Integer isochroneTimeLimitSeconds;
@@ -22,36 +33,21 @@ public class UserPointDAO {
         this.sessionManager = sessionManager;
     }
 
-    /**
-     * Creates new user point
-     *
-     * @param geometry geometry in WKT format
-     * @return point
-     */
-    private UserPoint create(String geometry) {
-        UserPoint userPoint = new UserPoint();
-        userPoint.setGeom(Encoding.encodeSql(geometry));
-        mapper.create(userPoint);
+    public UserPoint getOrCreateUserPoint(Point geometry) {
+        if (geometry == null) {
+            return null;
+        }
+        UserPoint userPoint = mapper.getByGeometry(Encoding.encodeSql(geometry.toText()));
+        if (userPoint == null) {
+            userPoint = create(geometry.toText());
+        }
         return userPoint;
     }
 
-    /**
-     * Starts spanning tree generation
-     *
-     * @param geometry POINT WKT geometry
-     */
-    public void generateSpanningTree(String geometry) {
-        if (StringUtils.isBlank(geometry)) {
-            return;
-        }
-        UserPoint userPoint = mapper.getByGeometry(Encoding.encodeSql(geometry));
-        if (userPoint == null) {
-            userPoint = create(geometry);
-        }
-        generateTree(userPoint);
-    }
+    public void generateSpanningTree(UserPoint point) {
+        LOG.info("Start walking time tree generation. Point: {}", point.getGeom());
+        long start = new Date().getTime();
 
-    private void generateTree(UserPoint point) {
         //calculation should be done in transaction
         try (SqlSession session = sessionManager.openSession()) {
             UserPointMapper userPointMapper = session.getMapper(UserPointMapper.class);
@@ -63,6 +59,8 @@ public class UserPointDAO {
             }
             session.commit();
         }
+        long finish = new Date().getTime();
+        LOG.info("Walking time tree generation has been finished in {} ms. Point: {}", finish - start, point.getGeom());
     }
 
     public byte[] generateWKB(String point) {
@@ -70,5 +68,41 @@ public class UserPointDAO {
             return null;
         }
         return (byte[]) mapper.generateWKB(Encoding.encodeSql(point));
+    }
+
+    public void fillSpanningTreeCalculationQueue(UserPoint point, Integer tolerance) {
+        mapper.fillSpanningTreeCalculationQueue(point.getId(), tolerance);
+    }
+    public Optional<IsochroneRoadSegment> getFutherstRoadSegmentFromQueue(UserPoint point) {
+        return mapper.getFutherstRoadSegmentFromQueue(point.getId());
+    }
+
+    private UserPoint create(String geometry) {
+        UserPoint userPoint = new UserPoint();
+        userPoint.setGeom(Encoding.encodeSql(geometry));
+        mapper.create(userPoint);
+        return userPoint;
+    }
+
+    public void addSpanningTreeEdge(UUID userPointId, Long startPointId, Long endPointId,
+                                     Double startDistance, Double endDistance) {
+        mapper.addSpanningTreeEdge(userPointId, startPointId, endPointId, startDistance, endDistance);
+    }
+
+    public void addSpanningTreeEdge(UUID userPointId, Point startPoint, Point endPoint,
+                                    Double startDistance, Double endDistance) {
+        mapper.addSpanningTreeEdgeGeometry(userPointId, startPoint.toText(), endPoint.toText(), startDistance, endDistance);
+    }
+
+//    public int removeRoadSegmentFromQueue(Long startPointId, Long endPointId, UUID userPointId) {
+//        return mapper.removeRoadSegmentFromQueue(startPointId, endPointId, userPointId);
+//    }
+
+    public boolean removeRoadSegmentFromQueue(Point startPoint, Point endPoint, UUID userPointId) {
+        return mapper.removeRoadSegmentGeometryFromQueue(startPoint.toText(), endPoint.toText(), userPointId) > 0;
+    }
+
+    public boolean removeRoadSegmentFromQueue(Long segmentId, UUID userPointId) {
+        return mapper.removeRoadSegmentFromQueue(segmentId, userPointId) > 0;
     }
 }

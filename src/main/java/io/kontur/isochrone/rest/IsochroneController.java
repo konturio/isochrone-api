@@ -122,7 +122,7 @@ public class IsochroneController {
         result.addProperty("min_value", 0);
         result.addProperty("step_size", settingsFactory.getIsochroneIntervalSeconds() / 60);
         result.addProperty("max_value", settingsFactory.getIsochroneTimeLimitSeconds() / 60);
-        result.add("calculation_modes", gson.toJsonTree(CalculationModes.getModeNames()));
+        result.add("calculation_modes", gson.toJsonTree(CalculationModes.getModeNames())); //TODO migrate to Map
         return gson.toJson(result);
     }
     
