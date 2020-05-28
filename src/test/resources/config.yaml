@@ -29,3 +29,8 @@ log:
 isochroneAPI:
   isochroneTimeLimitSeconds: 120
   isochroneIntervalSeconds: 180
+
+jerseyclient:
+  targets:
+    routerAPI:
+      url: 'http://localhost:18000'

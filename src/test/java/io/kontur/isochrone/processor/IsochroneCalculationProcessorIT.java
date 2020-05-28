@@ -58,7 +58,7 @@ public class IsochroneCalculationProcessorIT extends AbstractFunctionalIT {
         //THEN
         ArgumentCaptor<Point> passedGeometries = ArgumentCaptor.forClass(Point.class);
         Mockito.verify(userPointDAO, times(2)).getOrCreateUserPoint(passedGeometries.capture());
-        assertThat(passedGeometries.getAllValues(), contains(point1, point2));
+        assertThat(passedGeometries.getAllValues(), containsInAnyOrder(point1, point2));
 
         Mockito.verify(userPointDAO, times(2)).generateSpanningTree(any());
 
