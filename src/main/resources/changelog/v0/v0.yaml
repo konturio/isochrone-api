@@ -65,9 +65,6 @@ databaseChangeLog:
     file: add-isochrone-voronoi-isochrone-id-index.yaml
 - include:
     relativeToChangelogFile: true
-    file: update-spanning-tree-table.yaml
-- include:
-    relativeToChangelogFile: true
     file: add-user-points-unique-constraints.yaml
 - include:
     relativeToChangelogFile: true
