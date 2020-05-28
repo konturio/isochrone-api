@@ -79,7 +79,8 @@ public interface UserPointMapper {
             "select rs.seg_id, rs.node_from, rs.node_to, rs.seg_geom, (ST_DUMPPOINTS(seg_geom)).geom seg_point, up.id " +
             "from osm_road_segments rs, user_points up " +
             "where " +
-            "ST_DWithin(up.geom::geography, rs.seg_geom::geography, ${tolerance}) " +
+            "drive_time is not null " +
+            "and ST_DWithin(up.geom::geography, rs.seg_geom::geography, ${tolerance}) " +
             "and up.id = #{pointId}")
     void fillSpanningTreeCalculationQueue(@Param("pointId") UUID pointId, @Param("tolerance") Integer tolerance);
 

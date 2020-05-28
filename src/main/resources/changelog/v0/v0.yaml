@@ -32,12 +32,6 @@ databaseChangeLog:
     file: add-st-closest-point-with-z-function.yaml
 - include:
     relativeToChangelogFile: true
-    file: add-st-triangulate-2dz-function.yaml
-- include:
-    relativeToChangelogFile: true
-    file: add-calculate-isochrone-dumppoint-function.yaml
-- include:
-    relativeToChangelogFile: true
     file: update-time-annotated-spanning-tree-function-v2.yaml
 - include:
     relativeToChangelogFile: true
