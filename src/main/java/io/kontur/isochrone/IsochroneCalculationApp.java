@@ -12,6 +12,7 @@ import io.bootique.command.CommandDecorator;
 import io.bootique.config.ConfigurationFactory;
 import io.bootique.di.*;
 import io.bootique.jersey.JerseyModule;
+import io.bootique.jersey.client.HttpTargets;
 import io.bootique.jetty.command.ServerCommand;
 import io.bootique.mybatis.MybatisModule;
 import io.kontur.isochrone.command.CalculationRestartCommand;
@@ -121,8 +122,8 @@ public class IsochroneCalculationApp implements BQModule {
 
     @Provides
     @Singleton
-    public RoutingService provideRoutingService(IsochroneApiSettingsFactory isochroneApiSettingsFactory) {
-        return isochroneApiSettingsFactory.createRoutingService();
+    public RoutingService provideRoutingService(IsochroneApiSettingsFactory isochroneApiSettingsFactory, HttpTargets targets) {
+        return isochroneApiSettingsFactory.createRoutingService(targets);
     }
 
     private void initJsonPathConfiguration() {

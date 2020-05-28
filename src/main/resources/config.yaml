@@ -6,6 +6,12 @@ isochroneAPI:
   calculationWorkersNumber: 7
   isochroneTimeLimitSeconds: 7200
   isochroneIntervalSeconds: 300
+
+jerseyclient:
+  targets:
+    routerAPI:
+      url: 'http://localhost:9000'
+
 jdbc:
   database:
     type: hikari

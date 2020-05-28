@@ -5,29 +5,38 @@ import com.jayway.jsonpath.JsonPath;
 import com.jayway.jsonpath.TypeRef;
 import io.kontur.isochrone.dto.OsrmRouteSteps;
 import org.locationtech.jts.geom.Point;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import javax.ws.rs.client.ClientBuilder;
+import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.Response;
 import java.util.List;
 
 public class RoutingServiceImpl implements RoutingService {
 
-    private final String routerAPI;
+    private final Logger LOG = LoggerFactory.getLogger(RoutingServiceImpl.class);
 
-    public RoutingServiceImpl(String routerAPI) {
+    private final WebTarget routerAPI;
+
+    public RoutingServiceImpl(WebTarget routerAPI) {
         this.routerAPI = routerAPI;
     }
 
     @Override
     public OsrmRouteSteps calculateRouteBetweenTwoPoints(Point source, Point destination, String profile) {
-        Response response = ClientBuilder.newClient().target(routerAPI).path("route")
+
+        WebTarget webTarget = routerAPI
                 .queryParam("destination", destination.toText())
                 .queryParam("source", source.toText())
                 .queryParam("alternatives", 0)
                 .queryParam("profile", profile)
                 .queryParam("steps", "false")
                 .queryParam("overview", "full")
-                .queryParam("annotations", "true")
+                .queryParam("annotations", "true");
+
+        LOG.info("Making request: {}", webTarget.toString());
+
+        Response response = webTarget
                 .request()
                 .get();
 
