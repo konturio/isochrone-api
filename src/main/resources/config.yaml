@@ -9,6 +9,7 @@ isochroneAPI:
 jerseyclient:
   targets:
     routerAPI:
+#      url: 'https://test-api.konturlabs.com'
       url: 'http://localhost:9000'
 
 jdbc:

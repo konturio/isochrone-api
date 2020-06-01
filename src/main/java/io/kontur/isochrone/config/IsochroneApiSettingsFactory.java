@@ -51,6 +51,6 @@ public class IsochroneApiSettingsFactory {
     }
 
     public RoutingService createRoutingService(HttpTargets targets) {
-        return new RoutingServiceImpl(targets.newTarget("routerAPI").path("route"));
+        return new RoutingServiceImpl(targets.newTarget("routerAPI").path("table"));
     }
 }

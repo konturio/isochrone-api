@@ -1,20 +1,18 @@
 package io.kontur.isochrone.dao;
 
-import io.kontur.isochrone.domain.IsochroneRoadSegment;
+import io.kontur.isochrone.domain.CalculationQueueEntity;
+import io.kontur.isochrone.domain.SpanningTreeEdge;
 import io.kontur.isochrone.domain.UserPoint;
 import io.kontur.isochrone.domain.mapper.UserPointMapper;
 import io.kontur.isochrone.utils.Encoding;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionManager;
 import org.locationtech.jts.geom.Point;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.Date;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 /**
  * Data access object for user points and spanning trees generation.
@@ -73,8 +71,9 @@ public class UserPointDAO {
     public void fillSpanningTreeCalculationQueue(UserPoint point, Integer tolerance) {
         mapper.fillSpanningTreeCalculationQueue(point.getId(), tolerance);
     }
-    public Optional<IsochroneRoadSegment> getFutherstRoadSegmentFromQueue(UserPoint point) {
-        return mapper.getFutherstRoadSegmentFromQueue(point.getId());
+
+    public Map<String, CalculationQueueEntity> getPointsToCalculateFromQueue(UserPoint point) {
+        return mapper.getPointsToCalculateFromQueue(point.getId());
     }
 
     private UserPoint create(String geometry) {
@@ -84,25 +83,15 @@ public class UserPointDAO {
         return userPoint;
     }
 
-    public void addSpanningTreeEdge(UUID userPointId, Long startPointId, Long endPointId,
-                                     Double startDistance, Double endDistance) {
-        mapper.addSpanningTreeEdge(userPointId, startPointId, endPointId, startDistance, endDistance);
+    public void addSpanningTreeEdges(List<SpanningTreeEdge> treeEdges) {
+        mapper.addSpanningTreeEdges(treeEdges);
     }
-
-    public void addSpanningTreeEdge(UUID userPointId, Point startPoint, Point endPoint,
-                                    Double startDistance, Double endDistance) {
-        mapper.addSpanningTreeEdgeGeometry(userPointId, startPoint.toText(), endPoint.toText(), startDistance, endDistance);
-    }
-
-//    public int removeRoadSegmentFromQueue(Long startPointId, Long endPointId, UUID userPointId) {
-//        return mapper.removeRoadSegmentFromQueue(startPointId, endPointId, userPointId);
-//    }
 
     public boolean removeRoadSegmentFromQueue(Point startPoint, Point endPoint, UUID userPointId) {
         return mapper.removeRoadSegmentGeometryFromQueue(startPoint.toText(), endPoint.toText(), userPointId) > 0;
     }
 
-    public boolean removeRoadSegmentFromQueue(Long segmentId, UUID userPointId) {
-        return mapper.removeRoadSegmentFromQueue(segmentId, userPointId) > 0;
+    public void removeRoadSegmentFromQueue(Collection<CalculationQueueEntity> segments, UUID userPointId) {
+        mapper.removeRoadSegmentFromQueue(segments, userPointId);
     }
 }

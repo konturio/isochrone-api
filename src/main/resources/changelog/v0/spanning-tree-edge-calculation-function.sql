@@ -5,6 +5,29 @@
 -- drop function if exists spanning_tree_edge_calculation;
 drop function if exists spanning_tree_edge_geometry;
 
+
+create or replace function spanning_tree_edge_geometry(line geometry, end_distance float)
+    returns geometry
+    language sql
+as
+$$
+select ST_SetSRID(
+        ST_MakeLine(
+                ST_MakePoint(
+                        ST_X(ST_StartPoint(line)),
+                        ST_Y(ST_StartPoint(line)),
+                        end_distance - st_length(line, true)
+                    ),
+                ST_MakePoint(
+                        ST_X(ST_EndPoint(line)),
+                        ST_Y(ST_EndPoint(line)),
+                        end_distance
+                    )
+            ),
+        4326
+    ) as geom
+$$;
+
 create or replace function spanning_tree_edge_geometry(start_point geometry,
                                                           end_point geometry,
                                                           start_distance float,

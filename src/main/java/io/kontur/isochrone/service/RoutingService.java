@@ -1,9 +1,10 @@
 package io.kontur.isochrone.service;
 
-import io.kontur.isochrone.dto.OsrmRouteSteps;
-import org.locationtech.jts.geom.Point;
+import io.kontur.isochrone.dto.OsrmDistance;
+
+import java.util.List;
 
 public interface RoutingService {
 
-    OsrmRouteSteps calculateRouteBetweenTwoPoints(Point source, Point destination, String profile);
+    List<OsrmDistance> calculateDistancesForPoints(String wktSource, String wktDestination, String profile);
 }

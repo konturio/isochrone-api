@@ -1,11 +1,14 @@
 package io.kontur.isochrone.processor;
 
 import io.kontur.isochrone.dao.UserPointDAO;
+import io.kontur.isochrone.domain.CalculationQueueEntity;
 import io.kontur.isochrone.domain.Isochrone;
-import io.kontur.isochrone.domain.IsochroneRoadSegment;
+import io.kontur.isochrone.domain.SpanningTreeEdge;
 import io.kontur.isochrone.domain.UserPoint;
-import io.kontur.isochrone.dto.OsrmRouteSteps;
+import io.kontur.isochrone.dto.OsrmDistance;
 import io.kontur.isochrone.service.RoutingService;
+import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.LineString;
 import org.locationtech.jts.geom.Point;
 import org.locationtech.jts.io.ParseException;
 import org.locationtech.jts.io.WKTReader;
@@ -13,6 +16,7 @@ import org.locationtech.jts.io.WKTReader;
 import javax.inject.Inject;
 import java.time.OffsetDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class CarDistanceSpanningTreeGenerator extends SpanningTreeGenerator {
 
@@ -33,100 +37,65 @@ public class CarDistanceSpanningTreeGenerator extends SpanningTreeGenerator {
     @Override
     public void generateTree(Isochrone isochrone, Point geometry) {
         UserPoint userPoint = userPointDAO.getOrCreateUserPoint(geometry);
-        userPointDAO.fillSpanningTreeCalculationQueue(userPoint, potentialDistance);
+        userPointDAO.fillSpanningTreeCalculationQueue(userPoint, potentialDistance); //TODO too slow, 20-30 seconds
 
         Map<Long, Collection<Long>> processedNodes = new HashMap<>();
 
         System.out.println("Start time " + OffsetDateTime.now());
 
-        for (Optional<IsochroneRoadSegment> futherstRoadSegment = userPointDAO.getFutherstRoadSegmentFromQueue(userPoint);
-             futherstRoadSegment.isPresent();
-             futherstRoadSegment = userPointDAO.getFutherstRoadSegmentFromQueue(userPoint)) {
+        Map<String, CalculationQueueEntity> roadSegmentsPoints = userPointDAO.getPointsToCalculateFromQueue(userPoint);
+        while (!roadSegmentsPoints.isEmpty()) {
+            String multipointWkt = roadSegmentsPoints
+                    .keySet()
+                    .stream()
+                    .collect(Collectors.joining(",", "MULTIPOINT(", ")"));
 
-            //TODO check direction, interchange source and destination if needed
-            IsochroneRoadSegment roadSegment = futherstRoadSegment.get();
-            OsrmRouteSteps steps = routingService
-                    .calculateRouteBetweenTwoPoints(readPoint(userPoint.getGeom()), readPoint(roadSegment.getPointGeometry()),
-                            OSRM_PROFILE);
+            String source;
+            String destination;
+            if ("to".equals(isochrone.getDirection())) {
+                source = multipointWkt;
+                destination = userPoint.getGeom();
+            } else {
+                source = userPoint.getGeom();
+                destination = multipointWkt;
+            }
+            List<OsrmDistance> osrmDistances = routingService
+                    .calculateDistancesForPoints(source, destination, OSRM_PROFILE);
+
+            List<SpanningTreeEdge> treeEdges = new ArrayList<>();
+
+            for (OsrmDistance osrmDistance : osrmDistances) {
+                Geometry point;
+                if ("to".equals(isochrone.getDirection())) {
+                    point = readGeometry(osrmDistance.getSourcePoint());
+                } else {
+                    point = readGeometry(osrmDistance.getDestinationPoint());
+
+                }
+                String wktPoint = point.toText();
+                CalculationQueueEntity queueEntity = roadSegmentsPoints.get(wktPoint.substring(7, wktPoint.length() - 1));
+                LineString line = (LineString)readGeometry(queueEntity.getGeometry());
+
+                treeEdges.add(new SpanningTreeEdge(line.toText(), userPoint.getId(), osrmDistance.getDistance()));
+            }
 
 
+            //TODO calculate the second Z coordinate as end = start + distance when 'toPoint' direction?
+            //TODO linestring start and end points are not correlate with routing direction.
+            userPointDAO.addSpanningTreeEdges(treeEdges);
 
-            Double totalDistance = calculateTreeByGeometries(userPoint, steps, processedNodes);
-//            Double totalDistance = calculateTreeByNodeIds(userPoint, steps);
+            userPointDAO.removeRoadSegmentFromQueue(roadSegmentsPoints.values(), userPoint.getId());
 
-            userPointDAO.removeRoadSegmentFromQueue(roadSegment.getSegmentId(), userPoint.getId());
-
-            System.out.println(totalDistance);
-
+            roadSegmentsPoints = userPointDAO.getPointsToCalculateFromQueue(userPoint);
         }
+
         System.out.println("End time " + OffsetDateTime.now());
 
     }
 
-    private Double calculateTreeByGeometries(UserPoint userPoint, OsrmRouteSteps steps, Map<Long, Collection<Long>> processedNodes) {
-        Double totalDistance = 0d;
-        for (int i = 0; i < steps.getNodes().size() - 1; i++) {
-            Long nodeFrom = steps.getNodes().get(i);
-            Long nodeTo = steps.getNodes().get(i + 1);
-            Point startPoint = readPoint(steps.getCoordinates().get(i));
-            Point endPoint = readPoint(steps.getCoordinates().get(i + 1));
-            Double edgeDistance = steps.getDistance().get(i);
-            Double startDistance = totalDistance;
-            totalDistance += edgeDistance;
-
-            if (startDistance > potentialDistance) {
-                break;
-            }
-
-            if (checkIfSegmentWasProcessed(nodeFrom, nodeTo, processedNodes)) {
-                continue;
-            }
-            userPointDAO.addSpanningTreeEdge(userPoint.getId(), startPoint, endPoint, startDistance, totalDistance);
-            boolean removed = userPointDAO.removeRoadSegmentFromQueue(startPoint, endPoint, userPoint.getId());
-            if (removed || i < steps.getNodes().size() - 2) {
-                //do not remove mark last two nodes as processed if they were not removed from DB.
-                //Thus calculation will be repeated for second to the last node.
-                markSegmentAsProcessed(nodeFrom, nodeTo, processedNodes);
-            }
-        }
-        return totalDistance;
-    }
-
-    private boolean checkIfSegmentWasProcessed(Long nodeFrom, Long nodeTo, Map<Long, Collection<Long>> processedNodes) {
-        return processedNodes.get(nodeFrom) != null && processedNodes.get(nodeFrom).contains(nodeTo);
-    }
-
-    private void markSegmentAsProcessed(Long nodeFrom, Long nodeTo, Map<Long, Collection<Long>> processedNodes) {
-        processedNodes.compute(nodeFrom, (from, tos) -> {
-            if (tos == null) {
-                tos = new ArrayList<>();
-            }
-            tos.add(nodeTo);
-            return tos;
-        });
-    }
-
-//    private Double calculateTreeByNodeIds(UserPoint userPoint, OsrmRouteSteps steps) {
-//        Double totalDistance = 0d;
-//        for (int i = 0; i < steps.getNodes().size() - 1; i++) {
-//            Long startPointId = steps.getNodes().get(i);
-//            Long endPointId = steps.getNodes().get(i + 1);
-//            Double edgeDistance = steps.getDistance().get(i);
-//            userPointDAO.addSpanningTreeEdge(userPoint.getId(), startPointId, endPointId, totalDistance,
-//                    totalDistance + edgeDistance);
-//            totalDistance += edgeDistance;
-//            int removedSegments = userPointDAO.removeRoadSegmentFromQueue(startPointId, endPointId, userPoint.getId());
-//        }
-//        return totalDistance;
-//    }
-
-    private Point readPoint(List<Double> coordinates) {
-        return readPoint(String.format("POINT (%s %s)", coordinates.get(0), coordinates.get(1)));
-    }
-
-    private Point readPoint(String geom) {
+    private Geometry readGeometry(String geom) {
         try {
-            return (Point) wktReader.read(geom);
+            return  wktReader.read(geom);
         } catch (ParseException e) {
             throw new RuntimeException(e);
         }

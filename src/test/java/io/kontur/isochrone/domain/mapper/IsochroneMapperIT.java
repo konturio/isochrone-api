@@ -19,7 +19,7 @@ public class IsochroneMapperIT extends AbstractIntegrationTest {
     }
 
     @Test
-    @Disabled("until postgis test container was not updated")
+    @Disabled("waiting for 1.15 testcontainers version. https://github.com/testcontainers/testcontainers-java/pull/2797")
     public void mapperTest() {
         Isochrone isochrone = createTest();
         getByIdTest(isochrone);

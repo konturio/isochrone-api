@@ -1,12 +1,9 @@
 package io.kontur.isochrone.service;
 
-import com.jayway.jsonpath.DocumentContext;
-import com.jayway.jsonpath.JsonPath;
-import com.jayway.jsonpath.TypeRef;
-import io.kontur.isochrone.dto.OsrmRouteSteps;
-import org.locationtech.jts.geom.Point;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import io.kontur.isochrone.dto.OsrmDistance;
 
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.Response;
@@ -14,40 +11,32 @@ import java.util.List;
 
 public class RoutingServiceImpl implements RoutingService {
 
-    private final Logger LOG = LoggerFactory.getLogger(RoutingServiceImpl.class);
-
     private final WebTarget routerAPI;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     public RoutingServiceImpl(WebTarget routerAPI) {
         this.routerAPI = routerAPI;
     }
 
     @Override
-    public OsrmRouteSteps calculateRouteBetweenTwoPoints(Point source, Point destination, String profile) {
-
+    public List<OsrmDistance> calculateDistancesForPoints(String source, String destination, String profile) {
         WebTarget webTarget = routerAPI
-                .queryParam("destination", destination.toText())
-                .queryParam("source", source.toText())
-                .queryParam("alternatives", 0)
-                .queryParam("profile", profile)
-                .queryParam("steps", "false")
-                .queryParam("overview", "full")
-                .queryParam("annotations", "true");
-
-        LOG.info("Making request: {}", webTarget.toString());
-
+                .queryParam("destination", destination)
+                .queryParam("sources", source)
+                .queryParam("profile", profile);
         Response response = webTarget
                 .request()
                 .get();
 
         if (response.getStatus() != 200) {
-            throw new RuntimeException(response.readEntity(String.class));
+            throw new RuntimeException(String.format("%s URI: %s", response.readEntity(String.class), webTarget.toString()));
         }
-
         String json = response.readEntity(String.class);
-        DocumentContext context = JsonPath.parse(json);
-        OsrmRouteSteps routeSteps = context.read("$[0].legs[0].annotation", OsrmRouteSteps.class);
-        routeSteps.setCoordinates(context.read("$[0].coordinates", new TypeRef<List<List<Double>>>() {}));
-        return routeSteps;
+
+        try {
+            return objectMapper.readValue(json, new TypeReference<List<OsrmDistance>>() {});
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
     }
 }
