@@ -18,5 +18,3 @@ liquibase:
     - 'classpath:changelog/changelog-master.yaml'
 log:
   useLogbackConfig: true
-swaggerui:
-  specPath: "openapi.json"
