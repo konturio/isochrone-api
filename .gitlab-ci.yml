@@ -32,9 +32,7 @@ build:
 clean-failed-build:
   extends: .default-job-settings
   stage: clean-failed-build
-  script:
-    - mvn $MAVEN_CLI_OPTS clean
-    - sleep 3600
+  script: mvn $MAVEN_CLI_OPTS clean
   when: on_failure
 
 test:
