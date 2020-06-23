@@ -1,5 +1,4 @@
 ---
-image: maven:latest
 
 variables:
   MAVEN_CLI_OPTS: '--batch-mode'
@@ -61,11 +60,9 @@ deploy-geocint:
     - ansible
   stage: deploy
   script: >
-    ansible-playbook
-    -vD
-    -e "version=$CI_COMMIT_REF_SLUG-$CI_PIPELINE_IID path_to_dist=$(find $CI_PROJECT_DIR -maxdepth 1 -name \*.zip -print -quit)"
-    --limit=geocint_isochrone_api
-    ansible/deploy.yml
+    ansible-playbook -vD -e "version=$CI_COMMIT_REF_SLUG-$CI_PIPELINE_IID
+    path_to_dist=$(find $CI_PROJECT_DIR -maxdepth 1 -name \*.zip -print -quit)"
+    --limit=geocint_isochrone_api ansible/deploy.yml
   environment: geocint
   when: manual
   dependencies:
@@ -76,11 +73,9 @@ deploy-sonic:
     - ansible
   stage: deploy
   script: >
-    ansible-playbook
-    -vD
-    -e "version=$CI_COMMIT_REF_SLUG-$CI_PIPELINE_IID path_to_dist=$(find $CI_PROJECT_DIR -maxdepth 1 -name \*.zip -print -quit)"
-    --limit=sonic_isochrone_api
-    ansible/deploy.yml
+    ansible-playbook -vD -e "version=$CI_COMMIT_REF_SLUG-$CI_PIPELINE_IID
+    path_to_dist=$(find $CI_PROJECT_DIR -maxdepth 1 -name \*.zip -print -quit)"
+    --limit=sonic_isochrone_api ansible/deploy.yml
   environment: sonic
   when: manual
   dependencies:
@@ -91,11 +86,9 @@ deploy-lima:
     - ansible
   stage: deploy
   script: >
-    ansible-playbook
-    -vD
-    -e "version=$CI_COMMIT_REF_SLUG-$CI_PIPELINE_IID path_to_dist=$(find $CI_PROJECT_DIR -maxdepth 1 -name \*.zip -print -quit)"
-    --limit=lima_isochrone_api
-    ansible/deploy.yml
+    ansible-playbook -vD -e "version=$CI_COMMIT_REF_SLUG-$CI_PIPELINE_IID
+    path_to_dist=$(find $CI_PROJECT_DIR -maxdepth 1 -name \*.zip -print -quit)"
+    --limit=lima_isochrone_api ansible/deploy.yml
   environment: lima
   only:
     - master
