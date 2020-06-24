@@ -12,3 +12,5 @@ openAPI:
       url: "http://kontur.io"
   tags:
     - name: "IsochroneAPI"
+servers:
+  - url: /isochrone

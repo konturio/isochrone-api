@@ -18,6 +18,7 @@ liquibase:
   changeLogs:
   - classpath:changelog/changelog-master.yaml
 jetty:
+  context: /isochrone
   connectors:
     - port: 8614
 log:
