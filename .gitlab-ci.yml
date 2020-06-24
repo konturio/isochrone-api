@@ -1,5 +1,4 @@
 ---
-image: maven:latest
 
 variables:
   MAVEN_CLI_OPTS: '--batch-mode'
@@ -57,7 +56,7 @@ dist:
 
 deploy-geocint:
   tags:
-    - kirova8
+    - kontur
     - ansible
   stage: deploy
   script: >
