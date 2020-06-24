@@ -56,7 +56,7 @@ dist:
 
 deploy-geocint:
   tags:
-    - kirova8
+    - kontur
     - ansible
   stage: deploy
   script: >
