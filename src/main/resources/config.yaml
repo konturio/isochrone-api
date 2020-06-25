@@ -18,9 +18,20 @@ liquibase:
   changeLogs:
   - classpath:changelog/changelog-master.yaml
 jetty:
+  context: /isochrone
   connectors:
     - port: 8614
 log:
   useLogbackConfig: yes
+swagger:
+  specs:
+    default:
+      overrideSpec: "classpath:openapi-configuration.yaml"
+      resourcePackages:
+        - io.kontur.isochrone.rest
+      pathYaml: "openapi.yaml"
+      pathJson: "openapi.json"
+
 swaggerui:
-  specPath: "openapi.json"
+  default:
+    specPath: openapi.json
