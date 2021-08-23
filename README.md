@@ -2,6 +2,18 @@
 
 API to serve and calculate isochrones
 
+Isochrone calculation stages:
+- Spanning tree generation (time_annotated_spanning_tree_v4.sql):
+  - Define starting point as the nearest osm node
+  - Define possible area as 2 hours walk time from starting point
+  - Calculate driving distance(time) for each road segment
+- Resulted spanning tree is returned to FrontEnd in WKB format in order to speed up calculation process for a user
+- Calculate point isochrone based on spanning tree. Split isochrone into 5min sections. (calculate_isochrones_dumppoints_v4.sql)
+- Calculate isochrone for the whole user input (which might be more than one point) (closest_voronoi_v2.sql)
+
+
+### Startup process
+
 To start Jetty Server run app without any options. After server is run it restarts processing for uncalculated isochrones.
 
 Due to MyBatis integration `-h` option requires DB connection and either should be run with `--config=<yaml_location>` or environment variables with db connection should be set. 
