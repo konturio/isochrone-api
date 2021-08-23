@@ -2,7 +2,7 @@ package io.kontur.isochrone.rest;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
-import io.kontur.isochrone.config.IsochroneApiSettingsFactory;
+import io.kontur.isochrone.config.settings.IsochroneApiSettingsFactory;
 import io.kontur.isochrone.dao.IsochroneDAO;
 import io.kontur.isochrone.service.IsochroneCalculationService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -28,7 +28,9 @@ import java.util.concurrent.ExecutorService;
  *
  * @author Oleg Kurbatov &lt;okurbatov@objectstyle.com&gt;
  */
-@Path("isochrone")
+@Path("/isochrone")
+//@Controller
+//@RequestMapping(path = "isochrone")
 public class IsochroneController {
 
     private final static Logger LOG = LoggerFactory.getLogger(IsochroneController.class);
@@ -48,39 +50,39 @@ public class IsochroneController {
         this.calculationService = calculationService;
         this.settingsFactory = settingsFactory;
     }
-    
+
     @GET
     @Path("{id}/{zoom}/{x}/{y}")
     @Produces("application/vnd.mapbox-vector-tile")
     @Operation(summary = "Returns an isochrone tile by isochrone id, tile zoom, x and y")
     public void getTileById(
-            @Parameter(description = "String representation of UUID") @PathParam("id") String id,
-            @Parameter(description = "Zoom") @PathParam("zoom") Integer zoom,
-            @Parameter(description = "x") @PathParam("x") Integer x,
-            @Parameter(description = "y") @PathParam("y") Integer y,
-            @Suspended AsyncResponse response
+        @Parameter(description = "String representation of UUID") @PathParam("id") String id,
+        @Parameter(description = "Zoom") @PathParam("zoom") Integer zoom,
+        @Parameter(description = "x") @PathParam("x") Integer x,
+        @Parameter(description = "y") @PathParam("y") Integer y,
+        @Suspended AsyncResponse response
     ) {
-        CompletableFuture.supplyAsync(() -> dao.getTileById(id, zoom, x ,y), executor)
-                .whenComplete((r, e) -> {
-                    if (e == null) {
-                        if (r == null) {
-                            response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
-                        } else {
-                            Response.ResponseBuilder builder = Response.ok(r.data);
-                            CacheControl cc = new CacheControl();
-                            cc.setMaxAge(3600);
-                            builder.cacheControl(cc);
-                            response.resume(builder.build());
-                        }
+        CompletableFuture.supplyAsync(() -> dao.getTileById(id, zoom, x, y), executor)
+            .whenComplete((r, e) -> {
+                if (e == null) {
+                    if (r == null) {
+                        response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
                     } else {
-                        LOG.error(e.getMessage(), e);
-                        if (e.getCause() instanceof IllegalArgumentException) {
-                            response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
-                        } else {
-                            response.resume(e);
-                        }
+                        Response.ResponseBuilder builder = Response.ok(r.data);
+                        CacheControl cc = new CacheControl();
+                        cc.setMaxAge(3600);
+                        builder.cacheControl(cc);
+                        response.resume(builder.build());
                     }
-                });
+                } else {
+                    LOG.error(e.getMessage(), e);
+                    if (e.getCause() instanceof IllegalArgumentException) {
+                        response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
+                    } else {
+                        response.resume(e);
+                    }
+                }
+            });
     }
 
     @GET
@@ -88,30 +90,30 @@ public class IsochroneController {
     @Produces(MediaType.APPLICATION_JSON)
     @Operation(summary = "Returns an isochrone population by isochrone id")
     public void getPopulation(
-            @Parameter(description = "String representation of UUID") @PathParam("id") String id,
-            @Suspended AsyncResponse response
+        @Parameter(description = "String representation of UUID") @PathParam("id") String id,
+        @Suspended AsyncResponse response
     ) {
         calculationService.calculatePopulation(id)
-                .whenComplete((r, e) -> {
-                    if (e == null) {
-                        if (r == null) {
-                            response.resume(Response.noContent().status(Response.Status.NO_CONTENT).build());
-                        } else {
-                            Response.ResponseBuilder builder = Response.ok(gson.toJson(r));
-                            CacheControl cc = new CacheControl();
-                            cc.setMaxAge(3600);
-                            builder.cacheControl(cc);
-                            response.resume(builder.build());
-                        }
+            .whenComplete((r, e) -> {
+                if (e == null) {
+                    if (r == null) {
+                        response.resume(Response.noContent().status(Response.Status.NO_CONTENT).build());
                     } else {
-                        LOG.error(e.getMessage(), e);
-                        if (e.getCause() instanceof IllegalArgumentException) {
-                            response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
-                        } else {
-                            response.resume(e);
-                        }
+                        Response.ResponseBuilder builder = Response.ok(gson.toJson(r));
+                        CacheControl cc = new CacheControl();
+                        cc.setMaxAge(3600);
+                        builder.cacheControl(cc);
+                        response.resume(builder.build());
                     }
-                });
+                } else {
+                    LOG.error(e.getMessage(), e);
+                    if (e.getCause() instanceof IllegalArgumentException) {
+                        response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
+                    } else {
+                        response.resume(e);
+                    }
+                }
+            });
     }
 
     @GET
@@ -126,5 +128,5 @@ public class IsochroneController {
 
         return gson.toJson(result);
     }
-    
+
 }

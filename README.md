@@ -68,3 +68,10 @@ Here is list of available options and env variables:
       DB_USER
 
 
+##### Run on your database before running with "-u" option:
+
+    CREATE EXTENSION postgis;
+    CREATE EXTENSION uuid-ossp;
+    CREATE EXTENSION btree_gist;
+
+    install functions from https://github.com/mapbox/postgis-vt-util

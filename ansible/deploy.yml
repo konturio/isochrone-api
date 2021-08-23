@@ -27,8 +27,8 @@
     - name: Prepare hosted files
       block:
         - copy:
-            src: '{{ app_home }}/current/config.yaml'
-            dest: '{{ app_home }}/config.local.yaml'
+            src: '{{ app_home }}/current/application.yaml'
+            dest: '{{ app_home }}/application.yaml'
             remote_src: 'yes'
             force: 'no'
         - copy:

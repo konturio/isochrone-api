@@ -62,27 +62,28 @@ public class PointsController {
         }
 
         CompletableFuture.supplyAsync(() -> calculationService.obtainIsochrone(body), executor)
-                .whenComplete((r, e) -> {
-                    if (e == null) {
-                        if (r == null) {
-                            response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
-                        } else {
-                            ObjectNode node = mapper.createObjectNode();
-                            node.put("id", r.getId().toString());
-                            node.put("status", r.isCalculated());
-                            node.put("points", r.getPoints());
-                            node.put("shape", r.getShape());
-                            response.resume(node);
-                        }
+            .whenComplete((r, e) -> {
+                if (e == null) {
+                    if (r == null) {
+                        response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
                     } else {
-                        LOG.error(e.getMessage(), e);
-                        if (e.getCause() instanceof IllegalArgumentException) {
-                            response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
-                        } else {
-                            response.resume(e);
-                        }
+                        ObjectNode node = mapper.createObjectNode();
+                        node.put("id", r.getId().toString());
+                        node.put("status", r.isCalculated());
+                        node.put("points", r.getPoints());
+                        node.put("shape", r.getShape());
+                        response.resume(node);
+                        response.resume(node);
                     }
-                });
+                } else {
+                    LOG.error(e.getMessage(), e);
+                    if (e.getCause() instanceof IllegalArgumentException) {
+                        response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
+                    } else {
+                        response.resume(e);
+                    }
+                }
+            });
     }
 
     @PUT
@@ -90,7 +91,7 @@ public class PointsController {
     @Produces("application/wkb")
     @Path("/wkb")
     @Operation(summary = "Returns wkb spanning tree points as WKB binary format",
-            description = "Returns nothing if spanning tree has not been calculated yet")
+        description = "Returns nothing if spanning tree has not been calculated yet")
     public void wkb(@Parameter IsochroneDTO body, @Suspended AsyncResponse response) {
         try {
             //user input validation
@@ -101,22 +102,22 @@ public class PointsController {
         }
 
         CompletableFuture.supplyAsync(() -> calculationService.calculateWKB(body), executor)
-                .whenComplete((r, e) -> {
-                    if (e == null) {
-                        if (r == null) {
-                            response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
-                        } else {
-                            response.resume(r);
-                        }
+            .whenComplete((r, e) -> {
+                if (e == null) {
+                    if (r == null) {
+                        response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
                     } else {
-                        LOG.error(e.getMessage(), e);
-                        if (e.getCause() instanceof IllegalArgumentException) {
-                            response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
-                        } else {
-                            response.resume(e);
-                        }
+                        response.resume(r);
                     }
-                });
+                } else {
+                    LOG.error(e.getMessage(), e);
+                    if (e.getCause() instanceof IllegalArgumentException) {
+                        response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
+                    } else {
+                        response.resume(e);
+                    }
+                }
+            });
     }
 
 
