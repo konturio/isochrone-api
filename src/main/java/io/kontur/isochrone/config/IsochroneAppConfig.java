@@ -4,8 +4,6 @@ import io.kontur.isochrone.config.settings.IsochroneApiSettingsFactory;
 import io.kontur.isochrone.dao.IsochroneDAO;
 import io.kontur.isochrone.dao.UserPointDAO;
 import io.kontur.isochrone.domain.Isochrone;
-import io.kontur.isochrone.domain.typehandler.UUIDArrayTypeHandler;
-import io.kontur.isochrone.domain.typehandler.UUIDTypeHandler;
 import io.kontur.isochrone.processor.IsochroneCalculationProcessor;
 import io.kontur.isochrone.service.IsochroneCalculationService;
 import io.kontur.isochrone.service.IsochroneCalculationServiceImpl;
@@ -42,13 +40,4 @@ public class IsochroneAppConfig {
         return isochroneCalculationProcessor.get(); //todo check
     }
 
-    @Bean
-    UUIDArrayTypeHandler uuidArrayTypeHandler() {
-        return new UUIDArrayTypeHandler();
-    }
-
-    @Bean
-    UUIDTypeHandler uuidTypeHandler() {
-        return new UUIDTypeHandler();
-    }
 }

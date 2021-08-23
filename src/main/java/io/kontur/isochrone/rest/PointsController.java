@@ -73,7 +73,6 @@ public class PointsController {
                         node.put("points", r.getPoints());
                         node.put("shape", r.getShape());
                         response.resume(node);
-                        response.resume(node);
                     }
                 } else {
                     LOG.error(e.getMessage(), e);
