@@ -1,0 +1,24 @@
+## Application Configuration
+---
+isochroneAPI:
+  populationAPI: http://localhost:8615
+  calculationWorkersNumber: 7
+  isochroneTimeLimitSeconds: 7200
+  isochroneIntervalSeconds: 300
+spring.liquibase:
+  changelog: classpath:changelog/changelog-master.yaml
+server:
+  port: 8614
+  servlet:
+    context-path: /isochrone
+spring:
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    url: jdbc:tc:postgis:13-3.1://localhost/isochrone-api?TC_INITSCRIPT=changelog/extensions.sql
+    password: isochrone-api
+    username: isochrone-api
+    hikari:
+      maximum-pool-size: 1
+      minimum-idle: 1 # minimumIdle should be equal to the pool size for testcontainers do not fire up redundant container
+      auto-commit: false
+      driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver

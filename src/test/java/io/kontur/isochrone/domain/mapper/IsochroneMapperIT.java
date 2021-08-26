@@ -1,24 +1,34 @@
 package io.kontur.isochrone.domain.mapper;
 
-import io.kontur.isochrone.AbstractIntegrationTest;
 import io.kontur.isochrone.domain.Isochrone;
 import org.apache.ibatis.session.SqlSessionManager;
-import org.junit.BeforeClass;
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.junit4.SpringRunner;
+
+import javax.sql.DataSource;
 
 import static org.junit.Assert.*;
 
-public class IsochroneMapperIT extends AbstractIntegrationTest {
+@RunWith(SpringRunner.class)
+@SpringBootTest
+public class IsochroneMapperIT {
 
-    private static IsochroneMapper mapper;
+    private IsochroneMapper mapper;
+    @Autowired
+    DataSource dataSource;
+    @Autowired
+    private SqlSessionManager sqlSessionManager;
 
-    @BeforeClass
-    public static void init() {
-        mapper = runtime.getInstance(SqlSessionManager.class).getMapper(IsochroneMapper.class);
+    public void init() {
+        mapper = sqlSessionManager.getMapper(IsochroneMapper.class);
     }
 
     @Test
     public void mapperTest() {
+        init();
         Isochrone isochrone = createTest();
         getByIdTest(isochrone);
         getByGeometryTest(isochrone);

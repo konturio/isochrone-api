@@ -21,7 +21,7 @@ public class PopulationApiOutputDTO {
         this.statistic = statistic;
     }
 
-    public class Statistic {
+    public static class Statistic {
 
         private Integer population;
 

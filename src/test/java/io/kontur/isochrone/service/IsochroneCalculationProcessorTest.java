@@ -1,10 +1,10 @@
 package io.kontur.isochrone.service;
 
-import io.kontur.isochrone.config.IsochroneApiSettingsFactory;
 import io.kontur.isochrone.dao.IsochroneDAO;
 import io.kontur.isochrone.dao.UserPointDAO;
 import io.kontur.isochrone.domain.Isochrone;
 import io.kontur.isochrone.processor.IsochroneCalculationProcessor;
+import org.junit.BeforeClass;
 import org.junit.Test;
 import org.mockito.Mockito;
 import reactor.core.publisher.FluxSink;
@@ -18,13 +18,21 @@ import static org.mockito.Mockito.times;
 
 public class IsochroneCalculationProcessorTest {
 
+    private static IsochroneDAO isochroneDAO;
+    private static UserPointDAO userPointDAO;
+
+    @BeforeClass
+    @SuppressWarnings("unchecked")
+    public static void init() {
+        isochroneDAO = mock(IsochroneDAO.class);
+        userPointDAO = mock(UserPointDAO.class);
+    }
+
     @Test
-    public void testProcessor()  {
-        UserPointDAO userPointDAO = mock(UserPointDAO.class);
-        IsochroneDAO isochroneDAO = mock(IsochroneDAO.class);
+    public void testProcessor() {
 
         IsochroneCalculationProcessor calculationProcessor = new IsochroneCalculationProcessor(
-                userPointDAO, isochroneDAO, new IsochroneApiSettingsFactory());
+            userPointDAO, isochroneDAO, 1);
         FluxSink<Isochrone> processorSink = calculationProcessor.get();
         Isochrone isochrone = new Isochrone();
         isochrone.setId(UUID.randomUUID());

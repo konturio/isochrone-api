@@ -17,7 +17,7 @@ import java.util.concurrent.Executors;
 
 import static org.mockito.Mockito.*;
 
-public class CalculationRestartConfigTest {
+public class CalculationRestartConfigIT {
 
     private static IsochroneDAO isochroneDAO;
     private static UserPointDAO userPointDAO;

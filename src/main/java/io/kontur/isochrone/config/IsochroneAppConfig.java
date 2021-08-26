@@ -7,6 +7,8 @@ import io.kontur.isochrone.domain.Isochrone;
 import io.kontur.isochrone.processor.IsochroneCalculationProcessor;
 import io.kontur.isochrone.service.IsochroneCalculationService;
 import io.kontur.isochrone.service.IsochroneCalculationServiceImpl;
+import io.kontur.isochrone.service.PopulationService;
+import io.kontur.isochrone.service.PopulationServiceImpl;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import reactor.core.publisher.FluxSink;
@@ -28,10 +30,16 @@ public class IsochroneAppConfig {
     @Singleton
     IsochroneCalculationService provideIsochroneCalculationService(IsochroneDAO isochroneDAO,
                                                                    UserPointDAO userPointDAO,
-                                                                   IsochroneApiSettingsFactory settingsFactory,
+                                                                   PopulationService populationService,
                                                                    FluxSink<Isochrone> calculationProcessor) {
-        return new IsochroneCalculationServiceImpl(userPointDAO, isochroneDAO, settingsFactory.getPopulationApi(),
+        return new IsochroneCalculationServiceImpl(userPointDAO, isochroneDAO, populationService,
             calculationProcessor);
+    }
+
+    @Bean
+    @Singleton
+    PopulationService populationService(IsochroneApiSettingsFactory settingsFactory) {
+        return new PopulationServiceImpl(settingsFactory.getPopulationApi());
     }
 
     @Bean

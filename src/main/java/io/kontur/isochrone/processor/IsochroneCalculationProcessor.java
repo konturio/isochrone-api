@@ -1,6 +1,5 @@
 package io.kontur.isochrone.processor;
 
-import io.kontur.isochrone.config.settings.IsochroneApiSettingsFactory;
 import io.kontur.isochrone.dao.IsochroneDAO;
 import io.kontur.isochrone.dao.UserPointDAO;
 import io.kontur.isochrone.domain.Isochrone;
