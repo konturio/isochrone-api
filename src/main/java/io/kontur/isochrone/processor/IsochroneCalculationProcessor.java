@@ -41,19 +41,19 @@ public class IsochroneCalculationProcessor implements Provider<FluxSink<Isochron
     private final WKTReader wktReader = new WKTReader();
     private final UserPointDAO userPointDAO;
     private final IsochroneDAO isochroneDAO;
-    private final IsochroneApiSettingsFactory config;
+    private final int calculationWorkersNumber;
 
     @Inject
     public IsochroneCalculationProcessor(UserPointDAO userPointDAO, IsochroneDAO isochroneDAO,
-                                         IsochroneApiSettingsFactory config) {
+                                         int calculationWorkersNumber) {
         this.userPointDAO = userPointDAO;
         this.isochroneDAO = isochroneDAO;
-        this.config = config;
+        this.calculationWorkersNumber = calculationWorkersNumber;
     }
 
     private void init() {
         Scheduler isochroneCalculationScheduler = Schedulers
-                .newParallel("isochrone-calc", config.getCalculationWorkersNumber());
+                .newParallel("isochrone-calc", calculationWorkersNumber);
 
         CALCULATION_PROCESSOR
                 .publishOn(Schedulers.elastic())

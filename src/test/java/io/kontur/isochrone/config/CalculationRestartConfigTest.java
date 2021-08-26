@@ -1,7 +1,7 @@
-package io.kontur.isochrone.command;
+package io.kontur.isochrone.config;
 
-import io.bootique.cli.Cli;
 import io.kontur.isochrone.dao.IsochroneDAO;
+import io.kontur.isochrone.dao.UserPointDAO;
 import io.kontur.isochrone.domain.Isochrone;
 import org.junit.After;
 import org.junit.BeforeClass;
@@ -12,27 +12,34 @@ import reactor.core.publisher.FluxSink;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import static org.mockito.Mockito.*;
 
-public class CalculationRestartCommandTest {
+public class CalculationRestartConfigTest {
 
     private static IsochroneDAO isochroneDAO;
+    private static UserPointDAO userPointDAO;
     private static FluxSink<Isochrone> calculationProcessor;
-    private static CalculationRestartCommand calculationRestartCommand = new CalculationRestartCommand(
-            () -> calculationProcessor, () -> isochroneDAO);
 
     @BeforeClass
     @SuppressWarnings("unchecked")
     public static void init() {
         isochroneDAO = mock(IsochroneDAO.class);
+        userPointDAO = mock(UserPointDAO.class);
         calculationProcessor = mock(FluxSink.class);
     }
 
     @After
     public void cleanup() {
         Mockito.reset(isochroneDAO);
+        Mockito.reset(userPointDAO);
         Mockito.reset(calculationProcessor);
+    }
+
+    ExecutorService executorService() {
+        return Executors.newSingleThreadExecutor();
     }
 
     @Test
@@ -42,10 +49,11 @@ public class CalculationRestartCommandTest {
 
         when(isochroneDAO.getNotCalculated()).thenReturn(Collections.singletonList(isochrone));
 
-        calculationRestartCommand.run(mock(Cli.class));
+        CalculationRestartConfig calculationRestartConfig = new CalculationRestartConfig(executorService(), isochroneDAO, calculationProcessor);
+        calculationRestartConfig.recalculateOnStartup();
 
         try {
-            Thread.sleep(100);
+            Thread.sleep(1000);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
@@ -63,10 +71,11 @@ public class CalculationRestartCommandTest {
 
         when(isochroneDAO.getNotCalculated()).thenReturn(Arrays.asList(isochrone1, isochrone2, isochrone3));
 
-        calculationRestartCommand.run(mock(Cli.class));
+        CalculationRestartConfig calculationRestartConfig = new CalculationRestartConfig(executorService(), isochroneDAO, calculationProcessor);
+        calculationRestartConfig.recalculateOnStartup();
 
         try {
-            Thread.sleep(100);
+            Thread.sleep(1000);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }

@@ -21,7 +21,7 @@ public class IsochroneAppConfig {
     IsochroneCalculationProcessor isochroneCalculationProcessor(IsochroneDAO isochroneDAO,
                                                                 UserPointDAO userPointDAO,
                                                                 IsochroneApiSettingsFactory settingsFactory) {
-        return new IsochroneCalculationProcessor(userPointDAO, isochroneDAO, settingsFactory);
+        return new IsochroneCalculationProcessor(userPointDAO, isochroneDAO, settingsFactory.getCalculationWorkersNumber());
     }
 
     @Bean
@@ -37,7 +37,7 @@ public class IsochroneAppConfig {
     @Bean
     @Singleton
     FluxSink<Isochrone> fluxSink(IsochroneCalculationProcessor isochroneCalculationProcessor) {
-        return isochroneCalculationProcessor.get(); //todo check
+        return isochroneCalculationProcessor.get();
     }
 
 }

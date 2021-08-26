@@ -18,14 +18,19 @@ import java.util.function.Function;
 @Configuration
 public class CalculationRestartConfig {
 
+    public CalculationRestartConfig(@Autowired ExecutorService executorService,
+                                    @Autowired IsochroneDAO isochroneDAO,
+                                    @Autowired FluxSink<Isochrone> calculationProcessor) {
+        this.executorService = executorService;
+        this.isochroneDAO = isochroneDAO;
+        this.calculationProcessor = calculationProcessor;
+    }
+
     private Logger LOG = LoggerFactory.getLogger(CalculationRestartConfig.class);
 
-    @Autowired
-    ExecutorService executorService;
-    @Autowired
-    IsochroneDAO isochroneDAO;
-    @Autowired
-    FluxSink<Isochrone> calculationProcessor;
+    private final ExecutorService executorService;
+    private final IsochroneDAO isochroneDAO;
+    private final FluxSink<Isochrone> calculationProcessor;
 
     @PostConstruct
     void recalculateOnStartup() {

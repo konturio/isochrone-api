@@ -29,8 +29,6 @@ import java.util.concurrent.ExecutorService;
  * @author Oleg Kurbatov &lt;okurbatov@objectstyle.com&gt;
  */
 @Path("/isochrone")
-//@Controller
-//@RequestMapping(path = "isochrone")
 public class IsochroneController {
 
     private final static Logger LOG = LoggerFactory.getLogger(IsochroneController.class);

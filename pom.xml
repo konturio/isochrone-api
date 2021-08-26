@@ -103,6 +103,12 @@
             <artifactId>spring-jdbc</artifactId>
             <version>5.3.8</version>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <version>${spring-boot-starter.version}</version>
+            <scope>test</scope>
+        </dependency>
         <!--MYBATIS-->
         <dependency>
             <groupId>org.mybatis</groupId>
@@ -204,8 +210,14 @@
         </dependency>
         <dependency>
             <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers</artifactId>
+            <version>1.16.0</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
             <artifactId>postgresql</artifactId>
-            <version>1.10.2</version>
+            <version>1.16.0</version>
             <scope>test</scope>
         </dependency>
     </dependencies>

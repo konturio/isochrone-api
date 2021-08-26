@@ -25,7 +25,7 @@ import javax.sql.DataSource;
 public class DataSourceConfig {
 
     @Autowired
-    HikariDataSource hikariDataSource;
+    DataSource hikariDataSource;
 
     @Bean
     @Singleton
