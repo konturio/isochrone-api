@@ -1,5 +1,5 @@
 [Unit]
-Description=isochrone-api: API to serve and calculate isochrones (Bootique)
+Description=isochrone-api: API to serve and calculate isochrones (Spring)
 
 [Service]
 Type=forking

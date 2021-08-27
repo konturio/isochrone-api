@@ -6,6 +6,7 @@ import io.kontur.isochrone.dto.PopulationApiInputDTO;
 import io.kontur.isochrone.dto.PopulationApiOutputDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.netty.ByteBufFlux;
@@ -13,16 +14,15 @@ import reactor.netty.http.client.HttpClient;
 
 import java.util.List;
 
+@Component
 public class PopulationServiceImpl implements PopulationService {
 
     private static final Logger LOG = LoggerFactory.getLogger(PopulationServiceImpl.class);
-
+    private static final Gson gson = new Gson();
+    private final String populationApiLink;
     public PopulationServiceImpl(String populationApiLink) {
         this.populationApiLink = populationApiLink;
     }
-
-    private final String populationApiLink;
-    private static final Gson gson = new Gson();
 
     @Override
     public Flux<PopulationApiOutputDTO> getDtos(List<PopulationApiInputDTO> apiInput) {

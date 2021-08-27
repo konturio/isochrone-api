@@ -1,4 +1,4 @@
-package io.kontur.isochrone.config;
+package io.kontur.isochrone.service;
 
 import io.kontur.isochrone.dao.IsochroneDAO;
 import io.kontur.isochrone.dao.UserPointDAO;
@@ -17,11 +17,12 @@ import java.util.concurrent.Executors;
 
 import static org.mockito.Mockito.*;
 
-public class CalculationRestartConfigIT {
+public class IsochroneCalculationServiceImplRestartIT {
 
     private static IsochroneDAO isochroneDAO;
     private static UserPointDAO userPointDAO;
     private static FluxSink<Isochrone> calculationProcessor;
+    private static PopulationService populationService;
 
     @BeforeClass
     @SuppressWarnings("unchecked")
@@ -29,6 +30,7 @@ public class CalculationRestartConfigIT {
         isochroneDAO = mock(IsochroneDAO.class);
         userPointDAO = mock(UserPointDAO.class);
         calculationProcessor = mock(FluxSink.class);
+        populationService = mock(PopulationService.class);
     }
 
     @After
@@ -48,9 +50,9 @@ public class CalculationRestartConfigIT {
         Isochrone isochrone = getIsochrone();
 
         when(isochroneDAO.getNotCalculated()).thenReturn(Collections.singletonList(isochrone));
-
-        CalculationRestartConfig calculationRestartConfig = new CalculationRestartConfig(executorService(), isochroneDAO, calculationProcessor);
-        calculationRestartConfig.recalculateOnStartup();
+        IsochroneCalculationServiceImpl service = new IsochroneCalculationServiceImpl(userPointDAO, isochroneDAO, executorService(),
+            populationService, calculationProcessor);
+        service.recalculateOnStartup();
 
         try {
             Thread.sleep(1000);
@@ -71,8 +73,9 @@ public class CalculationRestartConfigIT {
 
         when(isochroneDAO.getNotCalculated()).thenReturn(Arrays.asList(isochrone1, isochrone2, isochrone3));
 
-        CalculationRestartConfig calculationRestartConfig = new CalculationRestartConfig(executorService(), isochroneDAO, calculationProcessor);
-        calculationRestartConfig.recalculateOnStartup();
+        IsochroneCalculationServiceImpl service = new IsochroneCalculationServiceImpl(userPointDAO, isochroneDAO, executorService(),
+            populationService, calculationProcessor);
+        service.recalculateOnStartup();
 
         try {
             Thread.sleep(1000);

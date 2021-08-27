@@ -1,7 +1,6 @@
 package io.kontur.isochrone.dao;
 
 import io.kontur.isochrone.domain.UserPoint;
-import io.kontur.isochrone.domain.mapper.IsochroneMapper;
 import io.kontur.isochrone.domain.mapper.UserPointMapper;
 import io.kontur.isochrone.utils.Encoding;
 import org.apache.ibatis.session.SqlSession;
@@ -33,7 +32,7 @@ public class UserPointDAOTest {
         when(sqlSession.getMapper(UserPointMapper.class)).thenReturn(mapper);
         when(sessionManager.openSession()).thenReturn(sqlSession);
 
-        UserPointDAO userPointDAO = new UserPointDAO(sessionManager, 7200);
+        UserPointDAO userPointDAO = new UserPointDAO(sessionManager, mapper, 7200);
         userPointDAO.generateSpanningTree(userPoint.getGeom());
 
         Mockito.verify(sessionManager, times(1)).openSession();
@@ -63,7 +62,7 @@ public class UserPointDAOTest {
         when(sqlSession.getMapper(UserPointMapper.class)).thenReturn(mapper);
         when(sessionManager.openSession()).thenReturn(sqlSession);
 
-        UserPointDAO userPointDAO = new UserPointDAO(sessionManager, 7200);
+        UserPointDAO userPointDAO = new UserPointDAO(sessionManager, mapper, 7200);
         userPointDAO.generateSpanningTree(userPoint.getGeom());
 
         //check whether calculation was done in transaction
@@ -94,7 +93,7 @@ public class UserPointDAOTest {
         when(sqlSession.getMapper(UserPointMapper.class)).thenReturn(mapper);
         when(sessionManager.openSession()).thenReturn(sqlSession);
 
-        UserPointDAO userPointDAO = new UserPointDAO(sessionManager, 7200);
+        UserPointDAO userPointDAO = new UserPointDAO(sessionManager, mapper, 7200);
         userPointDAO.generateSpanningTree(point);
 
         //check whether calculation was done in transaction

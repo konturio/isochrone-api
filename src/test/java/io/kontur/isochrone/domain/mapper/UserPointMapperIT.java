@@ -1,6 +1,7 @@
 package io.kontur.isochrone.domain.mapper;
 
 import io.kontur.isochrone.domain.UserPoint;
+import org.apache.ibatis.session.SqlSessionFactory;
 import org.apache.ibatis.session.SqlSessionManager;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -21,10 +22,10 @@ public class UserPointMapperIT {
     @Autowired
     DataSource dataSource;
     @Autowired
-    private SqlSessionManager sqlSessionManager;
+    private SqlSessionFactory sessionFactory;
 
     public void init() {
-        mapper = sqlSessionManager.getMapper(UserPointMapper.class);
+        mapper = SqlSessionManager.newInstance(sessionFactory).getMapper(UserPointMapper.class);
     }
 
     @Test

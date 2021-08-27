@@ -1,9 +1,11 @@
-package io.kontur.isochrone.config.settings;
+package io.kontur.isochrone.settings;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.context.annotation.PropertySource;
+import org.springframework.context.annotation.Bean;
+import org.springframework.stereotype.Component;
 
-//@PropertySource("classpath:application.yaml")
+@Component
 @ConfigurationProperties(prefix = "isochrone-api")
 public class IsochroneApiSettingsFactory {
     private String populationApi;
@@ -11,6 +13,8 @@ public class IsochroneApiSettingsFactory {
     private int isochroneTimeLimitSeconds;
     private int isochroneIntervalSeconds;
 
+    @Bean
+    @Qualifier("populationApi")
     public String getPopulationApi() {
         return populationApi;
     }
@@ -19,6 +23,8 @@ public class IsochroneApiSettingsFactory {
         this.populationApi = populationApi;
     }
 
+    @Bean
+    @Qualifier("calculationWorkersNumber")
     public int getCalculationWorkersNumber() {
         return calculationWorkersNumber;
     }
@@ -27,6 +33,8 @@ public class IsochroneApiSettingsFactory {
         this.calculationWorkersNumber = calculationWorkersNumber;
     }
 
+    @Bean
+    @Qualifier("isochroneTimeLimitSeconds")
     public int getIsochroneTimeLimitSeconds() {
         return isochroneTimeLimitSeconds;
     }
@@ -35,6 +43,8 @@ public class IsochroneApiSettingsFactory {
         this.isochroneTimeLimitSeconds = isochroneTimeLimitSeconds;
     }
 
+    @Bean
+    @Qualifier("isochroneIntervalSeconds")
     public int getIsochroneIntervalSeconds() {
         return isochroneIntervalSeconds;
     }

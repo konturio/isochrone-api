@@ -2,13 +2,15 @@ package io.kontur.isochrone.rest;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
-import io.kontur.isochrone.config.settings.IsochroneApiSettingsFactory;
 import io.kontur.isochrone.dao.IsochroneDAO;
 import io.kontur.isochrone.service.IsochroneCalculationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Controller;
 
 import javax.inject.Inject;
 import javax.ws.rs.GET;
@@ -28,6 +30,8 @@ import java.util.concurrent.ExecutorService;
  *
  * @author Oleg Kurbatov &lt;okurbatov@objectstyle.com&gt;
  */
+@Component
+@Controller
 @Path("/isochrone")
 public class IsochroneController {
 
@@ -36,17 +40,20 @@ public class IsochroneController {
     private final IsochroneDAO dao;
     private final ExecutorService executor;
     private final IsochroneCalculationService calculationService;
-    private final IsochroneApiSettingsFactory settingsFactory;
     private final Gson gson = new Gson();
+    private final int isochroneIntervalSeconds;
+    private final int isochroneTimeLimitSeconds;
 
     @Inject
     public IsochroneController(IsochroneDAO dao, ExecutorService executor,
                                IsochroneCalculationService calculationService,
-                               IsochroneApiSettingsFactory settingsFactory) {
+                               @Qualifier("isochroneTimeLimitSeconds") Integer isochroneTimeLimitSeconds,
+                               @Qualifier("isochroneIntervalSeconds") Integer isochroneIntervalSeconds) {
         this.dao = dao;
         this.executor = executor;
         this.calculationService = calculationService;
-        this.settingsFactory = settingsFactory;
+        this.isochroneTimeLimitSeconds = isochroneTimeLimitSeconds;
+        this.isochroneIntervalSeconds = isochroneIntervalSeconds;
     }
 
     @GET
@@ -121,8 +128,8 @@ public class IsochroneController {
     public String getIsochroneConfig() {
         JsonObject result = new JsonObject();
         result.addProperty("min_value", 0);
-        result.addProperty("step_size", settingsFactory.getIsochroneIntervalSeconds() / 60);
-        result.addProperty("max_value", settingsFactory.getIsochroneTimeLimitSeconds() / 60);
+        result.addProperty("step_size", isochroneIntervalSeconds / 60);
+        result.addProperty("max_value", isochroneTimeLimitSeconds / 60);
 
         return gson.toJson(result);
     }

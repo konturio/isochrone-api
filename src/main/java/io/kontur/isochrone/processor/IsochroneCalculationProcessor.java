@@ -10,6 +10,9 @@ import org.locationtech.jts.io.ParseException;
 import org.locationtech.jts.io.WKTReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Bean;
+import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.FluxSink;
 import reactor.core.publisher.Mono;
@@ -30,6 +33,7 @@ import java.util.List;
  * <br/>
  * Initializes calculation {@link UnicastProcessor} and provides a {@link FluxSink}
  */
+@Component
 public class IsochroneCalculationProcessor implements Provider<FluxSink<Isochrone>> {
 
     private static final Logger LOG = LoggerFactory.getLogger(IsochroneCalculationProcessor.class);
@@ -44,7 +48,7 @@ public class IsochroneCalculationProcessor implements Provider<FluxSink<Isochron
 
     @Inject
     public IsochroneCalculationProcessor(UserPointDAO userPointDAO, IsochroneDAO isochroneDAO,
-                                         int calculationWorkersNumber) {
+                                         @Qualifier("calculationWorkersNumber") int calculationWorkersNumber) {
         this.userPointDAO = userPointDAO;
         this.isochroneDAO = isochroneDAO;
         this.calculationWorkersNumber = calculationWorkersNumber;
@@ -52,53 +56,54 @@ public class IsochroneCalculationProcessor implements Provider<FluxSink<Isochron
 
     private void init() {
         Scheduler isochroneCalculationScheduler = Schedulers
-                .newParallel("isochrone-calc", calculationWorkersNumber);
+            .newParallel("isochrone-calc", calculationWorkersNumber);
 
         CALCULATION_PROCESSOR
-                .publishOn(Schedulers.elastic())
-                .map(ischrn -> {
-                    try {
-                        Geometry points = wktReader.read(ischrn.getPoints());
-                        if (points instanceof GeometryCollection) {
-                            Tuple2<Isochrone, List<Geometry>> result = Tuples.of(ischrn, new ArrayList<>());
-                            for (int i = 0; i < points.getNumGeometries(); i++) {
-                                result.getT2().add(points.getGeometryN(i));
-                            }
-                            return result;
-                        } else {
-                            return Tuples.of(ischrn, Collections.singletonList(points));
+            .publishOn(Schedulers.elastic())
+            .map(ischrn -> {
+                try {
+                    Geometry points = wktReader.read(ischrn.getPoints());
+                    if (points instanceof GeometryCollection) {
+                        Tuple2<Isochrone, List<Geometry>> result = Tuples.of(ischrn, new ArrayList<>());
+                        for (int i = 0; i < points.getNumGeometries(); i++) {
+                            result.getT2().add(points.getGeometryN(i));
                         }
-                    } catch (ParseException e) {
-                        LOG.error(e.getMessage(), e);
-                        return Tuples.of(ischrn, Collections.emptyList());
-                    }
-                })
-                .flatMap(t -> {
-                    if (CollectionUtils.isNotEmpty(t.getT2())) {
-                        return Mono.just(t)
-                                .flatMapIterable(Tuple2::getT2)
-                                .cast(Geometry.class)
-                                .parallel()
-                                .runOn(isochroneCalculationScheduler)
-                                .doOnNext(o -> userPointDAO.generateSpanningTree(o.toText()))
-                                .sequential()
-                                .last()
-                                .map(geometry -> t.getT1())
-                                .doOnError(e -> LOG.error(e.getMessage(), e))
-                                .onErrorResume(e -> Mono.empty());
+                        return result;
                     } else {
-                        return Mono.just(t.getT1());
+                        return Tuples.of(ischrn, Collections.singletonList(points));
                     }
-                })
-                .parallel()
-                .runOn(isochroneCalculationScheduler)
-                .doOnNext(isochroneDAO::calculateIsochrone)
-                .sequential()
-                .doOnError(e -> LOG.error(e.getMessage(), e))
-                .onErrorResume(e -> Flux.empty())
-                .subscribe();
+                } catch (ParseException e) {
+                    LOG.error(e.getMessage(), e);
+                    return Tuples.of(ischrn, Collections.emptyList());
+                }
+            })
+            .flatMap(t -> {
+                if (CollectionUtils.isNotEmpty(t.getT2())) {
+                    return Mono.just(t)
+                        .flatMapIterable(Tuple2::getT2)
+                        .cast(Geometry.class)
+                        .parallel()
+                        .runOn(isochroneCalculationScheduler)
+                        .doOnNext(o -> userPointDAO.generateSpanningTree(o.toText()))
+                        .sequential()
+                        .last()
+                        .map(geometry -> t.getT1())
+                        .doOnError(e -> LOG.error(e.getMessage(), e))
+                        .onErrorResume(e -> Mono.empty());
+                } else {
+                    return Mono.just(t.getT1());
+                }
+            })
+            .parallel()
+            .runOn(isochroneCalculationScheduler)
+            .doOnNext(isochroneDAO::calculateIsochrone)
+            .sequential()
+            .doOnError(e -> LOG.error(e.getMessage(), e))
+            .onErrorResume(e -> Flux.empty())
+            .subscribe();
     }
 
+    @Bean
     @Override
     public FluxSink<Isochrone> get() {
         if (calculationSink == null) {

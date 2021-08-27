@@ -21,7 +21,7 @@ public class IsochroneDAOTest {
         SqlSessionManager sessionManager = mock(SqlSessionManager.class);
         IsochroneMapper mapper = mock(IsochroneMapper.class);
         when(sessionManager.getMapper(IsochroneMapper.class)).thenReturn(mapper);
-        IsochroneDAO dao = new IsochroneDAO(sessionManager, 7200, 300);
+        IsochroneDAO dao = new IsochroneDAO(sessionManager, mapper, 7200, 300);
 
         IsochroneDTO dto = new IsochroneDTO();
         dto.setShape("POLYGON((34.49 34.1,36.8 34.1,36.8 33.37,34.49 33.37,34.49 34.1))");
@@ -43,7 +43,7 @@ public class IsochroneDAOTest {
         when(mapper.getById(id)).thenReturn(expected);
         SqlSessionManager sessionManager = mock(SqlSessionManager.class);
         when(sessionManager.getMapper(IsochroneMapper.class)).thenReturn(mapper);
-        IsochroneDAO dao = new IsochroneDAO(sessionManager, 7200, 300);
+        IsochroneDAO dao = new IsochroneDAO(sessionManager, mapper, 7200, 300);
 
         Optional<Isochrone> actual = dao.getById(id);
         assertTrue(actual.isPresent());
@@ -63,7 +63,7 @@ public class IsochroneDAOTest {
         SqlSessionManager sessionManager = mock(SqlSessionManager.class);
         when(sessionManager.getMapper(IsochroneMapper.class)).thenReturn(mapper);
 
-        IsochroneDAO dao = new IsochroneDAO(sessionManager, 7200, 300);
+        IsochroneDAO dao = new IsochroneDAO(sessionManager, mapper, 7200, 300);
 
         Optional<Isochrone> actual = dao.getByGeometries(points, shape);
         assertTrue(actual.isPresent());
@@ -83,7 +83,7 @@ public class IsochroneDAOTest {
         when(sqlSession.getMapper(IsochroneMapper.class)).thenReturn(mapper);
         when(sessionManager.openSession()).thenReturn(sqlSession);
 
-        IsochroneDAO dao = new IsochroneDAO(sessionManager, 7200, 300);
+        IsochroneDAO dao = new IsochroneDAO(sessionManager, mapper, 7200, 300);
         dao.calculateIsochrone(isochrone);
         Thread.sleep(100);
         Mockito.verify(sessionManager, times(1)).openSession();
