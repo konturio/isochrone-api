@@ -49,7 +49,7 @@ public class CalculationRestartConfig {
             } catch (Exception e) {
                 LOG.error(e.getMessage(), e);
             }
-            LOG.info("Recalculation succeeded");
+            LOG.info("Recalculation initiated!");
         });
     }
 }
