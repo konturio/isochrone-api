@@ -9,8 +9,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.stereotype.Component;
-import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RestController;
 
 import javax.inject.Inject;
 import javax.ws.rs.GET;
@@ -30,8 +29,7 @@ import java.util.concurrent.ExecutorService;
  *
  * @author Oleg Kurbatov &lt;okurbatov@objectstyle.com&gt;
  */
-@Component
-@Controller
+@RestController
 @Path("/isochrone")
 public class IsochroneController {
 

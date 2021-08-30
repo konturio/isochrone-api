@@ -45,14 +45,14 @@ public class IsochroneCalculationServiceImplRestartIT {
     }
 
     @Test
-    public void runSingleIsochroneTest() {
+    public void runSingleIsochroneTest() throws Exception {
 
         Isochrone isochrone = getIsochrone();
 
         when(isochroneDAO.getNotCalculated()).thenReturn(Collections.singletonList(isochrone));
         IsochroneCalculationServiceImpl service = new IsochroneCalculationServiceImpl(userPointDAO, isochroneDAO, executorService(),
             populationService, calculationProcessor);
-        service.recalculateOnStartup();
+        service.recalculateOnStartup().run(new String[]{});
 
         try {
             Thread.sleep(1000);
@@ -65,7 +65,7 @@ public class IsochroneCalculationServiceImplRestartIT {
     }
 
     @Test
-    public void runMultipleIsochronesTest() {
+    public void runMultipleIsochronesTest() throws Exception {
 
         Isochrone isochrone1 = getIsochrone();
         Isochrone isochrone2 = getIsochrone();
@@ -75,7 +75,7 @@ public class IsochroneCalculationServiceImplRestartIT {
 
         IsochroneCalculationServiceImpl service = new IsochroneCalculationServiceImpl(userPointDAO, isochroneDAO, executorService(),
             populationService, calculationProcessor);
-        service.recalculateOnStartup();
+        service.recalculateOnStartup().run(new String[]{});
 
         try {
             Thread.sleep(1000);
