@@ -22,7 +22,6 @@ import reactor.core.scheduler.Schedulers;
 import reactor.util.function.Tuple2;
 import reactor.util.function.Tuples;
 
-import javax.inject.Inject;
 import javax.inject.Provider;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -46,7 +45,6 @@ public class IsochroneCalculationProcessor implements Provider<FluxSink<Isochron
     private final IsochroneDAO isochroneDAO;
     private final int calculationWorkersNumber;
 
-    @Inject
     public IsochroneCalculationProcessor(UserPointDAO userPointDAO, IsochroneDAO isochroneDAO,
                                          @Qualifier("calculationWorkersNumber") int calculationWorkersNumber) {
         this.userPointDAO = userPointDAO;

@@ -7,27 +7,23 @@ import io.kontur.isochrone.service.IsochroneCalculationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import org.apache.commons.lang3.StringUtils;
-import org.glassfish.jersey.server.ManagedAsync;
 import org.locationtech.jts.io.ParseException;
 import org.locationtech.jts.io.WKTReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
-import javax.inject.Inject;
-import javax.ws.rs.Consumes;
-import javax.ws.rs.PUT;
-import javax.ws.rs.Path;
-import javax.ws.rs.Produces;
-import javax.ws.rs.container.AsyncResponse;
-import javax.ws.rs.container.Suspended;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
 
 @RestController
-@Path("/points")
+@RequestMapping("/points")
+@CrossOrigin
 public class PointsController {
 
     private final static Logger LOG = LoggerFactory.getLogger(PointsController.class);
@@ -37,19 +33,16 @@ public class PointsController {
     private final IsochroneCalculationService calculationService;
     private final ExecutorService executor;
 
-    @Inject
     public PointsController(IsochroneCalculationService calculationService,
                             ExecutorService executor) {
         this.calculationService = calculationService;
         this.executor = executor;
     }
 
-    @PUT
-    @ManagedAsync
-    @Consumes(MediaType.APPLICATION_JSON)
-    @Produces(MediaType.APPLICATION_JSON)
+    @Async
+    @PutMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "Appends point to isochrone. Returns isochrone calculation status")
-    public void create(@Parameter IsochroneDTO body, @Suspended AsyncResponse response) {
+    public Future<ObjectNode> create(@Parameter @RequestBody IsochroneDTO body) {
         try {
             //user input validation
             if (StringUtils.isNotBlank(body.getPoints())) {
@@ -59,63 +52,58 @@ public class PointsController {
                 WKT_READER.read(body.getShape());
             }
         } catch (Exception e) {
-            response.resume(Response.noContent().status(Response.Status.BAD_REQUEST).build());
-            return;
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, null, e);
         }
 
-        CompletableFuture.supplyAsync(() -> calculationService.obtainIsochrone(body), executor)
+        return CompletableFuture.supplyAsync(() -> calculationService.obtainIsochrone(body), executor)
             .whenComplete((r, e) -> {
                 if (e == null) {
                     if (r == null) {
-                        response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
-                    } else {
-                        ObjectNode node = mapper.createObjectNode();
-                        node.put("id", r.getId().toString());
-                        node.put("status", r.isCalculated());
-                        node.put("points", r.getPoints());
-                        node.put("shape", r.getShape());
-                        response.resume(node);
+                        throw new ResponseStatusException(HttpStatus.NOT_FOUND);
                     }
                 } else {
                     LOG.error(e.getMessage(), e);
                     if (e.getCause() instanceof IllegalArgumentException) {
-                        response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
+                        throw new ResponseStatusException(HttpStatus.NOT_FOUND);
                     } else {
-                        response.resume(e);
+                        throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, null, e);
                     }
                 }
+            })
+            .thenApply(r -> {
+                ObjectNode node = mapper.createObjectNode();
+                node.put("id", r.getId().toString());
+                node.put("status", r.isCalculated());
+                node.put("points", r.getPoints());
+                node.put("shape", r.getShape());
+                return node;
             });
     }
 
-    @PUT
-    @Consumes(MediaType.APPLICATION_JSON)
-    @Produces("application/wkb")
-    @Path("/wkb")
+    @PutMapping(value = "/wkb", consumes = MediaType.APPLICATION_JSON_VALUE, produces = "application/wkb")
     @Operation(summary = "Returns wkb spanning tree points as WKB binary format",
         description = "Returns nothing if spanning tree has not been calculated yet")
-    public void wkb(@Parameter IsochroneDTO body, @Suspended AsyncResponse response) {
+    public Future<byte[]> wkb(@Parameter @RequestBody IsochroneDTO body) {
         try {
             //user input validation
             WKT_READER.read(body.getPoints());
             WKT_READER.read(body.getShape());
         } catch (ParseException e) {
-            response.resume(Response.noContent().status(Response.Status.BAD_REQUEST));
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
 
-        CompletableFuture.supplyAsync(() -> calculationService.calculateWKB(body), executor)
+        return CompletableFuture.supplyAsync(() -> calculationService.calculateWKB(body), executor)
             .whenComplete((r, e) -> {
                 if (e == null) {
                     if (r == null) {
-                        response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
-                    } else {
-                        response.resume(r);
+                        throw new ResponseStatusException(HttpStatus.NOT_FOUND);
                     }
                 } else {
                     LOG.error(e.getMessage(), e);
                     if (e.getCause() instanceof IllegalArgumentException) {
-                        response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
+                        throw new ResponseStatusException(HttpStatus.NOT_FOUND);
                     } else {
-                        response.resume(e);
+                        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, null, e);
                     }
                 }
             });

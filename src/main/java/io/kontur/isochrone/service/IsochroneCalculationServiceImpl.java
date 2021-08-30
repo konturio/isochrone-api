@@ -14,18 +14,12 @@ import org.locationtech.jts.io.ParseException;
 import org.locationtech.jts.io.WKTReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.CommandLineRunner;
-import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.FluxSink;
 import reactor.core.publisher.Mono;
-import reactor.core.scheduler.Schedulers;
 
-import javax.inject.Inject;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
-import java.util.function.Function;
 
 @Component
 public class IsochroneCalculationServiceImpl implements IsochroneCalculationService {
@@ -37,39 +31,15 @@ public class IsochroneCalculationServiceImpl implements IsochroneCalculationServ
     private final PopulationService populationService;
     private final FluxSink<Isochrone> calculationSink;
     private final WKTReader wktReader = new WKTReader();
-    private final ExecutorService executorService;
 
-    @Inject
-    public IsochroneCalculationServiceImpl(UserPointDAO userPointDAO, IsochroneDAO isochroneDAO, ExecutorService executorService,
+    public IsochroneCalculationServiceImpl(UserPointDAO userPointDAO, IsochroneDAO isochroneDAO,
                                            PopulationService populationService, FluxSink<Isochrone> calculationSink) {
         this.userPointDAO = userPointDAO;
         this.isochroneDAO = isochroneDAO;
         this.populationService = populationService;
-        this.executorService = executorService;
         this.calculationSink = calculationSink;
     }
 
-    @Bean
-    CommandLineRunner recalculateOnStartup() {
-        return (strs) ->
-            executorService.submit(() -> {
-                try {
-                    Mono.fromCallable(isochroneDAO::getNotCalculated)
-                        .filter(CollectionUtils::isNotEmpty)
-                        .doOnNext(isochrones -> LOG
-                            .info("Restarting calculation process. The number of isochrones to calculate: {}",
-                                isochrones.size()))
-                        .flatMapIterable(Function.identity())
-                        .doOnNext(calculationSink::next)
-                        .doOnError(throwable -> LOG.error(throwable.getMessage(), throwable))
-                        .subscribeOn(Schedulers.elastic())
-                        .subscribe();
-                } catch (Exception e) {
-                    LOG.error(e.getMessage(), e);
-                }
-                LOG.info("Recalculation initiated!");
-            });
-    }
 
     public Isochrone obtainIsochrone(IsochroneDTO isochroneDTO) {
         Isochrone isochrone = null;

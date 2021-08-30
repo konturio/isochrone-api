@@ -1,8 +1,9 @@
-package io.kontur.isochrone.service;
+package io.kontur.isochrone.startup;
 
 import io.kontur.isochrone.dao.IsochroneDAO;
 import io.kontur.isochrone.dao.UserPointDAO;
 import io.kontur.isochrone.domain.Isochrone;
+import io.kontur.isochrone.service.PopulationService;
 import org.junit.After;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -17,7 +18,7 @@ import java.util.concurrent.Executors;
 
 import static org.mockito.Mockito.*;
 
-public class IsochroneCalculationServiceImplRestartIT {
+public class CalculateIsochronesOnStartupIT {
 
     private static IsochroneDAO isochroneDAO;
     private static UserPointDAO userPointDAO;
@@ -50,8 +51,7 @@ public class IsochroneCalculationServiceImplRestartIT {
         Isochrone isochrone = getIsochrone();
 
         when(isochroneDAO.getNotCalculated()).thenReturn(Collections.singletonList(isochrone));
-        IsochroneCalculationServiceImpl service = new IsochroneCalculationServiceImpl(userPointDAO, isochroneDAO, executorService(),
-            populationService, calculationProcessor);
+        CalculateIsochronesOnStartup service = new CalculateIsochronesOnStartup(executorService(), isochroneDAO, calculationProcessor);
         service.recalculateOnStartup().run(new String[]{});
 
         try {
@@ -73,8 +73,7 @@ public class IsochroneCalculationServiceImplRestartIT {
 
         when(isochroneDAO.getNotCalculated()).thenReturn(Arrays.asList(isochrone1, isochrone2, isochrone3));
 
-        IsochroneCalculationServiceImpl service = new IsochroneCalculationServiceImpl(userPointDAO, isochroneDAO, executorService(),
-            populationService, calculationProcessor);
+        CalculateIsochronesOnStartup service = new CalculateIsochronesOnStartup(executorService(), isochroneDAO, calculationProcessor);
         service.recalculateOnStartup().run(new String[]{});
 
         try {

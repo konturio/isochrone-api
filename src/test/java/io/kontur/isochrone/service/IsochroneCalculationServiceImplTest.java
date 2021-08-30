@@ -16,8 +16,6 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.FluxSink;
 
 import java.util.*;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -31,7 +29,6 @@ public class IsochroneCalculationServiceImplTest {
     private static IsochroneCalculationServiceImpl calculationService;
     private static FluxSink<Isochrone> calculationProcessor;
     private static PopulationService populationService = mock(PopulationService.class);
-    private static ExecutorService executorService = Executors.newSingleThreadExecutor();
 
     @BeforeClass
     @SuppressWarnings("unchecked")
@@ -39,7 +36,7 @@ public class IsochroneCalculationServiceImplTest {
         isochroneDAO = mock(IsochroneDAO.class);
         userPointDAO = mock(UserPointDAO.class);
         calculationProcessor = mock(FluxSink.class);
-        calculationService = new IsochroneCalculationServiceImpl(userPointDAO, isochroneDAO, executorService, populationService, calculationProcessor);
+        calculationService = new IsochroneCalculationServiceImpl(userPointDAO, isochroneDAO, populationService, calculationProcessor);
     }
 
     @After
@@ -127,7 +124,7 @@ public class IsochroneCalculationServiceImplTest {
         UserPointDAO userPointDAO = mock(UserPointDAO.class);
 
         IsochroneCalculationServiceImpl service = new IsochroneCalculationServiceImpl(userPointDAO,
-            isochroneDAO, executorService, populationService, null);
+            isochroneDAO, populationService, null);
 
         Map<String, Map<String, Integer>> result = service.calculatePopulation(uuid.toString()).join();
 
@@ -168,7 +165,7 @@ public class IsochroneCalculationServiceImplTest {
         UserPointDAO userPointDAO = mock(UserPointDAO.class);
 
         IsochroneCalculationServiceImpl service = new IsochroneCalculationServiceImpl(userPointDAO,
-            isochroneDAO, executorService, populationService, null);
+            isochroneDAO, populationService, null);
 
         Map<String, Map<String, Integer>> result = service.calculatePopulation(uuid.toString()).join();
         verify(isochroneDAO, times(1)).getVoronoiIsochrone(uuid);
