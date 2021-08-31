@@ -52,7 +52,7 @@ public class CalculateIsochronesOnStartupIT {
 
         when(isochroneDAO.getNotCalculated()).thenReturn(Collections.singletonList(isochrone));
         CalculateIsochronesOnStartup service = new CalculateIsochronesOnStartup(executorService(), isochroneDAO, calculationProcessor);
-        service.recalculateOnStartup().run(new String[]{});
+        service.run(new String[]{});
 
         try {
             Thread.sleep(1000);
@@ -74,7 +74,7 @@ public class CalculateIsochronesOnStartupIT {
         when(isochroneDAO.getNotCalculated()).thenReturn(Arrays.asList(isochrone1, isochrone2, isochrone3));
 
         CalculateIsochronesOnStartup service = new CalculateIsochronesOnStartup(executorService(), isochroneDAO, calculationProcessor);
-        service.recalculateOnStartup().run(new String[]{});
+        service.run(new String[]{});
 
         try {
             Thread.sleep(1000);

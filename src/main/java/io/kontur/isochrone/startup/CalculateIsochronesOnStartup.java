@@ -6,7 +6,6 @@ import org.apache.commons.collections.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.FluxSink;
 import reactor.core.publisher.Mono;
@@ -16,7 +15,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.function.Function;
 
 @Component
-public class CalculateIsochronesOnStartup {
+public class CalculateIsochronesOnStartup implements CommandLineRunner {
     private static final Logger LOG = LoggerFactory.getLogger(CalculateIsochronesOnStartup.class);
     private final ExecutorService executorService;
     private final IsochroneDAO isochroneDAO;
@@ -28,25 +27,24 @@ public class CalculateIsochronesOnStartup {
         this.calculationSink = calculationSink;
     }
 
-    @Bean
-    CommandLineRunner recalculateOnStartup() {
-        return (strs) ->
-            executorService.submit(() -> {
-                try {
-                    Mono.fromCallable(isochroneDAO::getNotCalculated)
-                        .filter(CollectionUtils::isNotEmpty)
-                        .doOnNext(isochrones -> LOG
-                            .info("Restarting calculation process. The number of isochrones to calculate: {}",
-                                isochrones.size()))
-                        .flatMapIterable(Function.identity())
-                        .doOnNext(calculationSink::next)
-                        .doOnError(throwable -> LOG.error(throwable.getMessage(), throwable))
-                        .subscribeOn(Schedulers.elastic())
-                        .subscribe();
-                } catch (Exception e) {
-                    LOG.error(e.getMessage(), e);
-                }
-                LOG.info("Recalculation initiated!");
-            });
+    @Override
+    public void run(String... args) throws Exception {
+        executorService.submit(() -> {
+            try {
+                Mono.fromCallable(isochroneDAO::getNotCalculated)
+                    .filter(CollectionUtils::isNotEmpty)
+                    .doOnNext(isochrones -> LOG
+                        .info("Restarting calculation process. The number of isochrones to calculate: {}",
+                            isochrones.size()))
+                    .flatMapIterable(Function.identity())
+                    .doOnNext(calculationSink::next)
+                    .doOnError(throwable -> LOG.error(throwable.getMessage(), throwable))
+                    .subscribeOn(Schedulers.elastic())
+                    .subscribe();
+            } catch (Exception e) {
+                LOG.error(e.getMessage(), e);
+            }
+            LOG.info("Recalculation initiated!");
+        });
     }
 }
