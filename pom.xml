@@ -4,10 +4,10 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>io.kontur</groupId>
-    <artifactId>isochrone</artifactId>
+    <artifactId>isochrone-api</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <packaging>jar</packaging>
-    <name>isochrone</name>
+    <name>isochrone-api</name>
 
     <scm>
         <developerConnection>scm:git:git@gitlab.com:kontur-private/platform/isochrone-api.git</developerConnection>
@@ -343,7 +343,7 @@
                                 <artifactItem>
                                     <groupId>io.kontur.common</groupId>
                                     <artifactId>systemd-service-wrapper</artifactId>
-                                    <version>1.0.7</version>
+                                    <version>1.0.8</version>
                                     <type>jar</type>
                                     <overWrite>false</overWrite>
                                     <outputDirectory>${project.build.directory}/unpacked</outputDirectory>
