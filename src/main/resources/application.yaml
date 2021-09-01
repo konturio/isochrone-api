@@ -5,8 +5,6 @@ isochroneAPI:
   calculationWorkersNumber: 7
   isochroneTimeLimitSeconds: 7200
   isochroneIntervalSeconds: 300
-spring.liquibase:
-
 server:
   port: 8614
   servlet:
@@ -26,3 +24,5 @@ spring:
       minimum-idle: 3
       auto-commit: false
       driver-class-name: org.postgresql.Driver
+springdoc:
+  writer-with-default-pretty-printer: true
