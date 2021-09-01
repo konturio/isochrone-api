@@ -9,12 +9,11 @@ Type=forking
 
 Environment=APP_JAVA_OPTS="-server -Xmx300M  -XX:+HeapDumpOnOutOfMemoryError -Xlog:gc*:file=%h/log/isochrone-api.GC.log"
 Environment=CLASSPATH=""
-Environment=APP_ENTRY_POINT="-jar $jar_file"
-Environment=APP_HOME="%h"
+Environment=APP_ENTRY_POINT="-jar %JAR_FILE%"
 Environment=APP_ARGS=""
 Environment=SPRING_CONFIG_ADDITIONAL_LOCATION="file:%h/config.local.yaml"
+Environment=APP_HOME="%h/current"
 Environment=APP_BASE="%h"
-# Environment=APP_TMPDIR=""
 
 WorkingDirectory=%h/current
 ExecStartPre=/bin/bash -c 'while ! pg_isready -q -h localhost -p 5432; do sleep $((RANDOM % 5)); done'
