@@ -1,6 +1,16 @@
 ## Database Changelog
 ---
 databaseChangeLog:
+  - changeSet:
+      id: create-schema-for-tests
+      author: Ilya Semichastnov
+      changes:
+        - sqlFile:
+            dbms: postgresql
+            encoding: utf8
+            path: extensions.sql
+            relativeToChangelogFile: true
+            splitStatements: false
   - include:
     - relativeToChangelogFile: true
     - file: v0/v0.yaml

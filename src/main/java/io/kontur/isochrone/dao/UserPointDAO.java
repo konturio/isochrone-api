@@ -5,21 +5,26 @@ import io.kontur.isochrone.domain.mapper.UserPointMapper;
 import io.kontur.isochrone.utils.Encoding;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.session.SqlSession;
-import org.apache.ibatis.session.SqlSessionManager;
+import org.apache.ibatis.session.SqlSessionFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Component;
 
 /**
  * Data access object for user points and spanning trees generation.
  */
+@Component
 public class UserPointDAO {
 
     private final UserPointMapper mapper;
     private final Integer isochroneTimeLimitSeconds;
-    private final SqlSessionManager sessionManager;
+    private final SqlSessionFactory sessionFactory;
 
-    public UserPointDAO(SqlSessionManager sessionManager, Integer isochroneTimeLimitSeconds) {
-        this.mapper = sessionManager.getMapper(UserPointMapper.class);
+    public UserPointDAO(SqlSessionFactory sessionFactory,
+                        UserPointMapper mapper,
+                        @Qualifier("isochroneTimeLimitSeconds") Integer isochroneTimeLimitSeconds) {
+        this.sessionFactory = sessionFactory;
+        this.mapper = mapper;
         this.isochroneTimeLimitSeconds = isochroneTimeLimitSeconds;
-        this.sessionManager = sessionManager;
     }
 
     /**
@@ -53,7 +58,7 @@ public class UserPointDAO {
 
     private void generateTree(UserPoint point) {
         //calculation should be done in transaction
-        try (SqlSession session = sessionManager.openSession()) {
+        try (SqlSession session = sessionFactory.openSession()) {
             UserPointMapper userPointMapper = session.getMapper(UserPointMapper.class);
             //lock point for update. If point is not returned, then it is already locked by other process.
             UserPoint pointForUpdate = userPointMapper.getForUpdate(point.getId());

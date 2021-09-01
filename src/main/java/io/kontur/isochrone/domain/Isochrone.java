@@ -1,6 +1,5 @@
 package io.kontur.isochrone.domain;
 
-import java.beans.Transient;
 import java.util.UUID;
 
 /**

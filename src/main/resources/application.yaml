@@ -1,0 +1,28 @@
+## Application Configuration
+---
+isochroneAPI:
+  populationAPI: http://localhost:8615
+  calculationWorkersNumber: 7
+  isochroneTimeLimitSeconds: 7200
+  isochroneIntervalSeconds: 300
+server:
+  port: 8614
+  servlet:
+    context-path: /isochrone
+mybatis:
+  type-handlers-package: io.kontur.isochrone.domain.typehandler
+spring:
+  liquibase:
+    changelog: classpath:changelog/changelog-master.yaml
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    url: jdbc:postgresql://localhost:5432/isochrone-api
+    password: isochrone-api
+    username: isochrone-api
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 3
+      auto-commit: false
+      driver-class-name: org.postgresql.Driver
+springdoc:
+  writer-with-default-pretty-printer: true

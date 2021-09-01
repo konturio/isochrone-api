@@ -2,33 +2,35 @@ package io.kontur.isochrone.rest;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
-import io.kontur.isochrone.config.IsochroneApiSettingsFactory;
 import io.kontur.isochrone.dao.IsochroneDAO;
 import io.kontur.isochrone.service.IsochroneCalculationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
-import javax.inject.Inject;
-import javax.ws.rs.GET;
-import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
-import javax.ws.rs.Produces;
-import javax.ws.rs.container.AsyncResponse;
-import javax.ws.rs.container.Suspended;
-import javax.ws.rs.core.CacheControl;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Provides access to Isochrones.
  *
  * @author Oleg Kurbatov &lt;okurbatov@objectstyle.com&gt;
  */
-@Path("isochrone")
+@RestController
+@RequestMapping("/isochrone")
+@CrossOrigin
 public class IsochroneController {
 
     private final static Logger LOG = LoggerFactory.getLogger(IsochroneController.class);
@@ -36,95 +38,81 @@ public class IsochroneController {
     private final IsochroneDAO dao;
     private final ExecutorService executor;
     private final IsochroneCalculationService calculationService;
-    private final IsochroneApiSettingsFactory settingsFactory;
     private final Gson gson = new Gson();
+    private final int isochroneIntervalSeconds;
+    private final int isochroneTimeLimitSeconds;
 
-    @Inject
     public IsochroneController(IsochroneDAO dao, ExecutorService executor,
                                IsochroneCalculationService calculationService,
-                               IsochroneApiSettingsFactory settingsFactory) {
+                               @Qualifier("isochroneTimeLimitSeconds") Integer isochroneTimeLimitSeconds,
+                               @Qualifier("isochroneIntervalSeconds") Integer isochroneIntervalSeconds) {
         this.dao = dao;
         this.executor = executor;
         this.calculationService = calculationService;
-        this.settingsFactory = settingsFactory;
+        this.isochroneTimeLimitSeconds = isochroneTimeLimitSeconds;
+        this.isochroneIntervalSeconds = isochroneIntervalSeconds;
     }
-    
-    @GET
-    @Path("{id}/{zoom}/{x}/{y}")
-    @Produces("application/vnd.mapbox-vector-tile")
+
+    @Async
+    @GetMapping(value = "{id}/{zoom}/{x}/{y}", produces = "application/vnd.mapbox-vector-tile")
     @Operation(summary = "Returns an isochrone tile by isochrone id, tile zoom, x and y")
-    public void getTileById(
-            @Parameter(description = "String representation of UUID") @PathParam("id") String id,
-            @Parameter(description = "Zoom") @PathParam("zoom") Integer zoom,
-            @Parameter(description = "x") @PathParam("x") Integer x,
-            @Parameter(description = "y") @PathParam("y") Integer y,
-            @Suspended AsyncResponse response
+    public Future<ResponseEntity<byte[]>> getTileById(
+        @Parameter(description = "String representation of UUID") @PathVariable("id") String id,
+        @Parameter(description = "Zoom") @PathVariable("zoom") Integer zoom,
+        @Parameter(description = "x") @PathVariable("x") Integer x,
+        @Parameter(description = "y") @PathVariable("y") Integer y
     ) {
-        CompletableFuture.supplyAsync(() -> dao.getTileById(id, zoom, x ,y), executor)
-                .whenComplete((r, e) -> {
-                    if (e == null) {
-                        if (r == null) {
-                            response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
-                        } else {
-                            Response.ResponseBuilder builder = Response.ok(r.data);
-                            CacheControl cc = new CacheControl();
-                            cc.setMaxAge(3600);
-                            builder.cacheControl(cc);
-                            response.resume(builder.build());
-                        }
-                    } else {
-                        LOG.error(e.getMessage(), e);
-                        if (e.getCause() instanceof IllegalArgumentException) {
-                            response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
-                        } else {
-                            response.resume(e);
-                        }
+        return CompletableFuture.supplyAsync(() -> dao.getTileById(id, zoom, x, y), executor)
+            .whenComplete((r, e) -> {
+                if (e == null) {
+                    if (r == null) {
+                        throw new ResponseStatusException(HttpStatus.NOT_FOUND);
                     }
-                });
+                } else {
+                    LOG.error(e.getMessage(), e);
+                    if (e.getCause() instanceof IllegalArgumentException) {
+                        throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+                    } else {
+                        throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, null, e);
+                    }
+                }
+            })
+            .thenApply(it -> ResponseEntity.ok().cacheControl(CacheControl.maxAge(3600, TimeUnit.SECONDS)).body(it.data));
     }
 
-    @GET
-    @Path("population/{id}")
-    @Produces(MediaType.APPLICATION_JSON)
+    @Async
+    @GetMapping(value = "population/{id}", produces = org.springframework.http.MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "Returns an isochrone population by isochrone id")
-    public void getPopulation(
-            @Parameter(description = "String representation of UUID") @PathParam("id") String id,
-            @Suspended AsyncResponse response
+    public Future<ResponseEntity<Map<String, Map<String, Integer>>>> getPopulation(
+        @Parameter(description = "String representation of UUID") @PathVariable("id") String id
     ) {
-        calculationService.calculatePopulation(id)
-                .whenComplete((r, e) -> {
-                    if (e == null) {
-                        if (r == null) {
-                            response.resume(Response.noContent().status(Response.Status.NO_CONTENT).build());
-                        } else {
-                            Response.ResponseBuilder builder = Response.ok(gson.toJson(r));
-                            CacheControl cc = new CacheControl();
-                            cc.setMaxAge(3600);
-                            builder.cacheControl(cc);
-                            response.resume(builder.build());
-                        }
-                    } else {
-                        LOG.error(e.getMessage(), e);
-                        if (e.getCause() instanceof IllegalArgumentException) {
-                            response.resume(Response.noContent().status(Response.Status.NOT_FOUND).build());
-                        } else {
-                            response.resume(e);
-                        }
+        return calculationService.calculatePopulation(id)
+            .whenComplete((r, e) -> {
+                if (e == null) {
+                    if (r == null) {
+                        throw new ResponseStatusException(HttpStatus.NO_CONTENT);
                     }
-                });
+                } else {
+                    LOG.error(e.getMessage(), e);
+                    if (e.getCause() instanceof IllegalArgumentException) {
+                        throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+                    } else {
+                        throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, null, e);
+                    }
+                }
+            })
+            .thenApply(it -> ResponseEntity.ok().cacheControl(CacheControl.maxAge(3600, TimeUnit.SECONDS)).body(it));
     }
 
-    @GET
-    @Path("configuration")
-    @Produces(MediaType.APPLICATION_JSON)
+    @GetMapping(value = "configuration", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "Returns isochrone configuration parameters")
     public String getIsochroneConfig() {
         JsonObject result = new JsonObject();
         result.addProperty("min_value", 0);
-        result.addProperty("step_size", settingsFactory.getIsochroneIntervalSeconds() / 60);
-        result.addProperty("max_value", settingsFactory.getIsochroneTimeLimitSeconds() / 60);
+        result.addProperty("step_size", isochroneIntervalSeconds / 60);
+        result.addProperty("max_value", isochroneTimeLimitSeconds / 60);
 
         return gson.toJson(result);
     }
-    
+
 }

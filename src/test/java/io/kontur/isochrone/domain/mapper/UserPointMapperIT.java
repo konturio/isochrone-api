@@ -1,26 +1,36 @@
 package io.kontur.isochrone.domain.mapper;
 
-import io.kontur.isochrone.AbstractIntegrationTest;
 import io.kontur.isochrone.domain.UserPoint;
+import org.apache.ibatis.session.SqlSessionFactory;
 import org.apache.ibatis.session.SqlSessionManager;
-import org.junit.BeforeClass;
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.junit4.SpringRunner;
 
+import javax.sql.DataSource;
 import java.util.UUID;
 
 import static org.junit.Assert.*;
 
-public class UserPointMapperIT extends AbstractIntegrationTest {
+@RunWith(SpringRunner.class)
+@SpringBootTest
+public class UserPointMapperIT {
 
-    private static UserPointMapper mapper;
+    private UserPointMapper mapper;
+    @Autowired
+    DataSource dataSource;
+    @Autowired
+    private SqlSessionFactory sessionFactory;
 
-    @BeforeClass
-    public static void init() {
-        mapper = runtime.getInstance(SqlSessionManager.class).getMapper(UserPointMapper.class);
+    public void init() {
+        mapper = SqlSessionManager.newInstance(sessionFactory).getMapper(UserPointMapper.class);
     }
 
     @Test
     public void mapperTest() {
+        init();
         createTest();
         UserPoint userPoint = getByGeometryTest();
         markCalculatedTest(userPoint.getId());

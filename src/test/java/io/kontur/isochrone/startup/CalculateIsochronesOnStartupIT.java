@@ -1,8 +1,9 @@
-package io.kontur.isochrone.command;
+package io.kontur.isochrone.startup;
 
-import io.bootique.cli.Cli;
 import io.kontur.isochrone.dao.IsochroneDAO;
+import io.kontur.isochrone.dao.UserPointDAO;
 import io.kontur.isochrone.domain.Isochrone;
+import io.kontur.isochrone.service.PopulationService;
 import org.junit.After;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -12,40 +13,49 @@ import reactor.core.publisher.FluxSink;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import static org.mockito.Mockito.*;
 
-public class CalculationRestartCommandTest {
+public class CalculateIsochronesOnStartupIT {
 
     private static IsochroneDAO isochroneDAO;
+    private static UserPointDAO userPointDAO;
     private static FluxSink<Isochrone> calculationProcessor;
-    private static CalculationRestartCommand calculationRestartCommand = new CalculationRestartCommand(
-            () -> calculationProcessor, () -> isochroneDAO);
+    private static PopulationService populationService;
 
     @BeforeClass
     @SuppressWarnings("unchecked")
     public static void init() {
         isochroneDAO = mock(IsochroneDAO.class);
+        userPointDAO = mock(UserPointDAO.class);
         calculationProcessor = mock(FluxSink.class);
+        populationService = mock(PopulationService.class);
     }
 
     @After
     public void cleanup() {
         Mockito.reset(isochroneDAO);
+        Mockito.reset(userPointDAO);
         Mockito.reset(calculationProcessor);
     }
 
+    ExecutorService executorService() {
+        return Executors.newSingleThreadExecutor();
+    }
+
     @Test
-    public void runSingleIsochroneTest() {
+    public void runSingleIsochroneTest() throws Exception {
 
         Isochrone isochrone = getIsochrone();
 
         when(isochroneDAO.getNotCalculated()).thenReturn(Collections.singletonList(isochrone));
-
-        calculationRestartCommand.run(mock(Cli.class));
+        CalculateIsochronesOnStartup service = new CalculateIsochronesOnStartup(executorService(), isochroneDAO, calculationProcessor);
+        service.run(new String[]{});
 
         try {
-            Thread.sleep(100);
+            Thread.sleep(1000);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
@@ -55,7 +65,7 @@ public class CalculationRestartCommandTest {
     }
 
     @Test
-    public void runMultipleIsochronesTest() {
+    public void runMultipleIsochronesTest() throws Exception {
 
         Isochrone isochrone1 = getIsochrone();
         Isochrone isochrone2 = getIsochrone();
@@ -63,10 +73,11 @@ public class CalculationRestartCommandTest {
 
         when(isochroneDAO.getNotCalculated()).thenReturn(Arrays.asList(isochrone1, isochrone2, isochrone3));
 
-        calculationRestartCommand.run(mock(Cli.class));
+        CalculateIsochronesOnStartup service = new CalculateIsochronesOnStartup(executorService(), isochroneDAO, calculationProcessor);
+        service.run(new String[]{});
 
         try {
-            Thread.sleep(100);
+            Thread.sleep(1000);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }

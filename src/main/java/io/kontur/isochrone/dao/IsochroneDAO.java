@@ -9,28 +9,34 @@ import io.kontur.isochrone.dto.IsochroneVoronoiDTO;
 import io.kontur.isochrone.utils.Encoding;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.session.SqlSession;
-import org.apache.ibatis.session.SqlSessionManager;
+import org.apache.ibatis.session.SqlSessionFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.DependsOn;
+import org.springframework.stereotype.Component;
 
 import java.util.*;
 
 /**
  * Data access object for isochrone-related data.
  */
+@Component
+@DependsOn("isochroneApiSettingsFactory")
 public class IsochroneDAO {
 
     private static final Logger LOG = LoggerFactory.getLogger(IsochroneDAO.class);
     private final IsochroneMapper mapper;
     private final Integer isochroneTimeLimitSeconds;
     private final Integer isochroneIntervalSeconds;
+    private final SqlSessionFactory sessionFactory;
 
-    private final SqlSessionManager sessionManager;
-
-    public IsochroneDAO(SqlSessionManager sessionManager, Integer isochroneTimeLimitSeconds,
-                        Integer isochroneIntervalSeconds) {
-        this.mapper = sessionManager.getMapper(IsochroneMapper.class);
-        this.sessionManager = sessionManager;
+    public IsochroneDAO(SqlSessionFactory sessionFactory,
+                        IsochroneMapper mapper,
+                        @Qualifier("isochroneTimeLimitSeconds") Integer isochroneTimeLimitSeconds,
+                        @Qualifier("isochroneIntervalSeconds") Integer isochroneIntervalSeconds) {
+        this.mapper = mapper;
+        this.sessionFactory = sessionFactory;
         this.isochroneTimeLimitSeconds = isochroneTimeLimitSeconds;
         this.isochroneIntervalSeconds = isochroneIntervalSeconds;
     }
@@ -83,14 +89,14 @@ public class IsochroneDAO {
      */
     public void calculateIsochrone(Isochrone isochrone) {
         //calculation is done in transaction
-        try (SqlSession session = sessionManager.openSession()) {
+        try (SqlSession session = sessionFactory.openSession()) {
             IsochroneMapper isochroneMapper = session.getMapper(IsochroneMapper.class);
 
             Isochrone forUpdate = isochroneMapper.getForUpdate(isochrone.getId());
             if (forUpdate != null && !forUpdate.isCalculated()) {
                 long start = new Date().getTime();
                 isochroneMapper.calculateIsochrones(forUpdate.getId(), isochroneTimeLimitSeconds,
-                        isochroneIntervalSeconds);
+                    isochroneIntervalSeconds);
                 isochroneMapper.generateVoronoiPolygons(forUpdate.getId());
                 isochroneMapper.markIsochroneCalculated(forUpdate.getId());
                 long finish = new Date().getTime();

@@ -1,7 +1,5 @@
 package io.kontur.isochrone.service;
 
-import com.google.gson.Gson;
-import com.google.gson.reflect.TypeToken;
 import io.kontur.isochrone.dao.IsochroneDAO;
 import io.kontur.isochrone.dao.UserPointDAO;
 import io.kontur.isochrone.domain.Isochrone;
@@ -9,7 +7,6 @@ import io.kontur.isochrone.domain.IsochroneArea;
 import io.kontur.isochrone.dto.IsochroneDTO;
 import io.kontur.isochrone.dto.IsochroneVoronoiDTO;
 import io.kontur.isochrone.dto.PopulationApiInputDTO;
-import io.kontur.isochrone.dto.PopulationApiOutputDTO;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.locationtech.jts.geom.Geometry;
@@ -17,48 +14,44 @@ import org.locationtech.jts.io.ParseException;
 import org.locationtech.jts.io.WKTReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import reactor.core.publisher.Flux;
+import org.springframework.stereotype.Component;
 import reactor.core.publisher.FluxSink;
 import reactor.core.publisher.Mono;
-import reactor.netty.ByteBufFlux;
-import reactor.netty.http.client.HttpClient;
 
-import javax.inject.Inject;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
+@Component
 public class IsochroneCalculationServiceImpl implements IsochroneCalculationService {
 
     private static final Logger LOG = LoggerFactory.getLogger(IsochroneCalculationServiceImpl.class);
-    private static final Gson gson = new Gson();
 
     private final UserPointDAO userPointDAO;
     private final IsochroneDAO isochroneDAO;
-    private final String populationApiLink;
+    private final PopulationService populationService;
     private final FluxSink<Isochrone> calculationSink;
     private final WKTReader wktReader = new WKTReader();
 
-    @Inject
     public IsochroneCalculationServiceImpl(UserPointDAO userPointDAO, IsochroneDAO isochroneDAO,
-                                           String populationApiLink, FluxSink<Isochrone> calculationProcessor) {
+                                           PopulationService populationService, FluxSink<Isochrone> calculationSink) {
         this.userPointDAO = userPointDAO;
         this.isochroneDAO = isochroneDAO;
-        this.populationApiLink = populationApiLink;
-
-        calculationSink = calculationProcessor;
+        this.populationService = populationService;
+        this.calculationSink = calculationSink;
     }
+
 
     public Isochrone obtainIsochrone(IsochroneDTO isochroneDTO) {
         Isochrone isochrone = null;
 
         if (isochroneDTO.getId() != null) {
             isochrone = isochroneDAO.getById(isochroneDTO.getId())
-                    .orElse(null);
+                .orElse(null);
         }
 
         if (isochrone == null) {
             isochrone = isochroneDAO.getByGeometries(isochroneDTO.getPoints(), isochroneDTO.getShape())
-                    .orElse(null);
+                .orElse(null);
         }
 
         if (isochrone == null) {
@@ -78,19 +71,19 @@ public class IsochroneCalculationServiceImpl implements IsochroneCalculationServ
     @Override
     public CompletableFuture<Map<String, Map<String, Integer>>> calculatePopulation(String id) {
         return Mono.just(id)
-                .map(UUID::fromString)
-                .flatMapIterable(isochroneDAO::getVoronoiIsochrone)
-                .switchIfEmpty(Mono
-                        .just(id)
-                        .map(s -> isochroneDAO.getById(UUID.fromString(s)))
-                        .filter(Optional::isPresent)
-                        .map(Optional::get)
-                        .filter(this::filterOnePointIsochrone)
-                        .flatMapIterable(this::convertIsochroneIntoVoronoi))
-                .collectList()
-                .filter(CollectionUtils::isNotEmpty)
-                .flatMap(this::callPopulationApi)
-                .toFuture();
+            .map(UUID::fromString)
+            .flatMapIterable(isochroneDAO::getVoronoiIsochrone)
+            .switchIfEmpty(Mono
+                .just(id)
+                .map(s -> isochroneDAO.getById(UUID.fromString(s)))
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .filter(this::filterOnePointIsochrone)
+                .flatMapIterable(this::convertIsochroneIntoVoronoi))
+            .collectList()
+            .filter(CollectionUtils::isNotEmpty)
+            .flatMap(this::callPopulationApi)
+            .toFuture();
     }
 
     private boolean filterOnePointIsochrone(Isochrone isochrone) {
@@ -131,37 +124,18 @@ public class IsochroneCalculationServiceImpl implements IsochroneCalculationServ
             resultMap.computeIfAbsent(voronoiDTO.getPointCoord(), s -> new HashMap<>());
         });
 
-        return HttpClient.create()
-                .wiretap()
-                .headers(entries -> entries.add("Content-Type", "application/json"))
-                .post()
-                .uri(populationApiLink + "/population/several")
-                .send(ByteBufFlux.fromString(Flux.just(gson.toJson(apiInput))))
-                .responseSingle((resp, cont) ->
-                {
-                    if (resp.status().code() == 200) {
-                        return cont.asString();
-                    } else {
-                        String message = resp.status().reasonPhrase();
-                        int code = resp.status().code();
-                        LOG.info(String.format("The request finished with error: %d %s. URI: %s", code,
-                                message,
-                                resp.uri()));
-                        return Mono.empty();
+        return populationService.getDtos(apiInput)
+            .doOnNext(outputDTO -> {
+                IsochroneVoronoiDTO isochroneVoronoiDTO = uuidVoronoiMap.get(outputDTO.getId());
+                if (isochroneVoronoiDTO != null) {
+                    Map<String, Integer> pointPopulationMap = resultMap.get(isochroneVoronoiDTO.getPointCoord());
+                    if (pointPopulationMap != null) {
+                        pointPopulationMap.put(String.valueOf(isochroneVoronoiDTO.getMin()), outputDTO.getStatistic().getPopulation());
                     }
-                })
-                .flatMapIterable(s -> gson.fromJson(s, new TypeToken<List<PopulationApiOutputDTO>>() {}.getType()))
-                .cast(PopulationApiOutputDTO.class)
-                .doOnNext(outputDTO -> {
-                    IsochroneVoronoiDTO isochroneVoronoiDTO = uuidVoronoiMap.get(outputDTO.getId());
-                    if (isochroneVoronoiDTO != null) {
-                        Map<String, Integer> pointPopulationMap = resultMap.get(isochroneVoronoiDTO.getPointCoord());
-                        if (pointPopulationMap != null) {
-                            pointPopulationMap.put(String.valueOf(isochroneVoronoiDTO.getMin()), outputDTO.getStatistic().getPopulation());
-                        }
-                    }
-                })
-                .last()
-                .map(response -> resultMap);
+                }
+            })
+            .last()
+            .map(response -> resultMap);
+
     }
 }
