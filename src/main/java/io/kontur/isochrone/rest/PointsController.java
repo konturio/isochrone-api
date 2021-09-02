@@ -23,7 +23,6 @@ import java.util.concurrent.Future;
 
 @RestController
 @RequestMapping("/points")
-@CrossOrigin
 public class PointsController {
 
     private final static Logger LOG = LoggerFactory.getLogger(PointsController.class);

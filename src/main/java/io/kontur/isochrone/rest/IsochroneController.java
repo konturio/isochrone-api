@@ -30,7 +30,6 @@ import java.util.concurrent.TimeUnit;
  */
 @RestController
 @RequestMapping("/isochrone")
-@CrossOrigin
 public class IsochroneController {
 
     private final static Logger LOG = LoggerFactory.getLogger(IsochroneController.class);
