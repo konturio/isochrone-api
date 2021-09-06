@@ -50,12 +50,7 @@ public class IsochroneCalculationServiceImpl implements IsochroneCalculationServ
         }
 
         if (isochrone == null) {
-            isochrone = isochroneDAO.getByGeometries(isochroneDTO.getPoints(), isochroneDTO.getShape())
-                .orElse(null);
-        }
-
-        if (isochrone == null) {
-            isochrone = isochroneDAO.create(isochroneDTO);
+            isochrone = isochroneDAO.createOrGetByGeometries(isochroneDTO.getPoints(), isochroneDTO.getShape());
         }
 
         if (!isochrone.isCalculated() && StringUtils.isNotBlank(isochrone.getPoints())) {

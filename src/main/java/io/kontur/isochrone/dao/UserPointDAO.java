@@ -28,16 +28,14 @@ public class UserPointDAO {
     }
 
     /**
-     * Creates new user point
+     * Creates a new user point or finds an existing one by geometry
      *
      * @param geometry geometry in WKT format
      * @return point
      */
-    private UserPoint create(String geometry) {
-        UserPoint userPoint = new UserPoint();
-        userPoint.setGeom(Encoding.encodeSql(geometry));
-        mapper.create(userPoint);
-        return userPoint;
+    private UserPoint createOrGetByGeometries(String geometry) {
+        mapper.createOrGetByGeometry(Encoding.encodeSql(geometry));
+        return mapper.getByGeometry(Encoding.encodeSql(geometry));
     }
 
     /**
@@ -49,10 +47,7 @@ public class UserPointDAO {
         if (StringUtils.isBlank(geometry)) {
             return;
         }
-        UserPoint userPoint = mapper.getByGeometry(Encoding.encodeSql(geometry));
-        if (userPoint == null) {
-            userPoint = create(geometry);
-        }
+        UserPoint userPoint = createOrGetByGeometries(geometry);
         generateTree(userPoint);
     }
 

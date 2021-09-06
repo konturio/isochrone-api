@@ -12,13 +12,15 @@ import java.util.UUID;
 public interface UserPointMapper {
 
     /**
-     * Creates an user point
+     * Safely creates new user_point ("on conflict do nothing")
      *
-     * @param point user point with geometry in WKT format
+     * @param geom WKT POINT geometry
      */
-    @Options(useGeneratedKeys = true, keyProperty = "id")
-    @Insert("insert into user_points (geom) values ('SRID=4326;${geom}'::geometry)")
-    void create(UserPoint point);
+    @Options(useGeneratedKeys = true, keyColumn = "id")
+    @Insert("insert into user_points" +
+        " (geom) values ('SRID=4326;${geom}'::geometry) " +
+        "on conflict do nothing ")
+    void createOrGetByGeometry(String geom);
 
     /**
      * Retrieves point with the same coordinates

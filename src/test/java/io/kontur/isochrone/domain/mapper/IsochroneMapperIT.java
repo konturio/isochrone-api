@@ -1,6 +1,7 @@
 package io.kontur.isochrone.domain.mapper;
 
 import io.kontur.isochrone.domain.Isochrone;
+import io.kontur.isochrone.utils.Encoding;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.apache.ibatis.session.SqlSessionManager;
 import org.junit.Test;
@@ -37,10 +38,11 @@ public class IsochroneMapperIT {
     }
 
     private Isochrone createTest() {
-        Isochrone isochrone = new Isochrone();
-        isochrone.setShape("POLYGON((34.49 34.1,36.8 34.1,36.8 33.37,34.49 33.37,34.49 34.1))");
-        isochrone.setPoints("POLYGON((34.54 32.19,35.06 32.19,35.06 31.96,34.54 31.96,34.54 32.19))");
-        mapper.create(isochrone);
+        String points = Encoding.encodeSql("POLYGON((34.49 34.1,36.8 34.1,36.8 33.37,34.49 33.37,34.49 34.1))");
+        String shape = Encoding.encodeSql("POLYGON((34.54 32.19,35.06 32.19,35.06 31.96,34.54 31.96,34.54 32.19))");
+
+        mapper.createIfNotExists(points, shape);
+        Isochrone isochrone = mapper.getByGeometries(points, shape);
 
         assertNotNull(isochrone.getId());
 

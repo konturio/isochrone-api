@@ -18,12 +18,13 @@ import java.util.UUID;
 public interface IsochroneMapper {
 
     /**
-     * Inserts new isochrone
+     * Safely inserts new isochrone ("on conflict do nothing")
      *
-     * @param isochrone isochrone to create
+     * @param points points
+     * @param shape shape
      * @return UUID of newly created isochrone
      */
-    @Options(useGeneratedKeys = true, keyProperty = "id")
+    @Options(useGeneratedKeys = true, keyColumn = "id")
     @Insert("<script>" +
             "insert into isochrones (points, shape) values ('SRID=4326;${points}'::geometry, " +
             "<choose>" +
@@ -34,9 +35,10 @@ public interface IsochroneMapper {
             "null " +
             "</otherwise>" +
             "</choose>" +
-            ")" +
-            "</script>")
-    void create(Isochrone isochrone);
+            ") " +
+            "on conflict do nothing " +
+        "</script>")
+    void createIfNotExists(String points, String shape);
 
     /**
      * Returns isochrone by its id

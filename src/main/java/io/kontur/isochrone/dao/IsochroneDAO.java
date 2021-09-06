@@ -69,17 +69,14 @@ public class IsochroneDAO {
     }
 
     /**
-     * Creates new isochrone
+     * Creates a new isochrone or returns an existing one by geometry
      *
      * @param isochroneDTO isochrone dto
      * @return created isochrone
      */
-    public Isochrone create(IsochroneDTO isochroneDTO) {
-        Isochrone isochrone = new Isochrone();
-        isochrone.setPoints(Encoding.encodeSql(isochroneDTO.getPoints()));
-        isochrone.setShape(Encoding.encodeSql(isochroneDTO.getShape()));
-        mapper.create(isochrone);
-        return isochrone;
+    public Isochrone createOrGetByGeometries(String points, String shape) {
+        mapper.createIfNotExists(Encoding.encodeSql(points), Encoding.encodeSql(shape));
+        return getByGeometries(Encoding.encodeSql(points), Encoding.encodeSql(shape)).get();
     }
 
     /**
