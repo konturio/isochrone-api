@@ -137,8 +137,7 @@ public class IsochroneCalculationServiceImpl implements IsochroneCalculationServ
                 }
             })
             .doOnError(e -> LOG.error("Error while calling population api: {}", e.getMessage(), e))
-            .defaultIfEmpty(new PopulationApiOutputDTO())
-            .last()
+            .last(new PopulationApiOutputDTO())
             .map(response -> resultMap);
 
     }
