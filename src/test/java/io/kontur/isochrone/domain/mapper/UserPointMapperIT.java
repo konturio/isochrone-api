@@ -37,15 +37,15 @@ public class UserPointMapperIT {
     }
 
     private void createTest() {
-        UserPoint userPoint = new UserPoint();
-        userPoint.setGeom("POINT(0 1)");
-        mapper.create(userPoint);
+        mapper.createOrGetByGeometry("POINT(0 1)");
+        UserPoint userPoint = mapper.getByGeometry("POINT(0 1)");
         assertNotNull(userPoint.getId());
     }
 
     private UserPoint getByGeometryTest() {
         UserPoint userPoint = mapper.getByGeometry("POINT(0 1)");
         assertNotNull(userPoint);
+        userPoint = mapper.getByGeometry("POINT(0 1)");
         assertEquals("POINT(0 1)", userPoint.getGeom());
         return userPoint;
     }

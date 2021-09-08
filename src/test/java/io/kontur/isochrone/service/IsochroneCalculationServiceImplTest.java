@@ -8,6 +8,7 @@ import io.kontur.isochrone.dto.IsochroneDTO;
 import io.kontur.isochrone.dto.IsochroneVoronoiDTO;
 import io.kontur.isochrone.dto.PopulationApiInputDTO;
 import io.kontur.isochrone.dto.PopulationApiOutputDTO;
+import io.kontur.isochrone.utils.Encoding;
 import org.junit.After;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -62,7 +63,7 @@ public class IsochroneCalculationServiceImplTest {
         assertEquals(expectedResult, isochrone);
         Mockito.verify(isochroneDAO, times(1)).getById(any());
         Mockito.verify(isochroneDAO, times(0)).getByGeometries(any(), any());
-        Mockito.verify(isochroneDAO, times(0)).create(any());
+        Mockito.verify(isochroneDAO, times(0)).createOrGetByGeometries(any(), any());
         Mockito.verify(calculationProcessor, times(0)).next(any());
     }
 
@@ -75,14 +76,13 @@ public class IsochroneCalculationServiceImplTest {
         Isochrone expectedResult = new Isochrone();
 
         when(isochroneDAO.getById(any())).thenReturn(Optional.empty());
-        when(isochroneDAO.getByGeometries(dto.getPoints(), dto.getShape())).thenReturn(Optional.of(expectedResult));
+        when(isochroneDAO.createOrGetByGeometries(dto.getPoints(), dto.getShape())).thenReturn(expectedResult);
 
         Isochrone isochrone = calculationService.obtainIsochrone(dto);
 
         assertEquals(expectedResult, isochrone);
         Mockito.verify(isochroneDAO, times(0)).getById(any());
-        Mockito.verify(isochroneDAO, times(1)).getByGeometries(any(), any());
-        Mockito.verify(isochroneDAO, times(0)).create(any());
+        Mockito.verify(isochroneDAO, times(1)).createOrGetByGeometries(any(), any());
         Mockito.verify(calculationProcessor, times(0)).next(any());
     }
 
@@ -97,15 +97,13 @@ public class IsochroneCalculationServiceImplTest {
         expectedResult.setShape(dto.getShape());
 
         when(isochroneDAO.getById(any())).thenReturn(Optional.empty());
-        when(isochroneDAO.getByGeometries(any(), any())).thenReturn(Optional.empty());
-        when(isochroneDAO.create(dto)).thenReturn(expectedResult);
+        when(isochroneDAO.createOrGetByGeometries(dto.getPoints(), dto.getShape())).thenReturn(expectedResult);
 
         Isochrone isochrone = calculationService.obtainIsochrone(dto);
 
         assertEquals(expectedResult, isochrone);
         Mockito.verify(isochroneDAO, times(0)).getById(any());
-        Mockito.verify(isochroneDAO, times(1)).getByGeometries(dto.getPoints(), dto.getShape());
-        Mockito.verify(isochroneDAO, times(1)).create(dto);
+        Mockito.verify(isochroneDAO, times(1)).createOrGetByGeometries(dto.getPoints(), dto.getShape());
         Mockito.verify(calculationProcessor, times(1)).next(any());
     }
 

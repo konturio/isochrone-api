@@ -4,7 +4,6 @@ import io.kontur.isochrone.domain.Isochrone;
 import io.kontur.isochrone.domain.IsochroneArea;
 import io.kontur.isochrone.domain.Tile;
 import io.kontur.isochrone.domain.mapper.IsochroneMapper;
-import io.kontur.isochrone.dto.IsochroneDTO;
 import io.kontur.isochrone.dto.IsochroneVoronoiDTO;
 import io.kontur.isochrone.utils.Encoding;
 import org.apache.commons.lang3.StringUtils;
@@ -69,17 +68,14 @@ public class IsochroneDAO {
     }
 
     /**
-     * Creates new isochrone
+     * Creates a new isochrone or returns an existing one by geometry
      *
-     * @param isochroneDTO isochrone dto
+     * @param points geometry, shape geometry
      * @return created isochrone
      */
-    public Isochrone create(IsochroneDTO isochroneDTO) {
-        Isochrone isochrone = new Isochrone();
-        isochrone.setPoints(Encoding.encodeSql(isochroneDTO.getPoints()));
-        isochrone.setShape(Encoding.encodeSql(isochroneDTO.getShape()));
-        mapper.create(isochrone);
-        return isochrone;
+    public Isochrone createOrGetByGeometries(String points, String shape) {
+        mapper.createIfNotExists(Encoding.encodeSql(points), Encoding.encodeSql(shape));
+        return getByGeometries(Encoding.encodeSql(points), Encoding.encodeSql(shape)).get();
     }
 
     /**
