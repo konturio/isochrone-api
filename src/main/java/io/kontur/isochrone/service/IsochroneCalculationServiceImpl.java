@@ -7,6 +7,7 @@ import io.kontur.isochrone.domain.IsochroneArea;
 import io.kontur.isochrone.dto.IsochroneDTO;
 import io.kontur.isochrone.dto.IsochroneVoronoiDTO;
 import io.kontur.isochrone.dto.PopulationApiInputDTO;
+import io.kontur.isochrone.dto.PopulationApiOutputDTO;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.locationtech.jts.geom.Geometry;
@@ -83,6 +84,7 @@ public class IsochroneCalculationServiceImpl implements IsochroneCalculationServ
             .collectList()
             .filter(CollectionUtils::isNotEmpty)
             .flatMap(this::callPopulationApi)
+            .doOnError(e -> LOG.error("Error while calculating population: {}", e.getMessage(), e))
             .toFuture();
     }
 
@@ -134,6 +136,8 @@ public class IsochroneCalculationServiceImpl implements IsochroneCalculationServ
                     }
                 }
             })
+            .doOnError(e -> LOG.error("Error while calling population api: {}", e.getMessage(), e))
+            .defaultIfEmpty(new PopulationApiOutputDTO())
             .last()
             .map(response -> resultMap);
 
