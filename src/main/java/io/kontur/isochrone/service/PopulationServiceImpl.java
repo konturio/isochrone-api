@@ -26,12 +26,14 @@ public class PopulationServiceImpl implements PopulationService {
 
     @Override
     public Flux<PopulationApiOutputDTO> getDtos(List<PopulationApiInputDTO> apiInput) {
+        String json = gson.toJson(apiInput);
+        LOG.info("PopulationAPI input json size: {}", json.length());
         return HttpClient.create()
             .wiretap()
             .headers(entries -> entries.add("Content-Type", "application/json"))
             .post()
             .uri(populationApiLink + "/population/several")
-            .send(ByteBufFlux.fromString(Flux.just(gson.toJson(apiInput))))
+            .send(ByteBufFlux.fromString(Flux.just(json)))
             .responseSingle((resp, cont) ->
             {
                 if (resp.status().code() == 200) {
@@ -39,7 +41,7 @@ public class PopulationServiceImpl implements PopulationService {
                 } else {
                     String message = resp.status().reasonPhrase();
                     int code = resp.status().code();
-                    LOG.info(String.format("The request finished with error: %d %s. URI: %s", code,
+                    LOG.error(String.format("The request finished with error: %d %s. URI: %s", code,
                         message,
                         resp.uri()));
                     return Mono.empty();
