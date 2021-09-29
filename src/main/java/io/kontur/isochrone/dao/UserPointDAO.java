@@ -1,5 +1,6 @@
 package io.kontur.isochrone.dao;
 
+import io.kontur.isochrone.domain.enums.OsrmProfile;
 import io.kontur.isochrone.domain.UserPoint;
 import io.kontur.isochrone.domain.mapper.UserPointMapper;
 import io.kontur.isochrone.utils.Encoding;
@@ -33,9 +34,9 @@ public class UserPointDAO {
      * @param geometry geometry in WKT format
      * @return point
      */
-    private UserPoint createOrGetByGeometries(String geometry) {
-        mapper.createOrGetByGeometry(Encoding.encodeSql(geometry));
-        return mapper.getByGeometry(Encoding.encodeSql(geometry));
+    private UserPoint createOrGetByParams(String geometry, OsrmProfile profile, int minutes, boolean reversed) {
+        mapper.createOrGetByParams(Encoding.encodeSql(geometry), profile, minutes, reversed);
+        return mapper.getByParams(Encoding.encodeSql(geometry), profile, minutes, reversed);
     }
 
     /**
@@ -43,11 +44,11 @@ public class UserPointDAO {
      *
      * @param geometry POINT WKT geometry
      */
-    public void generateSpanningTree(String geometry) {
+    public void generateSpanningTree(String geometry, OsrmProfile profile, int minutes, boolean reversed) {
         if (StringUtils.isBlank(geometry)) {
             return;
         }
-        UserPoint userPoint = createOrGetByGeometries(geometry);
+        UserPoint userPoint = createOrGetByParams(geometry, profile, minutes, reversed);
         generateTree(userPoint);
     }
 
@@ -58,14 +59,14 @@ public class UserPointDAO {
             //lock point for update. If point is not returned, then it is already locked by other process.
             UserPoint pointForUpdate = userPointMapper.getForUpdate(point.getId());
             if (pointForUpdate != null && !pointForUpdate.isCalculated()) {
-                userPointMapper.generateSpanningTree(pointForUpdate.getId(), isochroneTimeLimitSeconds);
+                userPointMapper.generateSpanningTree(pointForUpdate.getId(), isochroneTimeLimitSeconds);  //todo other params
                 userPointMapper.markPointCalculated(pointForUpdate.getId());
             }
             session.commit();
         }
     }
 
-    public byte[] generateWKB(String point) {
+    public byte[] generateWKB(String point) { //todo other params
         if (StringUtils.isBlank(point)) {
             return null;
         }

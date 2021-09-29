@@ -1,23 +1,23 @@
-package io.kontur.isochrone.processor;
+package io.kontur.isochrone.domain.enums;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 
 import java.util.Arrays;
 
-public enum CalculationDirection {
+public enum IsoMode {
 
-    TO_POINT("toPoint"),
-    FROM_POINT("fromPoint");
+    TIME("time"),
+    DISTANCE("distance");
 
     private String value;
 
-    CalculationDirection(String value) {
+    IsoMode(String value) {
         this.value = value;
     }
 
     @JsonCreator
-    public static CalculationDirection fromString(String name) {
-        return Arrays.stream(CalculationDirection.values())
+    public static IsoMode fromString(String name) {
+        return Arrays.stream(IsoMode.values())
                 .filter(t -> t.value.equals(name))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("No enum constant " + name));

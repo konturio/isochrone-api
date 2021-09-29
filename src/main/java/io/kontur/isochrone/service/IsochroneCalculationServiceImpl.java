@@ -51,7 +51,8 @@ public class IsochroneCalculationServiceImpl implements IsochroneCalculationServ
         }
 
         if (isochrone == null) {
-            isochrone = isochroneDAO.createOrGetByGeometries(isochroneDTO.getPoints(), isochroneDTO.getShape());
+            isochrone = isochroneDAO.createOrGetByParams(isochroneDTO.getPoints(), isochroneDTO.getShape(),
+                    isochroneDTO.getReversed(), isochroneDTO.getOsrmProfile(), isochroneDTO.getMinutes());
         }
 
         if (!isochrone.isCalculated() && StringUtils.isNotBlank(isochrone.getPoints())) {
@@ -61,7 +62,7 @@ public class IsochroneCalculationServiceImpl implements IsochroneCalculationServ
     }
 
     public byte[] calculateWKB(IsochroneDTO isochroneDTO) {
-        return userPointDAO.generateWKB(isochroneDTO.getPoints());
+        return userPointDAO.generateWKB(isochroneDTO.getPoints()); //todo other params
     }
 
     @Override

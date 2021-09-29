@@ -2,7 +2,6 @@ package io.kontur.isochrone.dao;
 
 import io.kontur.isochrone.domain.UserPoint;
 import io.kontur.isochrone.domain.mapper.UserPointMapper;
-import io.kontur.isochrone.utils.Encoding;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionManager;
 import org.junit.Test;
@@ -10,6 +9,7 @@ import org.mockito.Mockito;
 
 import java.util.UUID;
 
+import static io.kontur.isochrone.domain.enums.OsrmProfile.FOOT;
 import static org.mockito.Matchers.any;
 import static org.mockito.Mockito.*;
 
@@ -17,13 +17,11 @@ public class UserPointDAOTest {
 
     @Test
     public void existingPointCalculatedTest() {
-        UserPoint userPoint = new UserPoint();
-        userPoint.setId(UUID.randomUUID());
-        userPoint.setGeom("POINT(0 1)");
+        UserPoint userPoint = new UserPoint(UUID.randomUUID(), false, FOOT, 20, "POINT(0 1)");
         userPoint.setCalculated(true);
 
         UserPointMapper mapper = mock(UserPointMapper.class);
-        when(mapper.getByGeometry(userPoint.getGeom())).thenReturn(userPoint);
+        when(mapper.getByParams(eq(userPoint.getGeom()), any(), anyInt(), anyBoolean())).thenReturn(userPoint);
         when(mapper.getForUpdate(any())).thenReturn(userPoint);
 
         SqlSessionManager sessionManager = mock(SqlSessionManager.class);
@@ -33,13 +31,14 @@ public class UserPointDAOTest {
         when(sessionManager.openSession()).thenReturn(sqlSession);
 
         UserPointDAO userPointDAO = new UserPointDAO(sessionManager, mapper, 7200);
-        userPointDAO.generateSpanningTree(userPoint.getGeom());
+        userPointDAO.generateSpanningTree(userPoint.getGeom(), userPoint.getOsrmProfile(),
+                userPoint.getMinutes(), userPoint.isReversed());
 
         Mockito.verify(sessionManager, times(1)).openSession();
         Mockito.verify(sqlSession, times(1)).getMapper(UserPointMapper.class);
         Mockito.verify(sqlSession, times(1)).commit();
-        Mockito.verify(mapper, times(1)).createOrGetByGeometry(any());
-        Mockito.verify(mapper, times(1)).getByGeometry(any());
+        Mockito.verify(mapper, times(1)).createOrGetByParams(any(), any(), anyInt(), anyBoolean());
+        Mockito.verify(mapper, times(1)).getByParams(any(), any(), anyInt(), anyBoolean());
         Mockito.verify(mapper, times(0)).generateSpanningTree(eq(userPoint.getId()), anyInt());
         Mockito.verify(mapper, times(0)).markPointCalculated(userPoint.getId());
         Mockito.verify(mapper, times(1)).getForUpdate(any());
@@ -47,13 +46,11 @@ public class UserPointDAOTest {
 
     @Test
     public void existingPointNotCalculatedTest() {
-        UserPoint userPoint = new UserPoint();
-        userPoint.setId(UUID.randomUUID());
-        userPoint.setGeom("POINT(0 1)");
+        UserPoint userPoint = new UserPoint(UUID.randomUUID(), false, FOOT, 20, "POINT(0 1)");
         userPoint.setCalculated(false);
 
         UserPointMapper mapper = mock(UserPointMapper.class);
-        when(mapper.getByGeometry(userPoint.getGeom())).thenReturn(userPoint);
+        when(mapper.getByParams(eq(userPoint.getGeom()), any(), anyInt(), anyBoolean())).thenReturn(userPoint);
         when(mapper.getForUpdate(any())).thenReturn(userPoint);
 
         //prepare session
@@ -64,14 +61,15 @@ public class UserPointDAOTest {
         when(sessionManager.openSession()).thenReturn(sqlSession);
 
         UserPointDAO userPointDAO = new UserPointDAO(sessionManager, mapper, 7200);
-        userPointDAO.generateSpanningTree(userPoint.getGeom());
+        userPointDAO.generateSpanningTree(userPoint.getGeom(), userPoint.getOsrmProfile(),
+                userPoint.getMinutes(), userPoint.isReversed());
 
         //check whether calculation was done in transaction
         Mockito.verify(sessionManager, times(1)).openSession();
         Mockito.verify(sqlSession, times(1)).getMapper(UserPointMapper.class);
         Mockito.verify(sqlSession, times(1)).commit();
-        Mockito.verify(mapper, times(1)).createOrGetByGeometry(any());
-        Mockito.verify(mapper, times(1)).getByGeometry(any());
+        Mockito.verify(mapper, times(1)).createOrGetByParams(any(), any(), anyInt(), anyBoolean());
+        Mockito.verify(mapper, times(1)).getByParams(any(), any(), anyInt(), anyBoolean());
         Mockito.verify(mapper, times(1)).generateSpanningTree(eq(userPoint.getId()), anyInt());
         Mockito.verify(mapper, times(1)).markPointCalculated(userPoint.getId());
         Mockito.verify(mapper, times(1)).getForUpdate(any());
@@ -80,12 +78,10 @@ public class UserPointDAOTest {
     @Test
     public void calculatePointTest() {
         String point = "POINT(0 1)";
-        UserPoint userPoint = new UserPoint();
-        userPoint.setGeom(Encoding.encodeSql(point));
-        userPoint.setId(UUID.randomUUID());
+        UserPoint userPoint = new UserPoint(UUID.randomUUID(), false, FOOT, 20, "POINT(0 1)");
 
         UserPointMapper mapper = mock(UserPointMapper.class);
-        when(mapper.getByGeometry(point)).thenReturn(userPoint); //point is always inserted before querying
+        when(mapper.getByParams(eq(point), any(), anyInt(), anyBoolean())).thenReturn(userPoint); //point is always inserted before querying
         when(mapper.getForUpdate(any())).thenReturn(userPoint);
 
         //prepare session
@@ -96,14 +92,15 @@ public class UserPointDAOTest {
         when(sessionManager.openSession()).thenReturn(sqlSession);
 
         UserPointDAO userPointDAO = new UserPointDAO(sessionManager, mapper, 7200);
-        userPointDAO.generateSpanningTree(point);
+        userPointDAO.generateSpanningTree(userPoint.getGeom(), userPoint.getOsrmProfile(),
+                userPoint.getMinutes(), userPoint.isReversed());
 
         //check whether calculation was done in transaction
         Mockito.verify(sessionManager, times(1)).openSession();
         Mockito.verify(sqlSession, times(1)).getMapper(UserPointMapper.class);
         Mockito.verify(sqlSession, times(1)).commit();
-        Mockito.verify(mapper, times(1)).createOrGetByGeometry(any());
-        Mockito.verify(mapper, times(1)).getByGeometry(any());
+        Mockito.verify(mapper, times(1)).createOrGetByParams(any(), any(), anyInt(), anyBoolean());
+        Mockito.verify(mapper, times(1)).getByParams(any(), any(), anyInt(), anyBoolean());
         Mockito.verify(mapper, times(1)).generateSpanningTree(any(), anyInt());
         Mockito.verify(mapper, times(1)).markPointCalculated(any());
         Mockito.verify(mapper, times(1)).getForUpdate(any());

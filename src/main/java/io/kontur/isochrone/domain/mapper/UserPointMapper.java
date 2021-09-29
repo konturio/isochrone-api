@@ -1,5 +1,6 @@
 package io.kontur.isochrone.domain.mapper;
 
+import io.kontur.isochrone.domain.enums.OsrmProfile;
 import io.kontur.isochrone.domain.UserPoint;
 import org.apache.ibatis.annotations.*;
 
@@ -18,18 +19,18 @@ public interface UserPointMapper {
      */
     @Options(useGeneratedKeys = true, keyColumn = "id")
     @Insert("insert into user_points" +
-        " (geom) values ('SRID=4326;${geom}'::geometry) " +
+        " (geom, profile, minutes, reversed) values ('SRID=4326;${geom}'::geometry, '${profile}', ${minutes}, ${reversed}) " +
         "on conflict do nothing ")
-    void createOrGetByGeometry(String geom);
+    void createOrGetByParams(String geom, OsrmProfile profile, int minutes, boolean reversed);
 
     /**
      * Retrieves point with the same coordinates
      *
      * @param geom WKT POINT geometry
      */
-    @Select("select id, is_calculated as isCalculated, ST_AsText(geom) as geom from user_points " +
-            "where ST_EQUALS(geom, 'SRID=4326;${value}'::geometry)")
-    UserPoint getByGeometry(String geom);
+    @Select("select id, reversed, profile::text as osrmProfile, minutes, ST_AsText(geom) as geom, is_calculated as isCalculated from user_points " +
+            "where ST_EQUALS(geom, 'SRID=4326;${geom}'::geometry) and profile = '${profile}' and minutes = ${minutes} and reversed = ${reversed}") //todo include where minutes > ${minutes}
+    UserPoint getByParams(String geom, OsrmProfile profile, int minutes, boolean reversed);
 
 
     /**
@@ -37,7 +38,7 @@ public interface UserPointMapper {
      *
      * @param id point id
      */
-    @Select("select id, is_calculated as isCalculated, ST_AsText(geom) as geom from user_points " +
+    @Select("select id, reversed, profile::text as osrmProfile, minutes, ST_AsText(geom) as geom, is_calculated as isCalculated from user_points " +
             "where id = #{id} and is_calculated = false FOR UPDATE SKIP LOCKED")
     UserPoint getForUpdate(UUID id);
 
@@ -47,8 +48,8 @@ public interface UserPointMapper {
      * @param id user point id
      */
     @Insert("insert into spanning_tree (point_id, geom) " +
-            "select id, time_annotated_spanning_tree(geom, 1.4, ${timeLimit}) from user_points where id = #{id}")
-    void generateSpanningTree(@Param("id") UUID id, @Param("timeLimit") Integer timeLimit);
+            "select id, time_annotated_spanning_tree(geom, 1.4, ${timeLimit}) from user_points where id = #{id}") //todo replace with new tree SP
+    void generateSpanningTree(@Param("id") UUID id, @Param("timeLimit") Integer timeLimit); //todo other params
 
     /**
      * Marks point as calculated
@@ -73,5 +74,5 @@ public interface UserPointMapper {
             "                  where s.point_id = u.id " +
             "                    and st_intersects(u.geom, " +
             "                                      'SRID=4326;${point}' :: geometry)) as t) as dp) as g")
-    Object generateWKB(@Param("point") String point);
+    Object generateWKB(@Param("point") String point); //todo other params
 }

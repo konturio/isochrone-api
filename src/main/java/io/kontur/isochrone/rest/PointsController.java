@@ -50,7 +50,14 @@ public class PointsController {
             if (StringUtils.isNotBlank(body.getShape())) {
                 WKT_READER.read(body.getShape());
             }
+            if (body.getMinutes() == null) {
+                throw new Exception("'minutes' param must be set!");
+            }
+            if (body.getReversed() == null) {
+                throw new Exception("'reversed' param must be set!");
+            }
         } catch (Exception e) {
+            LOG.warn("/create: Bad Request: {}", e.getMessage(), e);
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, null, e);
         }
 
@@ -65,6 +72,7 @@ public class PointsController {
                     if (e.getCause() instanceof IllegalArgumentException) {
                         throw new ResponseStatusException(HttpStatus.NOT_FOUND);
                     } else {
+                        LOG.warn("/create: Internal Server Error: {}", e.getMessage(), e);
                         throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, null, e);
                     }
                 }
@@ -75,6 +83,11 @@ public class PointsController {
                 node.put("status", r.isCalculated());
                 node.put("points", r.getPoints());
                 node.put("shape", r.getShape());
+
+                //todo check param names / agree with UI
+                node.put("reversed", r.isReversed());
+                node.put("minutes", r.getMinutes());
+                node.put("profile", r.getOsrmProfile().toString());
                 return node;
             });
     }
@@ -88,6 +101,7 @@ public class PointsController {
             WKT_READER.read(body.getPoints());
             WKT_READER.read(body.getShape());
         } catch (ParseException e) {
+            LOG.warn("/wkb: Bad Request: {}", e.getMessage(), e);
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
 
@@ -102,6 +116,7 @@ public class PointsController {
                     if (e.getCause() instanceof IllegalArgumentException) {
                         throw new ResponseStatusException(HttpStatus.NOT_FOUND);
                     } else {
+                        LOG.warn("/wkb: Bad Request: {}", e.getMessage(), e);
                         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, null, e);
                     }
                 }

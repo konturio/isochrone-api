@@ -76,13 +76,14 @@ public class IsochroneCalculationProcessor implements Provider<FluxSink<Isochron
                 }
             })
             .flatMap(t -> {
-                if (CollectionUtils.isNotEmpty(t.getT2())) {
+                if (CollectionUtils.isNotEmpty(t.getT2())) { //todo check with new SP
                     return Mono.just(t)
                         .flatMapIterable(Tuple2::getT2)
                         .cast(Geometry.class)
                         .parallel()
                         .runOn(isochroneCalculationScheduler)
-                        .doOnNext(o -> userPointDAO.generateSpanningTree(o.toText()))
+                        .doOnNext(o -> userPointDAO.generateSpanningTree(o.toText(), t.getT1().getOsrmProfile(),
+                                t.getT1().getMinutes(), t.getT1().isReversed()))
                         .sequential()
                         .last()
                         .map(geometry -> t.getT1())

@@ -72,6 +72,7 @@ public class IsochroneController {
                     if (e.getCause() instanceof IllegalArgumentException) {
                         throw new ResponseStatusException(HttpStatus.NOT_FOUND);
                     } else {
+                        LOG.warn("getTileById: Internal Server Error: {}", e.getMessage(), e);
                         throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, null, e);
                     }
                 }
@@ -96,6 +97,7 @@ public class IsochroneController {
                     if (e.getCause() instanceof IllegalArgumentException) {
                         throw new ResponseStatusException(HttpStatus.NOT_FOUND);
                     } else {
+                        LOG.warn("/population: Internal Server Error: {}", e.getMessage(), e);
                         throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, null, e);
                     }
                 }

@@ -1,20 +1,30 @@
 package io.kontur.isochrone.dto;
 
-import io.kontur.isochrone.processor.CalculationDirection;
-import io.kontur.isochrone.processor.CalculationMode;
-import io.kontur.isochrone.processor.CalculationProfile;
+import io.kontur.isochrone.domain.enums.OsrmProfile;
 
 import java.util.List;
 import java.util.UUID;
 
 public class IsochroneDTO {
-
     private UUID id;
+    private OsrmProfile osrmProfile = OsrmProfile.FOOT; //todo must be set in constructor //todo final
+    private Boolean reversed = false; //todo must be set in constructor //todo final
+
+    public void setOsrmProfile(OsrmProfile osrmProfile) {
+        this.osrmProfile = osrmProfile;
+    }
+
+    public void setReversed(Boolean reversed) {
+        this.reversed = reversed;
+    }
+
+    public void setMinutes(Integer minutes) {
+        this.minutes = minutes;
+    }
+
+    private Integer minutes; //todo final
     private String points;
     private String shape;
-    private CalculationProfile profile = CalculationProfile.WALKING;
-    private CalculationMode iso = CalculationMode.TIME;
-    private CalculationDirection direction = CalculationDirection.TO_POINT;
     private List<Integer> steps;
 
     public UUID getId() {
@@ -23,6 +33,18 @@ public class IsochroneDTO {
 
     public void setId(UUID id) {
         this.id = id;
+    }
+
+    public OsrmProfile getOsrmProfile() {
+        return osrmProfile;
+    }
+
+    public Boolean getReversed() {
+        return reversed;
+    }
+
+    public Integer getMinutes() {
+        return minutes;
     }
 
     public String getPoints() {
@@ -39,30 +61,6 @@ public class IsochroneDTO {
 
     public void setShape(String shape) {
         this.shape = shape;
-    }
-
-    public CalculationProfile getProfile() {
-        return profile;
-    }
-
-    public void setProfile(CalculationProfile profile) {
-        this.profile = profile;
-    }
-
-    public CalculationMode getIso() {
-        return iso;
-    }
-
-    public void setIso(CalculationMode iso) {
-        this.iso = iso;
-    }
-
-    public CalculationDirection getDirection() {
-        return direction;
-    }
-
-    public void setDirection(CalculationDirection direction) {
-        this.direction = direction;
     }
 
     public List<Integer> getSteps() {

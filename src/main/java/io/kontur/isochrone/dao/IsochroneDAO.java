@@ -2,6 +2,7 @@ package io.kontur.isochrone.dao;
 
 import io.kontur.isochrone.domain.Isochrone;
 import io.kontur.isochrone.domain.IsochroneArea;
+import io.kontur.isochrone.domain.enums.OsrmProfile;
 import io.kontur.isochrone.domain.Tile;
 import io.kontur.isochrone.domain.mapper.IsochroneMapper;
 import io.kontur.isochrone.dto.IsochroneVoronoiDTO;
@@ -60,9 +61,11 @@ public class IsochroneDAO {
      * @param shape  border shape
      * @return Isochrone
      */
-    public Optional<Isochrone> getByGeometries(String points, String shape) {
+    public Optional<Isochrone> getByParams(String points, String shape, boolean reversed,
+                                           OsrmProfile osrmProfile, int minutes) {
         if (StringUtils.isNotBlank(points)) {
-            return Optional.ofNullable(mapper.getByGeometries(Encoding.encodeSql(points), Encoding.encodeSql(shape)));
+            return Optional.ofNullable(mapper.getByParams(Encoding.encodeSql(points), Encoding.encodeSql(shape),
+                    reversed, osrmProfile, minutes));
         }
         return Optional.empty();
     }
@@ -73,9 +76,12 @@ public class IsochroneDAO {
      * @param points geometry, shape geometry
      * @return created isochrone
      */
-    public Isochrone createOrGetByGeometries(String points, String shape) {
-        mapper.createIfNotExists(Encoding.encodeSql(points), Encoding.encodeSql(shape));
-        return getByGeometries(Encoding.encodeSql(points), Encoding.encodeSql(shape)).get();
+    public Isochrone createOrGetByParams(String points, String shape, boolean reversed,
+                                         OsrmProfile osrmProfile, int minutes) {
+        mapper.createIfNotExists(Encoding.encodeSql(points), Encoding.encodeSql(shape),
+                reversed, osrmProfile, minutes);
+        return getByParams(Encoding.encodeSql(points), Encoding.encodeSql(shape),
+                reversed, osrmProfile, minutes).get();
     }
 
     /**
