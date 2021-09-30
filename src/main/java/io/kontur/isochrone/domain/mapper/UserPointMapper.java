@@ -48,8 +48,9 @@ public interface UserPointMapper {
      * @param id user point id
      */
     @Insert("insert into spanning_tree (point_id, geom) " +
-            "select id, time_annotated_spanning_tree(geom, 1.4, ${timeLimit}) from user_points where id = #{id}") //todo replace with new tree SP
-    void generateSpanningTree(@Param("id") UUID id, @Param("timeLimit") Integer timeLimit); //todo other params
+            "select id, time_annotated_spanning_tree(geom, 1.4, ${timeLimit}) from user_points where id = #{id}")  //todo use new params //todo replace with new tree SP
+    void generateSpanningTree(@Param("id") UUID id, @Param("timeLimit") Integer timeLimit,
+                              @Param("reversed") boolean reversed, @Param("osrmProfile") OsrmProfile osrmProfile);
 
     /**
      * Marks point as calculated
@@ -73,6 +74,11 @@ public interface UserPointMapper {
             "                       user_points u " +
             "                  where s.point_id = u.id " +
             "                    and st_intersects(u.geom, " +
-            "                                      'SRID=4326;${point}' :: geometry)) as t) as dp) as g")
-    Object generateWKB(@Param("point") String point); //todo other params
+            "                                      'SRID=4326;${point}' :: geometry)" +
+            "                    and u.profile = '${osrmProfile}'" +
+            "                    and u.minutes = ${minutes}" +
+            "                    and u.reversed = ${reversed}" +
+            ") as t) as dp) as g")
+    Object generateWKB(@Param("point") String point, @Param("reversed") boolean reversed,
+                       @Param("osrmProfile") OsrmProfile osrmProfile, @Param("minutes") int minutes);
 }

@@ -6,8 +6,6 @@ import io.kontur.isochrone.dto.IsochroneDTO;
 import io.kontur.isochrone.service.IsochroneCalculationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import org.apache.commons.lang3.StringUtils;
-import org.locationtech.jts.io.ParseException;
 import org.locationtech.jts.io.WKTReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,21 +39,10 @@ public class PointsController {
     @Async
     @PutMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "Appends point to isochrone. Returns isochrone calculation status")
-    public Future<ObjectNode> create(@Parameter @RequestBody IsochroneDTO body) {
+    public Future<ObjectNode> create(@Parameter @RequestBody IsochroneDTO body) { //FYI OLD UI sends a single request with a MULTIPOINT
         try {
             //user input validation
-            if (StringUtils.isNotBlank(body.getPoints())) {
-                WKT_READER.read(body.getPoints());
-            }
-            if (StringUtils.isNotBlank(body.getShape())) {
-                WKT_READER.read(body.getShape());
-            }
-            if (body.getMinutes() == null) {
-                throw new Exception("'minutes' param must be set!");
-            }
-            if (body.getReversed() == null) {
-                throw new Exception("'reversed' param must be set!");
-            }
+            body.validateUserInput(WKT_READER);
         } catch (Exception e) {
             LOG.warn("/create: Bad Request: {}", e.getMessage(), e);
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, null, e);
@@ -95,14 +82,13 @@ public class PointsController {
     @PutMapping(value = "/wkb", consumes = MediaType.APPLICATION_JSON_VALUE, produces = "application/wkb")
     @Operation(summary = "Returns wkb spanning tree points as WKB binary format",
         description = "Returns nothing if spanning tree has not been calculated yet")
-    public Future<byte[]> wkb(@Parameter @RequestBody IsochroneDTO body) {
+    public Future<byte[]> wkb(@Parameter @RequestBody IsochroneDTO body) { //FYI OLD UI sends a separate request for each point with POINT() (not used by new UI)
         try {
             //user input validation
-            WKT_READER.read(body.getPoints());
-            WKT_READER.read(body.getShape());
-        } catch (ParseException e) {
+            body.validateUserInput(WKT_READER);
+        } catch (Exception e) {
             LOG.warn("/wkb: Bad Request: {}", e.getMessage(), e);
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, null, e);
         }
 
         return CompletableFuture.supplyAsync(() -> calculationService.calculateWKB(body), executor)

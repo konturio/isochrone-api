@@ -59,17 +59,18 @@ public class UserPointDAO {
             //lock point for update. If point is not returned, then it is already locked by other process.
             UserPoint pointForUpdate = userPointMapper.getForUpdate(point.getId());
             if (pointForUpdate != null && !pointForUpdate.isCalculated()) {
-                userPointMapper.generateSpanningTree(pointForUpdate.getId(), isochroneTimeLimitSeconds);  //todo other params
+                userPointMapper.generateSpanningTree(pointForUpdate.getId(), pointForUpdate.getMinutes() * 60,
+                        point.isReversed(), point.getOsrmProfile());
                 userPointMapper.markPointCalculated(pointForUpdate.getId());
             }
             session.commit();
         }
     }
 
-    public byte[] generateWKB(String point) { //todo other params
+    public byte[] generateWKB(String point, boolean reversed, int minutes, OsrmProfile osrmProfile) {
         if (StringUtils.isBlank(point)) {
             return null;
         }
-        return (byte[]) mapper.generateWKB(Encoding.encodeSql(point));
+        return (byte[]) mapper.generateWKB(Encoding.encodeSql(point), reversed, osrmProfile, minutes);
     }
 }

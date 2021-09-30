@@ -39,7 +39,8 @@ public class UserPointDAOTest {
         Mockito.verify(sqlSession, times(1)).commit();
         Mockito.verify(mapper, times(1)).createOrGetByParams(any(), any(), anyInt(), anyBoolean());
         Mockito.verify(mapper, times(1)).getByParams(any(), any(), anyInt(), anyBoolean());
-        Mockito.verify(mapper, times(0)).generateSpanningTree(eq(userPoint.getId()), anyInt());
+        Mockito.verify(mapper, times(0)).generateSpanningTree(eq(userPoint.getId()), anyInt(),
+                anyBoolean(), any());
         Mockito.verify(mapper, times(0)).markPointCalculated(userPoint.getId());
         Mockito.verify(mapper, times(1)).getForUpdate(any());
     }
@@ -70,7 +71,8 @@ public class UserPointDAOTest {
         Mockito.verify(sqlSession, times(1)).commit();
         Mockito.verify(mapper, times(1)).createOrGetByParams(any(), any(), anyInt(), anyBoolean());
         Mockito.verify(mapper, times(1)).getByParams(any(), any(), anyInt(), anyBoolean());
-        Mockito.verify(mapper, times(1)).generateSpanningTree(eq(userPoint.getId()), anyInt());
+        Mockito.verify(mapper, times(1)).generateSpanningTree(eq(userPoint.getId()), anyInt(),
+                anyBoolean(), any());
         Mockito.verify(mapper, times(1)).markPointCalculated(userPoint.getId());
         Mockito.verify(mapper, times(1)).getForUpdate(any());
     }
@@ -101,7 +103,8 @@ public class UserPointDAOTest {
         Mockito.verify(sqlSession, times(1)).commit();
         Mockito.verify(mapper, times(1)).createOrGetByParams(any(), any(), anyInt(), anyBoolean());
         Mockito.verify(mapper, times(1)).getByParams(any(), any(), anyInt(), anyBoolean());
-        Mockito.verify(mapper, times(1)).generateSpanningTree(any(), anyInt());
+        Mockito.verify(mapper, times(1)).generateSpanningTree(any(), anyInt(),
+                anyBoolean(), any());
         Mockito.verify(mapper, times(1)).markPointCalculated(any());
         Mockito.verify(mapper, times(1)).getForUpdate(any());
     }
