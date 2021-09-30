@@ -2,6 +2,10 @@ package io.kontur.isochrone.rest;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import io.kontur.isochrone.domain.enums.OsrmProfile;
 import io.kontur.isochrone.dto.IsochroneDTO;
 import io.kontur.isochrone.service.IsochroneCalculationService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -15,6 +19,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
@@ -22,6 +27,7 @@ import java.util.concurrent.Future;
 @RestController
 @RequestMapping("/points")
 public class PointsController {
+    private final Gson gson = new Gson();
 
     private final static Logger LOG = LoggerFactory.getLogger(PointsController.class);
     private static final ObjectMapper mapper = new ObjectMapper();
@@ -29,11 +35,14 @@ public class PointsController {
 
     private final IsochroneCalculationService calculationService;
     private final ExecutorService executor;
+    private final ArrayList<OsrmProfile> enabledOsrmProfiles;
 
     public PointsController(IsochroneCalculationService calculationService,
-                            ExecutorService executor) {
+                            ExecutorService executor,
+                            ArrayList<OsrmProfile> enabledOsrmProfiles) {
         this.calculationService = calculationService;
         this.executor = executor;
+        this.enabledOsrmProfiles = enabledOsrmProfiles;
     }
 
     @Async
@@ -108,5 +117,17 @@ public class PointsController {
             });
     }
 
+    @GetMapping(value = "/profiles", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(summary = "Returns available OSRM calculation profiles",
+            description = "Returns available OSRM calculation profiles")
+    public String profiles() {
+        JsonObject jsonObject = new JsonObject();
+        JsonArray array = new JsonArray();
+        for (OsrmProfile value : enabledOsrmProfiles) {
+            array.add(value.toString());
+        }
+        jsonObject.add(OsrmProfile.class.getSimpleName(), array);
+        return gson.toJson(jsonObject);
+    }
 
 }
