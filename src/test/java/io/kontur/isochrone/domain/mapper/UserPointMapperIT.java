@@ -38,22 +38,22 @@ public class UserPointMapperIT {
     }
 
     private void createTest() {
-        mapper.createOrGetByParams("POINT(0 1)", FOOT, 10, false);
-        UserPoint userPoint = mapper.getByParams("POINT(0 1)", FOOT, 10, false);
+        mapper.createOrGetByParams("POINT(0 1)", FOOT, false);
+        UserPoint userPoint = mapper.getByParams("POINT(0 1)", FOOT, false);
         assertNotNull(userPoint.getId());
     }
 
     private UserPoint getByGeometryTest() {
-        UserPoint userPoint = mapper.getByParams("POINT(0 1)", FOOT, 10, false);
+        UserPoint userPoint = mapper.getByParams("POINT(0 1)", FOOT, false);
         assertNotNull(userPoint);
-        userPoint = mapper.getByParams("POINT(0 1)", FOOT, 10, false);
+        userPoint = mapper.getByParams("POINT(0 1)", FOOT, false);
         assertEquals("POINT(0 1)", userPoint.getGeom());
         return userPoint;
     }
 
     private void markCalculatedTest(UUID uuid) {
         mapper.markPointCalculated(uuid);
-        UserPoint userPoint = mapper.getByParams("POINT(0 1)", FOOT, 10, false);
+        UserPoint userPoint = mapper.getByParams("POINT(0 1)", FOOT, false);
         assertNotNull(userPoint);
         assertTrue(userPoint.isCalculated());
     }

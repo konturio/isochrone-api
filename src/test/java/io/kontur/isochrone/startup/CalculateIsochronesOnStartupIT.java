@@ -88,7 +88,7 @@ public class CalculateIsochronesOnStartupIT {
     }
 
     private Isochrone getIsochrone() {
-        Isochrone isochrone = new Isochrone(UUID.randomUUID(), false, FOOT, 20);
+        Isochrone isochrone = new Isochrone(UUID.randomUUID(), false, FOOT);
         isochrone.setPoints("POINT(0 0)");
         isochrone.setCalculated(false);
         return isochrone;

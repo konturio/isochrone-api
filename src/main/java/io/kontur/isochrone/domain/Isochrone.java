@@ -16,7 +16,6 @@ public class Isochrone {
     private final UUID id;
     private final boolean reversed;
     private final OsrmProfile osrmProfile;
-    private final int minutes;
 
     private boolean isCalculated;
     private String points;
@@ -25,11 +24,10 @@ public class Isochrone {
     @AutomapConstructor //required for myBatis
 
     public Isochrone(UUID id, boolean reversed, OsrmProfile osrmProfile,
-                     int minutes, boolean isCalculated, String points, String shape) {
+                     boolean isCalculated, String points, String shape) {
         this.id = id;
         this.reversed = reversed;
         this.osrmProfile = osrmProfile;
-        this.minutes = minutes;
         this.isCalculated = isCalculated;
         this.points = points;
         this.shape = shape;

@@ -19,18 +19,18 @@ public interface UserPointMapper {
      */
     @Options(useGeneratedKeys = true, keyColumn = "id")
     @Insert("insert into user_points" +
-        " (geom, profile, minutes, reversed) values ('SRID=4326;${geom}'::geometry, '${profile}', ${minutes}, ${reversed}) " +
+        " (geom, profile, reversed) values ('SRID=4326;${geom}'::geometry, '${profile}', ${reversed}) " +
         "on conflict do nothing ")
-    void createOrGetByParams(String geom, OsrmProfile profile, int minutes, boolean reversed);
+    void createOrGetByParams(String geom, OsrmProfile profile, boolean reversed);
 
     /**
      * Retrieves point with the same coordinates
      *
      * @param geom WKT POINT geometry
      */
-    @Select("select id, reversed, profile::text as osrmProfile, minutes, ST_AsText(geom) as geom, is_calculated as isCalculated from user_points " +
-            "where ST_EQUALS(geom, 'SRID=4326;${geom}'::geometry) and profile = '${profile}' and minutes = ${minutes} and reversed = ${reversed}") //todo include where minutes > ${minutes}
-    UserPoint getByParams(String geom, OsrmProfile profile, int minutes, boolean reversed);
+    @Select("select id, reversed, profile::text as osrmProfile, ST_AsText(geom) as geom, is_calculated as isCalculated from user_points " +
+            "where ST_EQUALS(geom, 'SRID=4326;${geom}'::geometry) and profile = '${profile}' and reversed = ${reversed}")
+    UserPoint getByParams(String geom, OsrmProfile profile, boolean reversed);
 
 
     /**
@@ -38,7 +38,7 @@ public interface UserPointMapper {
      *
      * @param id point id
      */
-    @Select("select id, reversed, profile::text as osrmProfile, minutes, ST_AsText(geom) as geom, is_calculated as isCalculated from user_points " +
+    @Select("select id, reversed, profile::text as osrmProfile, ST_AsText(geom) as geom, is_calculated as isCalculated from user_points " +
             "where id = #{id} and is_calculated = false FOR UPDATE SKIP LOCKED")
     UserPoint getForUpdate(UUID id);
 
@@ -76,9 +76,8 @@ public interface UserPointMapper {
             "                    and st_intersects(u.geom, " +
             "                                      'SRID=4326;${point}' :: geometry)" +
             "                    and u.profile = '${osrmProfile}'" +
-            "                    and u.minutes = ${minutes}" +
             "                    and u.reversed = ${reversed}" +
             ") as t) as dp) as g")
     Object generateWKB(@Param("point") String point, @Param("reversed") boolean reversed,
-                       @Param("osrmProfile") OsrmProfile osrmProfile, @Param("minutes") int minutes);
+                       @Param("osrmProfile") OsrmProfile osrmProfile);
 }

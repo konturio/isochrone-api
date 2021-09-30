@@ -50,10 +50,9 @@ public class IsochroneCalculationServiceImplTest {
         UUID uuid = UUID.randomUUID();
 
         IsochroneDTO dto = new IsochroneDTO();
-        dto.setMinutes(20);
         dto.setId(uuid);
 
-        Isochrone expectedResult =  new Isochrone(UUID.randomUUID(), false, FOOT, 20);
+        Isochrone expectedResult =  new Isochrone(UUID.randomUUID(), false, FOOT);
         expectedResult.setCalculated(true);
 
         when(isochroneDAO.getById(uuid)).thenReturn(Optional.of(expectedResult));
@@ -62,52 +61,50 @@ public class IsochroneCalculationServiceImplTest {
 
         assertEquals(expectedResult, isochrone);
         Mockito.verify(isochroneDAO, times(1)).getById(any());
-        Mockito.verify(isochroneDAO, times(0)).getByParams(any(), any(), anyBoolean(), any(), anyInt());
-        Mockito.verify(isochroneDAO, times(0)).createOrGetByParams(any(), any(), anyBoolean(), any(), anyInt());
+        Mockito.verify(isochroneDAO, times(0)).getByParams(any(), any(), anyBoolean(), any());
+        Mockito.verify(isochroneDAO, times(0)).createOrGetByParams(any(), any(), anyBoolean(), any());
         Mockito.verify(calculationProcessor, times(0)).next(any());
     }
 
     @Test
     public void obtainIsochroneByParamsTest() {
         IsochroneDTO dto = new IsochroneDTO();
-        dto.setMinutes(20);
         dto.setShape("POLYGON((34.49 34.1,36.8 34.1,36.8 33.37,34.49 33.37,34.49 34.1))");
         dto.setPoints("POLYGON((34.54 32.19,35.06 32.19,35.06 31.96,34.54 31.96,34.54 32.19))");
 
-        Isochrone expectedResult = new Isochrone(UUID.randomUUID(), false, FOOT, 20);
+        Isochrone expectedResult = new Isochrone(UUID.randomUUID(), false, FOOT);
 
         when(isochroneDAO.getById(any())).thenReturn(Optional.empty());
-        when(isochroneDAO.createOrGetByParams(dto.getPoints(), dto.getShape(), false, FOOT, 20))
+        when(isochroneDAO.createOrGetByParams(dto.getPoints(), dto.getShape(), false, FOOT))
                 .thenReturn(expectedResult);
 
         Isochrone isochrone = calculationService.obtainIsochrone(dto);
 
         assertEquals(expectedResult, isochrone);
         Mockito.verify(isochroneDAO, times(0)).getById(any());
-        Mockito.verify(isochroneDAO, times(1)).createOrGetByParams(any(), any(), anyBoolean(), any(), anyInt());
+        Mockito.verify(isochroneDAO, times(1)).createOrGetByParams(any(), any(), anyBoolean(), any());
         Mockito.verify(calculationProcessor, times(0)).next(any());
     }
 
     @Test
     public void startCalculationTest() {
         IsochroneDTO dto = new IsochroneDTO();
-        dto.setMinutes(20);
         dto.setShape("POLYGON((34.49 34.1,36.8 34.1,36.8 33.37,34.49 33.37,34.49 34.1))");
         dto.setPoints("POLYGON((34.54 32.19,35.06 32.19,35.06 31.96,34.54 31.96,34.54 32.19))");
 
-        Isochrone expectedResult = new Isochrone(UUID.randomUUID(), false, FOOT, 20);
+        Isochrone expectedResult = new Isochrone(UUID.randomUUID(), false, FOOT);
         expectedResult.setPoints(dto.getPoints());
         expectedResult.setShape(dto.getShape());
 
         when(isochroneDAO.getById(any())).thenReturn(Optional.empty());
-        when(isochroneDAO.createOrGetByParams(dto.getPoints(), dto.getShape(), false, FOOT, 20)).thenReturn(expectedResult);
+        when(isochroneDAO.createOrGetByParams(dto.getPoints(), dto.getShape(), false, FOOT)).thenReturn(expectedResult);
 
         Isochrone isochrone = calculationService.obtainIsochrone(dto);
 
         assertEquals(expectedResult, isochrone);
         Mockito.verify(isochroneDAO, times(0)).getById(any());
         Mockito.verify(isochroneDAO, times(1))
-                .createOrGetByParams(dto.getPoints(), dto.getShape(), false, FOOT, 20);
+                .createOrGetByParams(dto.getPoints(), dto.getShape(), false, FOOT);
         Mockito.verify(calculationProcessor, times(1)).next(any());
     }
 
@@ -145,7 +142,7 @@ public class IsochroneCalculationServiceImplTest {
         PopulationService populationService = new PopulationServiceMock();
         IsochroneDAO isochroneDAO = mock(IsochroneDAO.class);
         UUID uuid = UUID.randomUUID();
-        Isochrone isochrone = new Isochrone(uuid, false, FOOT, 20);
+        Isochrone isochrone = new Isochrone(uuid, false, FOOT);
         isochrone.setPoints("POINT(37.4357 34.7117)");
         when(isochroneDAO.getVoronoiIsochrone(uuid)).thenReturn(Collections.emptyList());
         when(isochroneDAO.getById(uuid)).thenReturn(Optional.of(isochrone));

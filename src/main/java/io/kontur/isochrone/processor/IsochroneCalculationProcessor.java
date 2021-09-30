@@ -83,7 +83,7 @@ public class IsochroneCalculationProcessor implements Provider<FluxSink<Isochron
                         .parallel()
                         .runOn(isochroneCalculationScheduler)
                         .doOnNext(o -> userPointDAO.generateSpanningTree(o.toText(), t.getT1().getOsrmProfile(),
-                                t.getT1().getMinutes(), t.getT1().isReversed()))
+                                t.getT1().isReversed()))
                         .sequential()
                         .last()
                         .map(geometry -> t.getT1())

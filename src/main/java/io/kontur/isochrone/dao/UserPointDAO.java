@@ -34,9 +34,9 @@ public class UserPointDAO {
      * @param geometry geometry in WKT format
      * @return point
      */
-    private UserPoint createOrGetByParams(String geometry, OsrmProfile profile, int minutes, boolean reversed) {
-        mapper.createOrGetByParams(Encoding.encodeSql(geometry), profile, minutes, reversed);
-        return mapper.getByParams(Encoding.encodeSql(geometry), profile, minutes, reversed);
+    private UserPoint createOrGetByParams(String geometry, OsrmProfile profile, boolean reversed) {
+        mapper.createOrGetByParams(Encoding.encodeSql(geometry), profile, reversed);
+        return mapper.getByParams(Encoding.encodeSql(geometry), profile, reversed);
     }
 
     /**
@@ -44,11 +44,11 @@ public class UserPointDAO {
      *
      * @param geometry POINT WKT geometry
      */
-    public void generateSpanningTree(String geometry, OsrmProfile profile, int minutes, boolean reversed) {
+    public void generateSpanningTree(String geometry, OsrmProfile profile, boolean reversed) {
         if (StringUtils.isBlank(geometry)) {
             return;
         }
-        UserPoint userPoint = createOrGetByParams(geometry, profile, minutes, reversed);
+        UserPoint userPoint = createOrGetByParams(geometry, profile, reversed);
         generateTree(userPoint);
     }
 
@@ -59,7 +59,7 @@ public class UserPointDAO {
             //lock point for update. If point is not returned, then it is already locked by other process.
             UserPoint pointForUpdate = userPointMapper.getForUpdate(point.getId());
             if (pointForUpdate != null && !pointForUpdate.isCalculated()) {
-                userPointMapper.generateSpanningTree(pointForUpdate.getId(), pointForUpdate.getMinutes() * 60,
+                userPointMapper.generateSpanningTree(pointForUpdate.getId(), isochroneTimeLimitSeconds,
                         point.isReversed(), point.getOsrmProfile());
                 userPointMapper.markPointCalculated(pointForUpdate.getId());
             }
@@ -67,10 +67,10 @@ public class UserPointDAO {
         }
     }
 
-    public byte[] generateWKB(String point, boolean reversed, int minutes, OsrmProfile osrmProfile) {
+    public byte[] generateWKB(String point, boolean reversed, OsrmProfile osrmProfile) {
         if (StringUtils.isBlank(point)) {
             return null;
         }
-        return (byte[]) mapper.generateWKB(Encoding.encodeSql(point), reversed, osrmProfile, minutes);
+        return (byte[]) mapper.generateWKB(Encoding.encodeSql(point), reversed, osrmProfile);
     }
 }

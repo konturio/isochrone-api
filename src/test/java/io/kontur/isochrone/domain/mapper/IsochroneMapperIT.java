@@ -42,8 +42,8 @@ public class IsochroneMapperIT {
         String points = Encoding.encodeSql("POLYGON((34.49 34.1,36.8 34.1,36.8 33.37,34.49 33.37,34.49 34.1))");
         String shape = Encoding.encodeSql("POLYGON((34.54 32.19,35.06 32.19,35.06 31.96,34.54 31.96,34.54 32.19))");
 
-        mapper.createIfNotExists(points, shape, false, FOOT, 20);
-        Isochrone isochrone = mapper.getByParams(points, shape, false, FOOT, 20);
+        mapper.createIfNotExists(points, shape, false, FOOT);
+        Isochrone isochrone = mapper.getByParams(points, shape, false, FOOT);
 
         assertNotNull(isochrone.getId());
 
@@ -58,7 +58,7 @@ public class IsochroneMapperIT {
     }
 
     private void getByGeometryTest(Isochrone isochrone) {
-        Isochrone actual = mapper.getByParams(isochrone.getPoints(), isochrone.getShape(), false, FOOT, 20);
+        Isochrone actual = mapper.getByParams(isochrone.getPoints(), isochrone.getShape(), false, FOOT);
         assertEquals(isochrone.getId(), actual.getId());
         assertEquals(isochrone.getPoints(), actual.getPoints());
         assertEquals(isochrone.getShape(), actual.getShape());

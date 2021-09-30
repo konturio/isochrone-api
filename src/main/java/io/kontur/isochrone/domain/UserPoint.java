@@ -17,7 +17,6 @@ public class UserPoint {
     private final UUID id;
     private final boolean reversed;
     private final OsrmProfile osrmProfile;
-    private final int minutes;
     private final String geom;
 
     private boolean isCalculated;
@@ -25,12 +24,11 @@ public class UserPoint {
     @AutomapConstructor //required for myBatis
 
     public UserPoint(UUID id, boolean reversed,
-                     OsrmProfile osrmProfile, int minutes,
+                     OsrmProfile osrmProfile,
                      String geom, boolean isCalculated) {
         this.id = id;
         this.reversed = reversed;
         this.osrmProfile = osrmProfile;
-        this.minutes = minutes;
         this.geom = geom;
         this.isCalculated = isCalculated;
     }

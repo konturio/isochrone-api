@@ -13,7 +13,6 @@ public class IsochroneDTO {
     private UUID id;
     private OsrmProfile osrmProfile = OsrmProfile.FOOT; //todo must be set in constructor //todo final
     private Boolean reversed = false; //todo must be set in constructor //todo final
-    private Integer minutes = 20; //todo must be set in constructor //todo final //isochroneTimeLimitSeconds was used previously (120min)
     private String points;
     private String shape;
     private List<Integer> steps;
@@ -26,9 +25,6 @@ public class IsochroneDTO {
         }
         if (StringUtils.isNotBlank(getShape())) {
             WKT_READER.read(getShape());
-        }
-        if (getMinutes() == null) {
-            throw new Exception("'minutes' param must be set!");
         }
         if (getReversed() == null) {
             throw new Exception("'reversed' param must be set!");

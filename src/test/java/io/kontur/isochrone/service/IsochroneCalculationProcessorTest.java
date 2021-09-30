@@ -35,7 +35,7 @@ public class IsochroneCalculationProcessorTest {
         IsochroneCalculationProcessor calculationProcessor = new IsochroneCalculationProcessor(
             userPointDAO, isochroneDAO, 1);
         FluxSink<Isochrone> processorSink = calculationProcessor.get();
-        Isochrone isochrone = new Isochrone(UUID.randomUUID(), false, FOOT, 20);
+        Isochrone isochrone = new Isochrone(UUID.randomUUID(), false, FOOT);
         isochrone.setCalculated(false);
         isochrone.setPoints("MULTIPOINT(37.4357 34.7117, 22.673 14.7389)");
 
@@ -47,7 +47,7 @@ public class IsochroneCalculationProcessorTest {
             Thread.currentThread().interrupt();
         }
 
-        Mockito.verify(userPointDAO, times(2)).generateSpanningTree(anyString(), any(), anyInt(), anyBoolean());
+        Mockito.verify(userPointDAO, times(2)).generateSpanningTree(anyString(), any(), anyBoolean());
         Mockito.verify(isochroneDAO, times(1)).calculateIsochrone(any());
     }
 }

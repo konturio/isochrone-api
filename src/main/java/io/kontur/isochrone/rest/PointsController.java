@@ -73,7 +73,6 @@ public class PointsController {
 
                 //todo check param names / agree with UI
                 node.put("reversed", r.isReversed());
-                node.put("minutes", r.getMinutes());
                 node.put("profile", r.getOsrmProfile().toString());
                 return node;
             });

@@ -62,10 +62,10 @@ public class IsochroneDAO {
      * @return Isochrone
      */
     public Optional<Isochrone> getByParams(String points, String shape, boolean reversed,
-                                           OsrmProfile osrmProfile, int minutes) {
+                                           OsrmProfile osrmProfile) {
         if (StringUtils.isNotBlank(points)) {
             return Optional.ofNullable(mapper.getByParams(Encoding.encodeSql(points), Encoding.encodeSql(shape),
-                    reversed, osrmProfile, minutes));
+                    reversed, osrmProfile));
         }
         return Optional.empty();
     }
@@ -77,11 +77,11 @@ public class IsochroneDAO {
      * @return created isochrone
      */
     public Isochrone createOrGetByParams(String points, String shape, boolean reversed,
-                                         OsrmProfile osrmProfile, int minutes) {
+                                         OsrmProfile osrmProfile) {
         mapper.createIfNotExists(Encoding.encodeSql(points), Encoding.encodeSql(shape),
-                reversed, osrmProfile, minutes);
+                reversed, osrmProfile);
         return getByParams(Encoding.encodeSql(points), Encoding.encodeSql(shape),
-                reversed, osrmProfile, minutes).get();
+                reversed, osrmProfile).get();
     }
 
     /**
