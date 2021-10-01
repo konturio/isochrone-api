@@ -11,7 +11,7 @@ import java.util.UUID;
 @Data
 public class IsochroneDTO {
     private UUID id;
-    private OsrmProfile osrmProfile = OsrmProfile.FOOT; //todo must be set in constructor //todo final
+    private OsrmProfile osrmProfile = OsrmProfile.CAR; //todo must be set in constructor //todo final
     private Boolean reversed = false; //todo must be set in constructor //todo final
     private String points;
     private String shape;

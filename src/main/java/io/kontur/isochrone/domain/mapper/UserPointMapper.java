@@ -47,9 +47,11 @@ public interface UserPointMapper {
      *
      * @param id user point id
      */
-    @Insert("insert into spanning_tree (point_id, geom) " +
-            "select id, time_annotated_spanning_tree(geom, 1.4, ${timeLimit}) from user_points where id = #{id}")  //todo use new params //todo replace with new tree SP
+    @Insert("insert into spanning_tree (point_id, geom) " + //todo reversed? (or take into account its value from user_points in further usages)
+            "select id, time_annotated_spanning_tree(geom, ${maxSpeed}, ${timeLimit}, '${osrmProfile}', ${reversed})" +
+            " from user_points where id = #{id}") //todo test new tree SP
     void generateSpanningTree(@Param("id") UUID id, @Param("timeLimit") Integer timeLimit,
+                              @Param("maxSpeed") double maxSpeed,
                               @Param("reversed") boolean reversed, @Param("osrmProfile") OsrmProfile osrmProfile);
 
     /**

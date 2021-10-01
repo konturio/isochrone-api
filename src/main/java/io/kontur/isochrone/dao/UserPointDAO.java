@@ -60,6 +60,7 @@ public class UserPointDAO {
             UserPoint pointForUpdate = userPointMapper.getForUpdate(point.getId());
             if (pointForUpdate != null && !pointForUpdate.isCalculated()) {
                 userPointMapper.generateSpanningTree(pointForUpdate.getId(), isochroneTimeLimitSeconds,
+                        point.getOsrmProfile().getMaxSpeed(),
                         point.isReversed(), point.getOsrmProfile());
                 userPointMapper.markPointCalculated(pointForUpdate.getId());
             }

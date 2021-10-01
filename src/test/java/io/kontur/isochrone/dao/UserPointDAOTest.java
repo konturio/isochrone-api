@@ -40,6 +40,7 @@ public class UserPointDAOTest {
         Mockito.verify(mapper, times(1)).createOrGetByParams(any(), any(), anyBoolean());
         Mockito.verify(mapper, times(1)).getByParams(any(), any(), anyBoolean());
         Mockito.verify(mapper, times(0)).generateSpanningTree(eq(userPoint.getId()), anyInt(),
+                anyDouble(),
                 anyBoolean(), any());
         Mockito.verify(mapper, times(0)).markPointCalculated(userPoint.getId());
         Mockito.verify(mapper, times(1)).getForUpdate(any());
@@ -72,6 +73,7 @@ public class UserPointDAOTest {
         Mockito.verify(mapper, times(1)).createOrGetByParams(any(), any(), anyBoolean());
         Mockito.verify(mapper, times(1)).getByParams(any(), any(), anyBoolean());
         Mockito.verify(mapper, times(1)).generateSpanningTree(eq(userPoint.getId()), anyInt(),
+                anyDouble(),
                 anyBoolean(), any());
         Mockito.verify(mapper, times(1)).markPointCalculated(userPoint.getId());
         Mockito.verify(mapper, times(1)).getForUpdate(any());
@@ -104,6 +106,7 @@ public class UserPointDAOTest {
         Mockito.verify(mapper, times(1)).createOrGetByParams(any(), any(), anyBoolean());
         Mockito.verify(mapper, times(1)).getByParams(any(), any(), anyBoolean());
         Mockito.verify(mapper, times(1)).generateSpanningTree(any(), anyInt(),
+                anyDouble(),
                 anyBoolean(), any());
         Mockito.verify(mapper, times(1)).markPointCalculated(any());
         Mockito.verify(mapper, times(1)).getForUpdate(any());
