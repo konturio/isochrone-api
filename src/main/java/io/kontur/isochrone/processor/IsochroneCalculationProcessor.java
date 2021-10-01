@@ -81,7 +81,7 @@ public class IsochroneCalculationProcessor implements Provider<FluxSink<Isochron
                         .flatMapIterable(Tuple2::getT2)
                         .cast(Geometry.class)
                         .parallel()
-                        .runOn(isochroneCalculationScheduler)
+                        .runOn(isochroneCalculationScheduler) //todo handle errors in calculation - so that the app does not hang on retrying the same one
                         .doOnNext(o -> userPointDAO.generateSpanningTree(o.toText(), t.getT1().getOsrmProfile(),
                                 t.getT1().isReversed()))
                         .sequential()

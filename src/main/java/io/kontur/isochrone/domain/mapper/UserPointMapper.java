@@ -52,7 +52,8 @@ public interface UserPointMapper {
             " from user_points where id = #{id}") //todo test new tree SP
     void generateSpanningTree(@Param("id") UUID id, @Param("timeLimit") Integer timeLimit,
                               @Param("maxSpeed") double maxSpeed,
-                              @Param("reversed") boolean reversed, @Param("osrmProfile") OsrmProfile osrmProfile);
+                              @Param("reversed") boolean reversed, //todo OsrmProfile osrmProfile
+                              @Param("osrmProfile") String osrmProfile);
 
     /**
      * Marks point as calculated

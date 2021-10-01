@@ -83,6 +83,10 @@ Here is list of available options and env variables:
     PostGIS should be installed with --with-sfcgal option
     Install pgRouting: https://docs.pgrouting.org/3.1/en/pgRouting-installation.html
 
+##### Other dependencies
+    http extension for postgresql:
+    https://github.com/pramsey/pgsql-http.git
+
 ##### Run on your database before running with "-u" option:
 
     CREATE EXTENSION postgis;
@@ -90,5 +94,6 @@ Here is list of available options and env variables:
     CREATE EXTENSION uuid-ossp;
     CREATE EXTENSION btree_gist;
     CREATE EXTENSION pgRouting;
+    CREATE EXTENSION http;
 
     install functions from https://github.com/mapbox/postgis-vt-util

@@ -1,0 +1,11 @@
+databaseChangeLog:
+- changeSet:
+    id: calculate-osrm-eta
+    author: Yevhen Kyslomed
+    changes:
+    - sqlFile:
+        dbms: postgresql
+        encoding: utf8
+        path: sql/calculate_osrm_eta.sql
+        relativeToChangelogFile: true
+        splitStatements: false
