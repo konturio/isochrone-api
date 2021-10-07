@@ -124,11 +124,14 @@ begin
                  where n.geom = e.geom
              )
              -- create time annotated spanning tree
-        select ST_MakeLine(e1.geom, e2.geom)
-        from spanning_tree s,
-             etas_node_id e1,
-             etas_node_id e2
-        where s.node_from = e1.node_id
-          and s.node_to = e2.node_id;
+        select g.geom from (
+           select ST_MakeLine(e1.geom, e2.geom) as geom
+           from spanning_tree s,
+                etas_node_id e1,
+                etas_node_id e2
+           where s.node_from = e1.node_id
+             and s.node_to = e2.node_id
+           ) as g
+        where g.geom is not null;
 end;
 $$;
