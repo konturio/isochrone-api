@@ -36,7 +36,7 @@ begin
     into start_node_id, start_point;
 
     if start_node_id is null then
-        raise exception 'Cannot find start_node_id!'; --todo more meaningful message
+        raise exception 'Cannot find start_node_id for point %!', start_geom;
     end if;
 
     -- choose cost column for pgrouting by profile

@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 
 import java.util.Arrays;
 
-public enum IsoMode {
+public enum IsoMode { // todo #7370 add to database
 
     TIME("time"),
     DISTANCE("distance");

@@ -60,19 +60,25 @@ public class UserPointDAO {
         try (SqlSession session = sessionFactory.openSession()) {
             UserPointMapper userPointMapper = session.getMapper(UserPointMapper.class);
             //lock point for update. If point is not returned, then it is already locked by other process.
-            UserPoint pointForUpdate = userPointMapper.getForUpdate(point.getId()); //todo null
+            UserPoint pointForUpdate = userPointMapper.getForUpdate(point.getId());
             if (pointForUpdate != null && !pointForUpdate.isCalculated()) {
-                LOG.info("Generating tree for point {}", pointForUpdate.getId());
+                LOG.info("Generating tree for point '{}'", pointForUpdate.getId());
                 long start = System.currentTimeMillis();
                 int treeRows = userPointMapper.generateSpanningTree(pointForUpdate.getId(), isochroneTimeLimitSeconds,
                     point.getOsrmProfile().getMaxSpeed(),
-                    point.isReversed(), point.getOsrmProfile().toString());
+                    point.isReversed(), point.getOsrmProfile());
                 userPointMapper.markPointCalculated(pointForUpdate.getId());
                 long finish = System.currentTimeMillis();
-                LOG.info("Generated tree for point {}, took {}ms number of rows inserted into spanning_tree: {}",
+                session.commit();
+                LOG.info("Generated tree for point '{}', took {}ms, number of rows inserted into spanning_tree: {}",
                     pointForUpdate.getId(), finish - start, treeRows);
+
+                if (treeRows == 0) { //session is always committed - so that point is marked as calculated hence not picked up again
+                    throw new RuntimeException("generateSpanningTree generated 0 rows! user_point.id: " + point.getId());
+                }
+            } else {
+                session.commit();
             }
-            session.commit(); //todo move within the if block
         }
     }
 

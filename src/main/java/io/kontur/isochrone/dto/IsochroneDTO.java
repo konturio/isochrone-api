@@ -11,8 +11,8 @@ import java.util.UUID;
 @Data
 public class IsochroneDTO {
     private UUID id;
-    private OsrmProfile osrmProfile = OsrmProfile.CAR; //todo must be set in constructor //todo final
-    private Boolean reversed = false; //todo must be set in constructor //todo final
+    private OsrmProfile osrmProfile = OsrmProfile.CAR; //todo must be set by FE
+    private Boolean reversed = false; //todo must be set by FE
     private String points;
     private String shape;
     private List<Integer> steps;
@@ -28,6 +28,9 @@ public class IsochroneDTO {
         }
         if (getReversed() == null) {
             throw new Exception("'reversed' param must be set!");
+        }
+        if (getOsrmProfile() == null) {
+            throw new Exception("'osrmProfile' param must be set!");
         }
     }
 }

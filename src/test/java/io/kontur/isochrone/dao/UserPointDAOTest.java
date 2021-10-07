@@ -23,6 +23,7 @@ public class UserPointDAOTest {
         UserPointMapper mapper = mock(UserPointMapper.class);
         when(mapper.getByParams(eq(userPoint.getGeom()), any(), anyBoolean())).thenReturn(userPoint);
         when(mapper.getForUpdate(any())).thenReturn(userPoint);
+        when(mapper.generateSpanningTree(any(), anyInt(), anyDouble(), anyBoolean(), any())).thenReturn(1);
 
         SqlSessionManager sessionManager = mock(SqlSessionManager.class);
         when(sessionManager.getMapper(UserPointMapper.class)).thenReturn(mapper);
@@ -54,6 +55,7 @@ public class UserPointDAOTest {
         UserPointMapper mapper = mock(UserPointMapper.class);
         when(mapper.getByParams(eq(userPoint.getGeom()), any(), anyBoolean())).thenReturn(userPoint);
         when(mapper.getForUpdate(any())).thenReturn(userPoint);
+        when(mapper.generateSpanningTree(any(), anyInt(), anyDouble(), anyBoolean(), any())).thenReturn(1);
 
         //prepare session
         SqlSessionManager sessionManager = mock(SqlSessionManager.class);
@@ -87,6 +89,7 @@ public class UserPointDAOTest {
         UserPointMapper mapper = mock(UserPointMapper.class);
         when(mapper.getByParams(eq(point), any(), anyBoolean())).thenReturn(userPoint); //point is always inserted before querying
         when(mapper.getForUpdate(any())).thenReturn(userPoint);
+        when(mapper.generateSpanningTree(any(), anyInt(), anyDouble(), anyBoolean(), any())).thenReturn(1);
 
         //prepare session
         SqlSessionManager sessionManager = mock(SqlSessionManager.class);

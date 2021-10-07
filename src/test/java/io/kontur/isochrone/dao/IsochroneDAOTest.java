@@ -16,7 +16,7 @@ import static io.kontur.isochrone.domain.enums.OsrmProfile.FOOT;
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.*;
 
-public class IsochroneDAOTest { //todo check all params in verify()
+public class IsochroneDAOTest {
 
     @Test
     public void createTest() {

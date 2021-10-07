@@ -100,7 +100,7 @@ public interface IsochroneMapper {
      * @return selected isochrone object
      */
     @Select("<script>" +
-            "select id, reversed, profile::text as osrmProfile, " +
+            "select id, reversed, profile as osrmProfile, " +
             "is_calculated as isCalculated, ST_AsText(points) as points, ST_AsText(shape) as shape " +
             " from isochrones " +
             "where ST_EQUALS(points, 'SRID=4326;${points}'::geometry)" +
@@ -119,12 +119,13 @@ public interface IsochroneMapper {
      * @param id isochrone id
      */
     @Insert("insert into isochrone_areas (isochrone_id, min, geom) " +
-            //todo new fields -which? since all properties are already in isochrones table
             "select #{id}, min, geom from " +
             "(" +
             "  select array_agg(up.id) as ids " +
             "  from user_points up, isochrones i " +
             "  where i.id = #{id} and ST_Contains(i.points, up.geom)" +
+            "  and up.profile = i.profile" +
+            "  and up.reversed = i.reversed" +
             ") as p, " +
             "calculate_isochrones_dumppoints(p.ids, ${timeLimit}, ${interval});")
     int calculateIsochrones(@Param("id") UUID id, @Param("timeLimit") Integer timeLimit, @Param("interval") Integer interval);

@@ -24,7 +24,7 @@ BEGIN
                  select d.geom, ST_ZMin(d.geom) "minim", ST_ZMax(d.geom) "max"
                  from delaunay_triangles d
              )
-        select isochrone_number * isochrone_interval / 60 "minute",
+        select isochrone_number * isochrone_interval / 60 "min",
                (ST_Dump(ST_MakeValid(
                        ST_ChaikinSmoothing(
                                ST_CollectionExtract(

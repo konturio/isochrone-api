@@ -82,12 +82,12 @@ public class IsochroneCalculationProcessor implements Provider<FluxSink<Isochron
                         .cast(Geometry.class)
                         .parallel()
                         .runOn(isochroneCalculationScheduler)
-                        .doOnNext(o -> userPointDAO.generateSpanningTree(o.toText(), t.getT1().getOsrmProfile(), //todo catch errors from here somehow!
+                        .doOnNext(o -> userPointDAO.generateSpanningTree(o.toText(), t.getT1().getOsrmProfile(),
                                 t.getT1().isReversed()))
                         .sequential()
                         .last()
                         .map(geometry -> t.getT1())
-                        .doOnError(e -> LOG.error(e.getMessage(), e)) //todo handle errors in calculation - so that the app does not hang on retrying the same one
+                        .doOnError(e -> LOG.error(e.getMessage(), e))
                         .onErrorResume(e -> Mono.empty());
                 } else {
                     return Mono.just(t.getT1());
@@ -95,7 +95,7 @@ public class IsochroneCalculationProcessor implements Provider<FluxSink<Isochron
             })
             .parallel()
             .runOn(isochroneCalculationScheduler)
-            .doOnNext(isochroneDAO::calculateIsochrone) //todo do not run if spanning_tree calc failed!
+            .doOnNext(isochroneDAO::calculateIsochrone)
             .sequential()
             .doOnError(e -> LOG.error(e.getMessage(), e))
             .onErrorResume(e -> Flux.empty())
