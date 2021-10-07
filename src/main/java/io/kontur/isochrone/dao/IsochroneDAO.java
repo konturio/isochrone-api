@@ -103,10 +103,15 @@ public class IsochroneDAO {
                 isochroneMapper.generateVoronoiPolygons(forUpdate.getId());
                 isochroneMapper.markIsochroneCalculated(forUpdate.getId());
                 long finish = new Date().getTime();
+                session.commit();
                 LOG.info("Isochrone calculation is done. '{}' {} ms, inserted {} rows into isochrone_areas",
                     isochrone.getId(), finish - start, rows);
+                if (rows == 0) { //session is always committed - so that point is marked as calculated hence not picked up again
+                    throw new RuntimeException("calculateIsochrones generated 0 rows! isochrone.id: " + isochrone.getId());
+                }
+            } else {
+                session.commit();
             }
-            session.commit();
         }
     }
 

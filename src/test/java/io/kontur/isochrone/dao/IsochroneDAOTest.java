@@ -90,6 +90,7 @@ public class IsochroneDAOTest {
         Isochrone isochrone = new Isochrone(UUID.randomUUID(), false, FOOT);
         IsochroneMapper mapper = mock(IsochroneMapper.class);
         when(mapper.getForUpdate(isochrone.getId())).thenReturn(isochrone);
+        when(mapper.calculateIsochrones(any(), anyInt(), anyInt())).thenReturn(1);
         SqlSessionManager sessionManager = mock(SqlSessionManager.class);
         when(sessionManager.getMapper(IsochroneMapper.class)).thenReturn(mapper);
         SqlSession sqlSession = mock(SqlSession.class);
