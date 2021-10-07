@@ -98,7 +98,4 @@ databaseChangeLog:
       file: update-time-annotated-spanning-tree-function-v5.yaml
 - include:
       relativeToChangelogFile: true
-      file: change-isochrone-areas-index.yaml
-- include:
-      relativeToChangelogFile: true
       file: add-closest-voronoi-v3-function.yaml
