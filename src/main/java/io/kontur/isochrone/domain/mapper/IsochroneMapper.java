@@ -118,8 +118,8 @@ public interface IsochroneMapper {
      *
      * @param id isochrone id
      */
-    @Insert("insert into isochrone_areas (isochrone_id, min, geom) " + //todo call new SP here, it must support array of points as input
-            //todo new fields
+    @Insert("insert into isochrone_areas (isochrone_id, min, geom) " +
+            //todo new fields -which? since all properties are already in isochrones table
             "select #{id}, min, geom from " +
             "(" +
             "  select array_agg(up.id) as ids " +
@@ -127,7 +127,7 @@ public interface IsochroneMapper {
             "  where i.id = #{id} and ST_Contains(i.points, up.geom)" +
             ") as p, " +
             "calculate_isochrones_dumppoints(p.ids, ${timeLimit}, ${interval});")
-    void calculateIsochrones(@Param("id") UUID id, @Param("timeLimit") Integer timeLimit, @Param("interval") Integer interval);
+    int calculateIsochrones(@Param("id") UUID id, @Param("timeLimit") Integer timeLimit, @Param("interval") Integer interval);
 
     /**
      * Marks isochrone as calculated

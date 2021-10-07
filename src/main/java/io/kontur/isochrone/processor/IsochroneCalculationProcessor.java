@@ -76,18 +76,18 @@ public class IsochroneCalculationProcessor implements Provider<FluxSink<Isochron
                 }
             })
             .flatMap(t -> {
-                if (CollectionUtils.isNotEmpty(t.getT2())) { //todo check with new SP
+                if (CollectionUtils.isNotEmpty(t.getT2())) {
                     return Mono.just(t)
                         .flatMapIterable(Tuple2::getT2)
                         .cast(Geometry.class)
                         .parallel()
-                        .runOn(isochroneCalculationScheduler) //todo handle errors in calculation - so that the app does not hang on retrying the same one
-                        .doOnNext(o -> userPointDAO.generateSpanningTree(o.toText(), t.getT1().getOsrmProfile(),
+                        .runOn(isochroneCalculationScheduler)
+                        .doOnNext(o -> userPointDAO.generateSpanningTree(o.toText(), t.getT1().getOsrmProfile(), //todo catch errors from here somehow!
                                 t.getT1().isReversed()))
                         .sequential()
                         .last()
                         .map(geometry -> t.getT1())
-                        .doOnError(e -> LOG.error(e.getMessage(), e))
+                        .doOnError(e -> LOG.error(e.getMessage(), e)) //todo handle errors in calculation - so that the app does not hang on retrying the same one
                         .onErrorResume(e -> Mono.empty());
                 } else {
                     return Mono.just(t.getT1());
@@ -95,7 +95,7 @@ public class IsochroneCalculationProcessor implements Provider<FluxSink<Isochron
             })
             .parallel()
             .runOn(isochroneCalculationScheduler)
-            .doOnNext(isochroneDAO::calculateIsochrone)
+            .doOnNext(isochroneDAO::calculateIsochrone) //todo do not run if spanning_tree calc failed!
             .sequential()
             .doOnError(e -> LOG.error(e.getMessage(), e))
             .onErrorResume(e -> Flux.empty())
@@ -104,7 +104,7 @@ public class IsochroneCalculationProcessor implements Provider<FluxSink<Isochron
 
     @Bean
     @Override
-    public FluxSink<Isochrone> get() {
+    public FluxSink<Isochrone> get() { //todo it starts even before the liquibase applies the patch!
         if (calculationSink == null) {
             synchronized (this) {
                 if (calculationSink == null) {

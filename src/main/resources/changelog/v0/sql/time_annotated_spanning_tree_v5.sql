@@ -36,7 +36,7 @@ begin
     into start_node_id, start_point;
 
     if start_node_id is null then
-        return;
+        raise exception 'Cannot find start_node_id!'; --todo more meaningful message
     end if;
 
     -- choose cost column for pgrouting by profile
@@ -45,7 +45,7 @@ begin
     elsif profile in ('car', 'emergency', 'motorbike') then
         cost_column = 'drive_time';
     else
-        return;
+        raise exception 'Unknown OSRM Profile requested: %', profile;
     end if;
 
     return query

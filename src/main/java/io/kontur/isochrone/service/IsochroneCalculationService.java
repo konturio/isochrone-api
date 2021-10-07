@@ -22,7 +22,7 @@ public interface IsochroneCalculationService {
      */
     Isochrone obtainIsochrone(IsochroneDTO isochroneDTO);
 
-    byte[] calculateWKB(IsochroneDTO isochroneDTO);
+    byte[] getTreeWKB(IsochroneDTO isochroneDTO);
 
     /**
      * Calculates population for every point for specified isochrone

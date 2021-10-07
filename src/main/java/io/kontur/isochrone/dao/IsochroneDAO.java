@@ -96,13 +96,15 @@ public class IsochroneDAO {
 
             Isochrone forUpdate = isochroneMapper.getForUpdate(isochrone.getId());
             if (forUpdate != null && !forUpdate.isCalculated()) {
+                LOG.info("Isochrone calculation is started. '{}'", isochrone.getId());
                 long start = new Date().getTime();
-                isochroneMapper.calculateIsochrones(forUpdate.getId(), isochroneTimeLimitSeconds,
+                int rows = isochroneMapper.calculateIsochrones(forUpdate.getId(), isochroneTimeLimitSeconds,
                     isochroneIntervalSeconds);
                 isochroneMapper.generateVoronoiPolygons(forUpdate.getId());
                 isochroneMapper.markIsochroneCalculated(forUpdate.getId());
                 long finish = new Date().getTime();
-                LOG.info("Isochrone calculation is done. '{}' {} ms", isochrone.getId(), finish - start);
+                LOG.info("Isochrone calculation is done. '{}' {} ms, inserted {} rows into isochrone_areas",
+                    isochrone.getId(), finish - start, rows);
             }
             session.commit();
         }

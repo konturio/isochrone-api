@@ -1,6 +1,6 @@
 databaseChangeLog:
 - changeSet:
-    id: add-osrm-profile-type
+    id: integrate-osrm-routing
     author: Ilya Semichastnov
     changes:
     - sqlFile:

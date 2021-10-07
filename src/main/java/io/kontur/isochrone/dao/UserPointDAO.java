@@ -1,12 +1,14 @@
 package io.kontur.isochrone.dao;
 
-import io.kontur.isochrone.domain.enums.OsrmProfile;
 import io.kontur.isochrone.domain.UserPoint;
+import io.kontur.isochrone.domain.enums.OsrmProfile;
 import io.kontur.isochrone.domain.mapper.UserPointMapper;
 import io.kontur.isochrone.utils.Encoding;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 
@@ -16,6 +18,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class UserPointDAO {
 
+    private static final Logger LOG = LoggerFactory.getLogger(UserPointDAO.class);
     private final UserPointMapper mapper;
     private final Integer isochroneTimeLimitSeconds;
     private final SqlSessionFactory sessionFactory;
@@ -57,21 +60,26 @@ public class UserPointDAO {
         try (SqlSession session = sessionFactory.openSession()) {
             UserPointMapper userPointMapper = session.getMapper(UserPointMapper.class);
             //lock point for update. If point is not returned, then it is already locked by other process.
-            UserPoint pointForUpdate = userPointMapper.getForUpdate(point.getId());
+            UserPoint pointForUpdate = userPointMapper.getForUpdate(point.getId()); //todo null
             if (pointForUpdate != null && !pointForUpdate.isCalculated()) {
-                userPointMapper.generateSpanningTree(pointForUpdate.getId(), isochroneTimeLimitSeconds,
-                        point.getOsrmProfile().getMaxSpeed(),
-                        point.isReversed(), point.getOsrmProfile().toString());
+                LOG.info("Generating tree for point {}", pointForUpdate.getId());
+                long start = System.currentTimeMillis();
+                int treeRows = userPointMapper.generateSpanningTree(pointForUpdate.getId(), isochroneTimeLimitSeconds,
+                    point.getOsrmProfile().getMaxSpeed(),
+                    point.isReversed(), point.getOsrmProfile().toString());
                 userPointMapper.markPointCalculated(pointForUpdate.getId());
+                long finish = System.currentTimeMillis();
+                LOG.info("Generated tree for point {}, took {}ms number of rows inserted into spanning_tree: {}",
+                    pointForUpdate.getId(), finish - start, treeRows);
             }
-            session.commit();
+            session.commit(); //todo move within the if block
         }
     }
 
-    public byte[] generateWKB(String point, boolean reversed, OsrmProfile osrmProfile) {
+    public byte[] getTreeWKB(String point, boolean reversed, OsrmProfile osrmProfile) {
         if (StringUtils.isBlank(point)) {
             return null;
         }
-        return (byte[]) mapper.generateWKB(Encoding.encodeSql(point), reversed, osrmProfile);
+        return (byte[]) mapper.getTreeWKB(Encoding.encodeSql(point), reversed, osrmProfile);
     }
 }

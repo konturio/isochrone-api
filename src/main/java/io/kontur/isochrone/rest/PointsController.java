@@ -99,7 +99,11 @@ public class PointsController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, null, e);
         }
 
-        return CompletableFuture.supplyAsync(() -> calculationService.calculateWKB(body), executor)
+        //TODO: must be set in UI! agree with FE
+        body.setOsrmProfile(OsrmProfile.CAR);
+        body.setReversed(false);
+        //end
+        return CompletableFuture.supplyAsync(() -> calculationService.getTreeWKB(body), executor)
             .whenComplete((r, e) -> {
                 if (e == null) {
                     if (r == null) {

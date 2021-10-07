@@ -61,8 +61,8 @@ public class IsochroneCalculationServiceImpl implements IsochroneCalculationServ
         return isochrone;
     }
 
-    public byte[] calculateWKB(IsochroneDTO isochroneDTO) {
-        return userPointDAO.generateWKB(isochroneDTO.getPoints(), isochroneDTO.getReversed(),
+    public byte[] getTreeWKB(IsochroneDTO isochroneDTO) {
+        return userPointDAO.getTreeWKB(isochroneDTO.getPoints(), isochroneDTO.getReversed(),
                 isochroneDTO.getOsrmProfile());
     }
 

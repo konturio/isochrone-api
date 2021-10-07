@@ -77,7 +77,7 @@ public class IsochroneController {
                     }
                 }
             })
-            .thenApply(it -> ResponseEntity.ok().cacheControl(CacheControl.maxAge(3600, TimeUnit.SECONDS)).body(it.data));
+            .thenApply(it -> ResponseEntity.ok().cacheControl(CacheControl.maxAge(3600, TimeUnit.SECONDS)).body(it.getData()));
     }
 
     @Async

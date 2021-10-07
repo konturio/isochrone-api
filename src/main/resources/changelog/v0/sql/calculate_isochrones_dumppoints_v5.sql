@@ -21,7 +21,7 @@ BEGIN
             where point_id = ANY(pointid)
         ),
              delaunay_minmax as (
-                 select d.geom, ST_ZMin(d.geom) "min", ST_ZMax(d.geom) "max"
+                 select d.geom, ST_ZMin(d.geom) "minim", ST_ZMax(d.geom) "max"
                  from delaunay_triangles d
              )
         select isochrone_number * isochrone_interval / 60 "minute",
@@ -43,7 +43,7 @@ BEGIN
              lateral (
                  select t.geom
                  from delaunay_minmax t
-                 where min <= isochrone_number * isochrone_interval
+                 where minim <= isochrone_number * isochrone_interval
                    and max >= (isochrone_number - 1) * isochrone_interval
                  ) d
         group by 1;
