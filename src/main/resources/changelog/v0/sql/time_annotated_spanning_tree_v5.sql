@@ -99,6 +99,7 @@ begin
                                  p.geom
                  from spanning_tree,
                       ST_DumpPoints(seg_geom) p
+                 where p.geom is not null
                  order by p.geom
              ),
              -- calculate ETAs using OSRM tables
@@ -113,6 +114,8 @@ begin
                                     on (not reversed)
                           left join calculate_osrm_eta(destinations, sources, profile) o2
                                     on (reversed)
+                 where o1.finish is not null
+                 or o2.start is not null
                  order by 2
              ),
              -- combine nodes with ETAs
@@ -123,15 +126,14 @@ begin
                       ST_Transform(n.geom, 4326) "node_4326"
                  where n.geom = e.geom
              )
-             -- create time annotated spanning tree
-        select g.geom from (
-           select ST_MakeLine(e1.geom, e2.geom) as geom
-           from spanning_tree s,
-                etas_node_id e1,
-                etas_node_id e2
-           where s.node_from = e1.node_id
-             and s.node_to = e2.node_id
-           ) as g
-        where g.geom is not null;
+-- create time annotated spanning tree
+select ST_MakeLine(e1.geom, e2.geom) as geom
+from spanning_tree s,
+     etas_node_id e1,
+     etas_node_id e2
+where s.node_from = e1.node_id
+  and s.node_to = e2.node_id
+  and e1.geom is not null
+  and e2.geom is not null;
 end;
 $$;
