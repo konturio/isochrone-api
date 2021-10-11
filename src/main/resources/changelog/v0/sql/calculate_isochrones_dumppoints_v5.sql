@@ -15,15 +15,20 @@ as
 $$
 BEGIN
     RETURN QUERY
-        with delaunay_triangles as (
-            select (ST_Dump(ST_ConstrainedDelaunayTriangles(ST_Collect(ST_Transform(t.geom, 3857))))).geom
+        with virtual_tree as ( --distinct segments by X,Y and take the lowest Z (which is the time)
+            select distinct on (ST_FORCE2D(t.geom)) t.geom
             from spanning_tree t
             where point_id = ANY(pointid)
+            order by ST_FORCE2D(t.geom), ST_ZMin(t.geom)
         ),
-             delaunay_minmax as (
-                 select d.geom, ST_ZMin(d.geom) "minim", ST_ZMax(d.geom) "max"
-                 from delaunay_triangles d
-             )
+            delaunay_triangles as (
+                select (ST_Dump(ST_ConstrainedDelaunayTriangles(ST_Collect(ST_Transform(t.geom, 3857))))).geom
+                from virtual_tree t
+            ),
+                 delaunay_minmax as (
+                     select d.geom, ST_ZMin(d.geom) "minim", ST_ZMax(d.geom) "max"
+                     from delaunay_triangles d
+                 )
         select isochrone_number * isochrone_interval / 60 "min",
                (ST_Dump(ST_MakeValid(
                        ST_ChaikinSmoothing(

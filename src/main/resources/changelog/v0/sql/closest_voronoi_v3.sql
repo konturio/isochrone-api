@@ -33,7 +33,7 @@ begin
                                                                          and st_intersects(u.geom, i.points))
                                                                 order by ST_FORCE2D(t.geom), st_zmax(t.geom)) as c
                                                           order by st_zmax(c.geom)) as st) as tst) as z) as y
-                                  group by y.geom) as x
+                                  ) as x
                             where x.min <> x.max) as t
       )
 
