@@ -96,16 +96,23 @@ public class IsochroneDAO {
 
             Isochrone forUpdate = isochroneMapper.getForUpdate(isochrone.getId());
             if (forUpdate != null && !forUpdate.isCalculated()) {
+                //part1: calculate isochrone_areas
                 LOG.info("Isochrone calculation is started. '{}'", isochrone.getId());
-                long start = new Date().getTime();
+                long start = System.currentTimeMillis();
                 int rows = isochroneMapper.calculateIsochrones(forUpdate.getId(), isochroneTimeLimitSeconds,
                     isochroneIntervalSeconds);
+
+                //part2: calculate isochrone_voronoi
+                long voronoiStart = System.currentTimeMillis();
+                LOG.info("Isochrone Voronoi polygons calc is started: '{}'", isochrone.getId());
                 isochroneMapper.generateVoronoiPolygons(forUpdate.getId());
+                LOG.info("Isochrone Voronoi polygons calc is finished: '{}', took {} ms", isochrone.getId(),
+                    System.currentTimeMillis() - voronoiStart);
                 isochroneMapper.markIsochroneCalculated(forUpdate.getId());
-                long finish = new Date().getTime();
                 session.commit();
                 LOG.info("Isochrone calculation is done. '{}' {} ms, inserted {} rows into isochrone_areas",
-                    isochrone.getId(), finish - start, rows);
+                    isochrone.getId(), System.currentTimeMillis() - start, rows);
+
                 if (rows == 0) { //session is always committed - so that point is marked as calculated hence not picked up again
                     throw new RuntimeException("calculateIsochrones generated 0 rows! isochrone.id: " + isochrone.getId());
                 }
