@@ -3,7 +3,7 @@
 isochroneAPI:
   populationAPI: http://localhost:8615
   calculationWorkersNumber: 7
-  isochroneTimeLimitSeconds: 7200
+  isochroneTimeLimitSeconds: 1200
   isochroneIntervalSeconds: 300
   enabledOsrmProfiles: foot,bicycle,motorbike,car,emergency,
 server:
