@@ -21,7 +21,7 @@ public interface UserPointMapper {
     @Insert("insert into user_points" +
         " (geom, profile, reversed) values ('SRID=4326;${geom}'::geometry, '${profile}', ${reversed}) " +
         "on conflict do nothing ")
-    void createOrGetByParams(String geom, OsrmProfile profile, boolean reversed);
+    int createOrGetByParams(String geom, OsrmProfile profile, boolean reversed);
 
     /**
      * Retrieves point with the same coordinates

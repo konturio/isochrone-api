@@ -3,7 +3,7 @@ drop function if exists calculate_osrm_eta;
 create or replace function calculate_osrm_eta(
     sources geometry[], -- source geometries
     destinations geometry[], -- destination geometries
-    profile text, -- OSRM profile
+    profile osrm_profile, -- OSRM profile
     max_table_size integer = 10000 -- max-table-size setting in OSRM
 )
     returns table
@@ -50,10 +50,10 @@ begin
              urls as (
                  select 'http://localhost:' ||
                         case profile
-                            when 'foot' then 5000
-                            when 'bicycle' then 5001
-                            when 'car' then 5002
-                            when 'emergency' then 5003
+                            when 'foot'::osrm_profile then 5000
+                            when 'bicycle'::osrm_profile then 5001
+                            when 'car'::osrm_profile then 5002
+                            when 'emergency'::osrm_profile then 5003
                             end ||
                         '/table/v1/' || profile || '/' ||
                         array_to_string(s.coords, ';') || ';' || array_to_string(d.coords, ';') ||

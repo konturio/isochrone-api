@@ -38,7 +38,10 @@ public class UserPointDAO {
      * @return point
      */
     private UserPoint createOrGetByParams(String geometry, OsrmProfile profile, boolean reversed) {
-        mapper.createOrGetByParams(Encoding.encodeSql(geometry), profile, reversed);
+        int inserted = mapper.createOrGetByParams(Encoding.encodeSql(geometry), profile, reversed);
+        if (inserted > 0) {
+            LOG.info("Inserted new user_point: geometry: {}, osrmProfile: {}, reversed: {}", geometry, profile, reversed);
+        }
         return mapper.getByParams(Encoding.encodeSql(geometry), profile, reversed);
     }
 

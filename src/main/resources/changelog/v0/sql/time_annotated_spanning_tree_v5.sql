@@ -4,7 +4,7 @@ create or replace function time_annotated_spanning_tree(
     start_geom geometry, -- start geometry
     max_speed float, -- maximum speed in mps
     time_limit float, -- time limit in seconds
-    profile text, -- OSRM profile
+    profile osrm_profile, -- OSRM profile
     reversed boolean = false -- calculate reversed routes
 )
     returns TABLE
@@ -28,6 +28,10 @@ begin
     from (select *
           from osm_road_segments
           where ST_Intersects(seg_geom, max_area)
+          and case
+            when profile = 'foot'::osrm_profile then walk_time
+            else drive_time end
+            is not null
           order by start_geom <-> seg_geom
          ) s,
          ST_DumpPoints(s.seg_geom) p
@@ -40,7 +44,7 @@ begin
     end if;
 
     -- choose cost column for pgrouting by profile
-    if profile = 'foot' then
+    if profile = 'foot'::osrm_profile then
         cost_column = 'walk_time';
     elsif profile in ('car', 'emergency', 'motorbike') then
         cost_column = 'drive_time';
@@ -54,6 +58,10 @@ begin
             select *
             from osm_road_segments s
             where ST_Intersects(seg_geom, max_area)
+            and case
+                when profile = 'foot'::osrm_profile then walk_time
+                else drive_time end
+                is not null
         ),
              -- extract spanning tree with distances less then max_distance
              driving_distance as (
@@ -74,7 +82,7 @@ begin
                                           false,
                                           true
                           ) d,
-                      osm_road_segments s
+                      segments s
                  where d.edge = s.seg_id
              ),
              -- build spanning tree with extra edges
