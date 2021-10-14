@@ -6,8 +6,8 @@ isochroneAPI:
   isochroneTimeLimitSeconds: 1200
   isochroneIntervalSeconds: 300
   enabledIsochroneProfiles: foot,bicycle,motorbike,car,emergency,
-  overrideIsochroneProfile: car
-  overrideReversedIsochrone: true
+#  overrideIsochroneProfile: car
+#  overrideReversedIsochrone: true
 server:
   port: 8614
   servlet:
