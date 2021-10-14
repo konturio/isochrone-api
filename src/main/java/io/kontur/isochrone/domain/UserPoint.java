@@ -1,7 +1,6 @@
 package io.kontur.isochrone.domain;
 
-import io.kontur.isochrone.domain.enums.OsrmProfile;
-import lombok.AllArgsConstructor;
+import io.kontur.isochrone.domain.enums.IsochroneProfile;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.apache.ibatis.annotations.AutomapConstructor;
@@ -16,7 +15,7 @@ import java.util.UUID;
 public class UserPoint {
     private final UUID id;
     private final boolean reversed;
-    private final OsrmProfile osrmProfile;
+    private final IsochroneProfile isochroneProfile;
     private final String geom;
 
     private boolean isCalculated;
@@ -24,11 +23,11 @@ public class UserPoint {
     @AutomapConstructor //required for myBatis
 
     public UserPoint(UUID id, boolean reversed,
-                     OsrmProfile osrmProfile,
+                     IsochroneProfile isochroneProfile,
                      String geom, boolean isCalculated) {
         this.id = id;
         this.reversed = reversed;
-        this.osrmProfile = osrmProfile;
+        this.isochroneProfile = isochroneProfile;
         this.geom = geom;
         this.isCalculated = isCalculated;
     }

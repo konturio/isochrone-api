@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import io.kontur.isochrone.domain.enums.OsrmProfile;
+import io.kontur.isochrone.domain.enums.IsochroneProfile;
 import io.kontur.isochrone.dto.IsochroneDTO;
 import io.kontur.isochrone.service.IsochroneCalculationService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -35,14 +35,14 @@ public class PointsController {
 
     private final IsochroneCalculationService calculationService;
     private final ExecutorService executor;
-    private final ArrayList<OsrmProfile> enabledOsrmProfiles;
+    private final ArrayList<IsochroneProfile> enabledIsochroneProfiles;
 
     public PointsController(IsochroneCalculationService calculationService,
                             ExecutorService executor,
-                            ArrayList<OsrmProfile> enabledOsrmProfiles) {
+                            ArrayList<IsochroneProfile> enabledIsochroneProfiles) {
         this.calculationService = calculationService;
         this.executor = executor;
-        this.enabledOsrmProfiles = enabledOsrmProfiles;
+        this.enabledIsochroneProfiles = enabledIsochroneProfiles;
     }
 
     @Async
@@ -82,7 +82,7 @@ public class PointsController {
 
                 //todo check param names / agree with UI
                 node.put("reversed", r.isReversed());
-                node.put("profile", r.getOsrmProfile().toString());
+                node.put("profile", r.getIsochroneProfile().toString());
                 return node;
             });
     }
@@ -123,10 +123,10 @@ public class PointsController {
     public String profiles() {
         JsonObject jsonObject = new JsonObject();
         JsonArray array = new JsonArray();
-        for (OsrmProfile value : enabledOsrmProfiles) {
+        for (IsochroneProfile value : enabledIsochroneProfiles) {
             array.add(value.toString());
         }
-        jsonObject.add(OsrmProfile.class.getSimpleName(), array);
+        jsonObject.add(IsochroneProfile.class.getSimpleName(), array);
         return gson.toJson(jsonObject);
     }
 

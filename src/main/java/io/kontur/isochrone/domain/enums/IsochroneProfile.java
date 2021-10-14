@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 
 import java.util.Arrays;
 
-public enum OsrmProfile {
+public enum IsochroneProfile {
     FOOT("foot", 1.4), //5 kmh
     BICYCLE("bicycle", 4.15), //15 kmh
     CAR("car", 16.7), //60 kmh
@@ -14,14 +14,14 @@ public enum OsrmProfile {
     private final String profile;
     private final double maxSpeed;
 
-    OsrmProfile(String profile, double maxSpeed) {
+    IsochroneProfile(String profile, double maxSpeed) {
         this.profile = profile;
         this.maxSpeed = maxSpeed;
     }
 
     @JsonCreator
-    public static OsrmProfile fromString(String name) {
-        return Arrays.stream(OsrmProfile.values())
+    public static IsochroneProfile fromString(String name) {
+        return Arrays.stream(IsochroneProfile.values())
                 .filter(t -> t.profile.equals(name))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("No enum constant " + name));

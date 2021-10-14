@@ -1,6 +1,6 @@
 package io.kontur.isochrone.settings;
 
-import io.kontur.isochrone.domain.enums.OsrmProfile;
+import io.kontur.isochrone.domain.enums.IsochroneProfile;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,6 +18,8 @@ public class IsochroneApiSettingsFactory {
     private int calculationWorkersNumber;
     private int isochroneTimeLimitSeconds;
     private int isochroneIntervalSeconds;
+    private IsochroneProfile overrideIsochroneProfile;
+    private Boolean overrideReversedIsochrone;
 
     @Bean
     @Qualifier("populationApi")
@@ -60,16 +62,36 @@ public class IsochroneApiSettingsFactory {
     }
 
     @Bean
-    @Qualifier("enabledOsrmProfiles")
-    public ArrayList<OsrmProfile> enabledOsrmProfiles(@Value("${isochroneAPI.enabledOsrmProfiles}")
-                                                                  String enabledOsrmProfiles) {
-        ArrayList<OsrmProfile> profiles = new ArrayList<>();
-        if (StringUtils.isNotBlank(enabledOsrmProfiles)) {
-            Arrays.stream(enabledOsrmProfiles.split(",")).forEach(it ->
-                    profiles.add(OsrmProfile.fromString(it.trim()))
+    @Qualifier("overrideIsochroneProfile")
+    public IsochroneProfile getOverrideIsochroneProfile() {
+        return overrideIsochroneProfile;
+    }
+
+    public void setOverrideIsochroneProfile(IsochroneProfile overrideIsochroneProfile) {
+        this.overrideIsochroneProfile = overrideIsochroneProfile;
+    }
+
+    @Bean
+    @Qualifier("overrideReversedIsochrone")
+    public Boolean getOverrideReversedIsochrone() {
+        return overrideReversedIsochrone;
+    }
+
+    public void setOverrideReversedIsochrone(Boolean overrideReversedIsochrone) {
+        this.overrideReversedIsochrone = overrideReversedIsochrone;
+    }
+
+    @Bean
+    @Qualifier("enabledIsochroneProfiles")
+    public ArrayList<IsochroneProfile> enabledIsochroneProfiles(@Value("${isochroneAPI.enabledIsochroneProfiles}")
+                                                                  String enabledIsochroneProfiles) {
+        ArrayList<IsochroneProfile> profiles = new ArrayList<>();
+        if (StringUtils.isNotBlank(enabledIsochroneProfiles)) {
+            Arrays.stream(enabledIsochroneProfiles.split(",")).forEach(it ->
+                    profiles.add(IsochroneProfile.fromString(it.trim()))
             );
         } else {
-            throw new RuntimeException("isochroneAPI.enabledOsrmProfiles must be specified!");
+            throw new RuntimeException("isochroneAPI.enabledIsochroneProfiles must be specified!");
         }
         return profiles;
     }

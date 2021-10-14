@@ -11,7 +11,7 @@ import reactor.core.publisher.FluxSink;
 
 import java.util.UUID;
 
-import static io.kontur.isochrone.domain.enums.OsrmProfile.FOOT;
+import static io.kontur.isochrone.domain.enums.IsochroneProfile.FOOT;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Matchers.any;
 import static org.mockito.Mockito.mock;

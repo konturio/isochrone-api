@@ -12,7 +12,7 @@ import org.springframework.test.context.junit4.SpringRunner;
 import javax.sql.DataSource;
 import java.util.UUID;
 
-import static io.kontur.isochrone.domain.enums.OsrmProfile.FOOT;
+import static io.kontur.isochrone.domain.enums.IsochroneProfile.FOOT;
 import static org.junit.Assert.*;
 
 @RunWith(SpringRunner.class)

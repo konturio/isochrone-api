@@ -2,15 +2,10 @@ package io.kontur.isochrone.domain.mapper;
 
 import io.kontur.isochrone.domain.Isochrone;
 import io.kontur.isochrone.domain.IsochroneArea;
-import io.kontur.isochrone.domain.enums.OsrmProfile;
-import io.kontur.isochrone.domain.typehandler.OsrmProfileTypeHandler;
-import io.kontur.isochrone.domain.typehandler.UUIDTypeHandler;
+import io.kontur.isochrone.domain.enums.IsochroneProfile;
 import io.kontur.isochrone.dto.IsochroneVoronoiDTO;
 import io.kontur.isochrone.domain.Tile;
 import org.apache.ibatis.annotations.*;
-import org.apache.ibatis.type.BooleanTypeHandler;
-import org.apache.ibatis.type.IntegerTypeHandler;
-import org.apache.ibatis.type.StringTypeHandler;
 
 import java.util.List;
 import java.util.UUID;
@@ -42,11 +37,11 @@ public interface IsochroneMapper {
             "null " +
             "</otherwise>" +
             "</choose>" +
-            ", ${reversed}, '${osrmProfile}') " +
+            ", ${reversed}, '${isochroneProfile}') " +
             "on conflict do nothing " +
         "</script>")
     void createIfNotExists(String points, String shape, boolean reversed,
-                           OsrmProfile osrmProfile);
+                           IsochroneProfile isochroneProfile);
 
     /**
      * Returns isochrone by its id
@@ -54,7 +49,7 @@ public interface IsochroneMapper {
      * @param id isochrone id
      * @return selected isochrone object
      */
-    @Select("select id, reversed, profile::text as osrmProfile, " +
+    @Select("select id, reversed, profile::text as isochroneProfile, " +
             "is_calculated as isCalculated, ST_AsText(points) as points, ST_AsText(shape) as shape " +
             " from isochrones " +
             "where id = #{id}")
@@ -75,7 +70,7 @@ public interface IsochroneMapper {
      * @param id isochrone id
      * @return selected isochrone object
      */
-    @Select("select id, reversed, profile::text as osrmProfile, " +
+    @Select("select id, reversed, profile::text as isochroneProfile, " +
             "is_calculated as isCalculated, ST_AsText(points) as points, ST_AsText(shape) as shape " +
             " from isochrones " +
             "where id = #{id} and is_calculated = false FOR UPDATE SKIP LOCKED")
@@ -86,7 +81,7 @@ public interface IsochroneMapper {
      *
      * @return selected isochrone objects
      */
-    @Select("select id, reversed, profile::text as osrmProfile, " +
+    @Select("select id, reversed, profile::text as isochroneProfile, " +
             "is_calculated as isCalculated, ST_AsText(points) as points, ST_AsText(shape) as shape " +
             " from isochrones " +
             "where is_calculated = false")
@@ -100,18 +95,18 @@ public interface IsochroneMapper {
      * @return selected isochrone object
      */
     @Select("<script>" +
-            "select id, reversed, profile as osrmProfile, " +
+            "select id, reversed, profile as isochroneProfile, " +
             "is_calculated as isCalculated, ST_AsText(points) as points, ST_AsText(shape) as shape " +
             " from isochrones " +
             "where ST_EQUALS(points, 'SRID=4326;${points}'::geometry)" +
             "<if test='!(shape == null or shape == \"\")'>" +
             " and ST_EQUALS(shape, 'SRID=4326;${shape}'::geometry) " +
             "</if> " +
-            " and reversed = ${reversed} and profile = '${osrmProfile}' " +
+            " and reversed = ${reversed} and profile = '${isochroneProfile}' " +
             "limit 1" +
             "</script>")
     Isochrone getByParams(@Param("points") String points, @Param("shape") String shape,
-                          @Param("reversed") boolean reversed, @Param("osrmProfile") OsrmProfile osrmProfile);
+                          @Param("reversed") boolean reversed, @Param("isochroneProfile") IsochroneProfile isochroneProfile);
 
     /**
      * Starts isochrone calculation

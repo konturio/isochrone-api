@@ -1,7 +1,7 @@
 package io.kontur.isochrone.dao;
 
 import io.kontur.isochrone.domain.UserPoint;
-import io.kontur.isochrone.domain.enums.OsrmProfile;
+import io.kontur.isochrone.domain.enums.IsochroneProfile;
 import io.kontur.isochrone.domain.mapper.UserPointMapper;
 import io.kontur.isochrone.utils.Encoding;
 import org.apache.commons.lang3.StringUtils;
@@ -37,10 +37,10 @@ public class UserPointDAO {
      * @param geometry geometry in WKT format
      * @return point
      */
-    private UserPoint createOrGetByParams(String geometry, OsrmProfile profile, boolean reversed) {
+    private UserPoint createOrGetByParams(String geometry, IsochroneProfile profile, boolean reversed) {
         int inserted = mapper.createOrGetByParams(Encoding.encodeSql(geometry), profile, reversed);
         if (inserted > 0) {
-            LOG.info("Inserted new user_point: geometry: {}, osrmProfile: {}, reversed: {}", geometry, profile, reversed);
+            LOG.info("Inserted new user_point: geometry: {}, isochroneProfile: {}, reversed: {}", geometry, profile, reversed);
         }
         return mapper.getByParams(Encoding.encodeSql(geometry), profile, reversed);
     }
@@ -50,7 +50,7 @@ public class UserPointDAO {
      *
      * @param geometry POINT WKT geometry
      */
-    public void generateSpanningTree(String geometry, OsrmProfile profile, boolean reversed) {
+    public void generateSpanningTree(String geometry, IsochroneProfile profile, boolean reversed) {
         if (StringUtils.isBlank(geometry)) {
             return;
         }
@@ -65,11 +65,19 @@ public class UserPointDAO {
             //lock point for update. If point is not returned, then it is already locked by other process.
             UserPoint pointForUpdate = userPointMapper.getForUpdate(point.getId());
             if (pointForUpdate != null && !pointForUpdate.isCalculated()) {
-                LOG.info("Generating tree for point '{}'", pointForUpdate.getId());
+                int treeRows;
                 long start = System.currentTimeMillis();
-                int treeRows = userPointMapper.generateSpanningTree(pointForUpdate.getId(), isochroneTimeLimitSeconds,
-                    point.getOsrmProfile().getMaxSpeed(),
-                    point.isReversed(), point.getOsrmProfile());
+                if (point.getIsochroneProfile() == IsochroneProfile.FOOT) {
+                    LOG.info("Generating tree for point (non-OSRM) '{}'", pointForUpdate.getId());
+                    treeRows = userPointMapper.generateSpanningTree(pointForUpdate.getId(), isochroneTimeLimitSeconds,
+                        point.getIsochroneProfile().getMaxSpeed(),
+                        point.isReversed());
+                } else {
+                    LOG.info("Generating tree for point (OSRM) '{}'", pointForUpdate.getId());
+                    treeRows = userPointMapper.generateSpanningTreeOsrm(pointForUpdate.getId(), isochroneTimeLimitSeconds,
+                        point.getIsochroneProfile().getMaxSpeed(),
+                        point.isReversed(), point.getIsochroneProfile());
+                }
                 userPointMapper.markPointCalculated(pointForUpdate.getId());
                 long finish = System.currentTimeMillis();
                 session.commit();
@@ -85,10 +93,10 @@ public class UserPointDAO {
         }
     }
 
-    public byte[] getTreeWKB(String point, boolean reversed, OsrmProfile osrmProfile) {
+    public byte[] getTreeWKB(String point, boolean reversed, IsochroneProfile isochroneProfile) {
         if (StringUtils.isBlank(point)) {
             return null;
         }
-        return (byte[]) mapper.getTreeWKB(Encoding.encodeSql(point), reversed, osrmProfile);
+        return (byte[]) mapper.getTreeWKB(Encoding.encodeSql(point), reversed, isochroneProfile);
     }
 }

@@ -12,7 +12,7 @@ import org.mockito.Mockito;
 import java.util.Optional;
 import java.util.UUID;
 
-import static io.kontur.isochrone.domain.enums.OsrmProfile.FOOT;
+import static io.kontur.isochrone.domain.enums.IsochroneProfile.FOOT;
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.*;
 

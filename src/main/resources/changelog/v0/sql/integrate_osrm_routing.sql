@@ -1,5 +1,5 @@
 ---------new enums
-create type osrm_profile as enum ('foot', 'bicycle', 'car', 'emergency', 'motorbike');
+create type iso_profile as enum ('foot', 'bicycle', 'car', 'emergency', 'motorbike');
 create type iso_mode as enum ('time', 'distance');
 
 ----------user points
@@ -8,7 +8,7 @@ drop index if exists user_points_geom;
 
 --add new columns
 alter table user_points
-add column profile osrm_profile default 'foot'::osrm_profile not null,
+add column profile iso_profile default 'foot'::iso_profile not null,
     add column reversed boolean default false not null;
 
 --add new composite unique index
@@ -28,7 +28,7 @@ alter table isochrones
     drop column if exists calculation_mode,
     drop column if exists direction,
     add column iso iso_mode default 'time'::iso_mode not null,
-    add column profile osrm_profile default 'foot'::osrm_profile not null,
+    add column profile iso_profile default 'foot'::iso_profile not null,
     add column reversed boolean default false not null;
 
 --composite unique index

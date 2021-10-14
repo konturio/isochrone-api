@@ -16,7 +16,7 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import static io.kontur.isochrone.domain.enums.OsrmProfile.FOOT;
+import static io.kontur.isochrone.domain.enums.IsochroneProfile.FOOT;
 import static org.mockito.Mockito.*;
 
 public class CalculateIsochronesOnStartupIT {

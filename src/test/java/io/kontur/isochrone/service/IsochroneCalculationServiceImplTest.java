@@ -4,7 +4,6 @@ import io.kontur.isochrone.dao.IsochroneDAO;
 import io.kontur.isochrone.dao.UserPointDAO;
 import io.kontur.isochrone.domain.Isochrone;
 import io.kontur.isochrone.domain.IsochroneArea;
-import io.kontur.isochrone.domain.enums.OsrmProfile;
 import io.kontur.isochrone.dto.IsochroneDTO;
 import io.kontur.isochrone.dto.IsochroneVoronoiDTO;
 import io.kontur.isochrone.dto.PopulationApiInputDTO;
@@ -18,7 +17,7 @@ import reactor.core.publisher.FluxSink;
 
 import java.util.*;
 
-import static io.kontur.isochrone.domain.enums.OsrmProfile.FOOT;
+import static io.kontur.isochrone.domain.enums.IsochroneProfile.FOOT;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Matchers.any;
@@ -73,7 +72,7 @@ public class IsochroneCalculationServiceImplTest {
         dto.setShape("POLYGON((34.49 34.1,36.8 34.1,36.8 33.37,34.49 33.37,34.49 34.1))");
         dto.setPoints("POLYGON((34.54 32.19,35.06 32.19,35.06 31.96,34.54 31.96,34.54 32.19))");
         dto.setReversed(false);
-        dto.setOsrmProfile(FOOT);
+        dto.setIsochroneProfile(FOOT);
 
         Isochrone expectedResult = new Isochrone(UUID.randomUUID(), false, FOOT);
 
@@ -95,7 +94,7 @@ public class IsochroneCalculationServiceImplTest {
         dto.setShape("POLYGON((34.49 34.1,36.8 34.1,36.8 33.37,34.49 33.37,34.49 34.1))");
         dto.setPoints("POLYGON((34.54 32.19,35.06 32.19,35.06 31.96,34.54 31.96,34.54 32.19))");
         dto.setReversed(false);
-        dto.setOsrmProfile(FOOT);
+        dto.setIsochroneProfile(FOOT);
 
         Isochrone expectedResult = new Isochrone(UUID.randomUUID(), false, FOOT);
         expectedResult.setPoints(dto.getPoints());

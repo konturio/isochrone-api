@@ -1,7 +1,8 @@
 databaseChangeLog:
 - changeSet:
     id: update-time-annotated-spanning-tree-function-v5
-    author: Yevhen Kyslomed
+    author: Ilya Semichastnov
+    comments: added "reversed" mode to PGR call
     changes:
     - sqlFile:
         dbms: postgresql
