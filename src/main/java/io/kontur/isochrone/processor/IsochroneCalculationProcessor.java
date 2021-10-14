@@ -82,7 +82,8 @@ public class IsochroneCalculationProcessor implements Provider<FluxSink<Isochron
                         .cast(Geometry.class)
                         .parallel()
                         .runOn(isochroneCalculationScheduler)
-                        .doOnNext(o -> userPointDAO.generateSpanningTree(o.toText()))
+                        .doOnNext(o -> userPointDAO.generateSpanningTree(o.toText(), t.getT1().getIsochroneProfile(),
+                                t.getT1().isReversed()))
                         .sequential()
                         .last()
                         .map(geometry -> t.getT1())
@@ -103,7 +104,7 @@ public class IsochroneCalculationProcessor implements Provider<FluxSink<Isochron
 
     @Bean
     @Override
-    public FluxSink<Isochrone> get() {
+    public FluxSink<Isochrone> get() { //todo it starts even before the liquibase applies the patch!
         if (calculationSink == null) {
             synchronized (this) {
                 if (calculationSink == null) {

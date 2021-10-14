@@ -72,11 +72,12 @@ public class IsochroneController {
                     if (e.getCause() instanceof IllegalArgumentException) {
                         throw new ResponseStatusException(HttpStatus.NOT_FOUND);
                     } else {
+                        LOG.warn("getTileById: Internal Server Error: {}", e.getMessage(), e);
                         throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, null, e);
                     }
                 }
             })
-            .thenApply(it -> ResponseEntity.ok().cacheControl(CacheControl.maxAge(3600, TimeUnit.SECONDS)).body(it.data));
+            .thenApply(it -> ResponseEntity.ok().cacheControl(CacheControl.maxAge(3600, TimeUnit.SECONDS)).body(it.getData()));
     }
 
     @Async
@@ -96,6 +97,7 @@ public class IsochroneController {
                     if (e.getCause() instanceof IllegalArgumentException) {
                         throw new ResponseStatusException(HttpStatus.NOT_FOUND);
                     } else {
+                        LOG.warn("/population: Internal Server Error: {}", e.getMessage(), e);
                         throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, null, e);
                     }
                 }

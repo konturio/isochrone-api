@@ -1,0 +1,11 @@
+databaseChangeLog:
+- changeSet:
+    id: update-time-annotated-spanning-tree-function-osrm
+    author: Yevhen Kyslomed
+    changes:
+    - sqlFile:
+        dbms: postgresql
+        encoding: utf8
+        path: sql/time_annotated_spanning_tree_osrm.sql
+        relativeToChangelogFile: true
+        splitStatements: false

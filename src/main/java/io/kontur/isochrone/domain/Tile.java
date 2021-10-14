@@ -7,6 +7,10 @@ package io.kontur.isochrone.domain;
  */
 public class Tile {
     
-    public byte[] data;
+    private byte[] data;
+
+    public byte[] getData() {
+        return data;
+    }
     
 }

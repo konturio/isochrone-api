@@ -1,75 +1,36 @@
 package io.kontur.isochrone.dto;
 
-import io.kontur.isochrone.processor.CalculationDirection;
-import io.kontur.isochrone.processor.CalculationMode;
-import io.kontur.isochrone.processor.CalculationProfile;
+import io.kontur.isochrone.domain.enums.IsochroneProfile;
+import lombok.Data;
+import org.apache.commons.lang3.StringUtils;
+import org.locationtech.jts.io.WKTReader;
 
 import java.util.List;
 import java.util.UUID;
 
+@Data
 public class IsochroneDTO {
-
     private UUID id;
+    private IsochroneProfile isochroneProfile = IsochroneProfile.CAR; //todo must be set by FE
+    private Boolean reversed = false; //todo must be set by FE
     private String points;
     private String shape;
-    private CalculationProfile profile = CalculationProfile.WALKING;
-    private CalculationMode iso = CalculationMode.TIME;
-    private CalculationDirection direction = CalculationDirection.TO_POINT;
     private List<Integer> steps;
 
-    public UUID getId() {
-        return id;
-    }
+    public void validateUserInput(WKTReader WKT_READER) throws Exception {
 
-    public void setId(UUID id) {
-        this.id = id;
-    }
-
-    public String getPoints() {
-        return points;
-    }
-
-    public void setPoints(String points) {
-        this.points = points;
-    }
-
-    public String getShape() {
-        return shape;
-    }
-
-    public void setShape(String shape) {
-        this.shape = shape;
-    }
-
-    public CalculationProfile getProfile() {
-        return profile;
-    }
-
-    public void setProfile(CalculationProfile profile) {
-        this.profile = profile;
-    }
-
-    public CalculationMode getIso() {
-        return iso;
-    }
-
-    public void setIso(CalculationMode iso) {
-        this.iso = iso;
-    }
-
-    public CalculationDirection getDirection() {
-        return direction;
-    }
-
-    public void setDirection(CalculationDirection direction) {
-        this.direction = direction;
-    }
-
-    public List<Integer> getSteps() {
-        return steps;
-    }
-
-    public void setSteps(List<Integer> steps) {
-        this.steps = steps;
+        //user input validation
+        if (StringUtils.isNotBlank(getPoints())) {
+            WKT_READER.read(getPoints());
+        }
+        if (StringUtils.isNotBlank(getShape())) {
+            WKT_READER.read(getShape());
+        }
+        if (getReversed() == null) {
+            throw new Exception("'reversed' param must be set!");
+        }
+        if (getIsochroneProfile() == null) {
+            throw new Exception("'isochroneProfile' param must be set!");
+        }
     }
 }

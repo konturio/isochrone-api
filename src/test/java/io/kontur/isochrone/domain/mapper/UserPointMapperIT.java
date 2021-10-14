@@ -12,6 +12,7 @@ import org.springframework.test.context.junit4.SpringRunner;
 import javax.sql.DataSource;
 import java.util.UUID;
 
+import static io.kontur.isochrone.domain.enums.IsochroneProfile.FOOT;
 import static org.junit.Assert.*;
 
 @RunWith(SpringRunner.class)
@@ -37,22 +38,22 @@ public class UserPointMapperIT {
     }
 
     private void createTest() {
-        mapper.createOrGetByGeometry("POINT(0 1)");
-        UserPoint userPoint = mapper.getByGeometry("POINT(0 1)");
+        mapper.createOrGetByParams("POINT(0 1)", FOOT, false);
+        UserPoint userPoint = mapper.getByParams("POINT(0 1)", FOOT, false);
         assertNotNull(userPoint.getId());
     }
 
     private UserPoint getByGeometryTest() {
-        UserPoint userPoint = mapper.getByGeometry("POINT(0 1)");
+        UserPoint userPoint = mapper.getByParams("POINT(0 1)", FOOT, false);
         assertNotNull(userPoint);
-        userPoint = mapper.getByGeometry("POINT(0 1)");
+        userPoint = mapper.getByParams("POINT(0 1)", FOOT, false);
         assertEquals("POINT(0 1)", userPoint.getGeom());
         return userPoint;
     }
 
     private void markCalculatedTest(UUID uuid) {
         mapper.markPointCalculated(uuid);
-        UserPoint userPoint = mapper.getByGeometry("POINT(0 1)");
+        UserPoint userPoint = mapper.getByParams("POINT(0 1)", FOOT, false);
         assertNotNull(userPoint);
         assertTrue(userPoint.isCalculated());
     }

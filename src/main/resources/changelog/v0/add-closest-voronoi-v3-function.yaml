@@ -1,0 +1,12 @@
+databaseChangeLog:
+- changeSet:
+    id: add-closest-voronoi-v3-function
+    author: Ilya Semichastnov
+    comments: minor fix so that new isochrones/user_points params (reversed, osrmProfile) are taken into account
+    changes:
+    - sqlFile:
+        dbms: postgresql
+        encoding: utf8
+        path: sql/closest_voronoi_v3.sql
+        relativeToChangelogFile: true
+        splitStatements: false

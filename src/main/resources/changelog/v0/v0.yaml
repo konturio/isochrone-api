@@ -84,3 +84,21 @@ databaseChangeLog:
 - include:
     relativeToChangelogFile: true
     file: add-calculate-isochrone-dumppoint-function-v4.yaml
+- include:
+    relativeToChangelogFile: true
+    file: integrate-osrm-routing.yaml
+- include:
+    relativeToChangelogFile: true
+    file: calculate-osrm-eta.yaml
+- include:
+      relativeToChangelogFile: true
+      file: add-calculate-isochrone-dumppoint-function-v5.yaml
+- include:
+      relativeToChangelogFile: true
+      file: update-time-annotated-spanning-tree-function-osrm.yaml
+- include:
+      relativeToChangelogFile: true
+      file: add-closest-voronoi-v3-function.yaml
+- include:
+      relativeToChangelogFile: true
+      file: update-time-annotated-spanning-tree-function-v5.yaml

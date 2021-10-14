@@ -5,6 +5,7 @@ isochroneAPI:
   calculationWorkersNumber: 7
   isochroneTimeLimitSeconds: 7200
   isochroneIntervalSeconds: 300
+  enabledIsochroneProfiles: foot,bicycle,motorbike,car,emergency,
 server:
   port: 8614
   servlet:
@@ -16,7 +17,7 @@ spring:
     changelog: classpath:changelog/changelog-master.yaml
   datasource:
     type: com.zaxxer.hikari.HikariDataSource
-    url: jdbc:tc:postgis:13-3.1://localhost/isochrone-api?TC_INITSCRIPT=changelog/extensions.sql
+    url: jdbc:tc:postgis:13-3.1://localhost/isochrone-api
     password: isochrone-api
     username: isochrone-api
     hikari:

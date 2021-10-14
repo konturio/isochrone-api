@@ -3,13 +3,13 @@
 API to serve and calculate isochrones
 
 Isochrone calculation stages:
-- Spanning tree generation (time_annotated_spanning_tree_v4.sql):
+- Spanning tree generation (time_annotated_spanning_tree_v5.sql):
   - Define starting point as the nearest osm node
-  - Define possible area as 2 hours walk time from starting point
+  - Define possible area as 2 hours walk/drive time from starting point
   - Calculate driving distance(time) for each road segment
 - Resulted spanning tree is returned to FrontEnd in WKB format in order to speed up calculation process for a user
-- Calculate point isochrone based on spanning tree. Split isochrone into 5min sections. (calculate_isochrones_dumppoints_v4.sql)
-- Calculate isochrone for the whole user input (which might be more than one point) (closest_voronoi_v2.sql)
+- Calculate point isochrone based on spanning tree. Split isochrone into 5min sections. (calculate_isochrones_dumppoints_v5.sql)
+- Calculate isochrone for the whole user input (which might be more than one point) (closest_voronoi_v3.sql)
 
 
 ### Startup process
@@ -83,6 +83,10 @@ Here is list of available options and env variables:
     PostGIS should be installed with --with-sfcgal option
     Install pgRouting: https://docs.pgrouting.org/3.1/en/pgRouting-installation.html
 
+##### Other dependencies
+    http extension for postgresql:
+    https://github.com/pramsey/pgsql-http.git
+
 ##### Run on your database before running with "-u" option:
 
     CREATE EXTENSION postgis;
@@ -90,5 +94,6 @@ Here is list of available options and env variables:
     CREATE EXTENSION uuid-ossp;
     CREATE EXTENSION btree_gist;
     CREATE EXTENSION pgRouting;
+    CREATE EXTENSION http;
 
     install functions from https://github.com/mapbox/postgis-vt-util

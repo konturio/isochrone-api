@@ -1,32 +1,21 @@
 package io.kontur.isochrone.domain;
 
-public class IsochroneArea {
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.RequiredArgsConstructor;
+import org.apache.ibatis.annotations.AutomapConstructor;
 
-    private Long id;
+@Data
+@RequiredArgsConstructor //though it's included into @Data, its not generated because an (AllArgsConstructor) exists
+public class IsochroneArea {
+    private final Long id;
     private String geom;
     private int min;
 
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
+    @AutomapConstructor //required for myBatis
+    public IsochroneArea(Long id, String geom, int min) {
         this.id = id;
-    }
-
-    public String getGeom() {
-        return geom;
-    }
-
-    public void setGeom(String geom) {
         this.geom = geom;
-    }
-
-    public int getMin() {
-        return min;
-    }
-
-    public void setMin(int min) {
         this.min = min;
     }
 }

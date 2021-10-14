@@ -1,5 +1,6 @@
 package io.kontur.isochrone.domain.mapper;
 
+import io.kontur.isochrone.domain.enums.IsochroneProfile;
 import io.kontur.isochrone.domain.UserPoint;
 import org.apache.ibatis.annotations.*;
 
@@ -18,18 +19,18 @@ public interface UserPointMapper {
      */
     @Options(useGeneratedKeys = true, keyColumn = "id")
     @Insert("insert into user_points" +
-        " (geom) values ('SRID=4326;${geom}'::geometry) " +
+        " (geom, profile, reversed) values ('SRID=4326;${geom}'::geometry, '${profile}', ${reversed}) " +
         "on conflict do nothing ")
-    void createOrGetByGeometry(String geom);
+    int createOrGetByParams(String geom, IsochroneProfile profile, boolean reversed);
 
     /**
      * Retrieves point with the same coordinates
      *
      * @param geom WKT POINT geometry
      */
-    @Select("select id, is_calculated as isCalculated, ST_AsText(geom) as geom from user_points " +
-            "where ST_EQUALS(geom, 'SRID=4326;${value}'::geometry)")
-    UserPoint getByGeometry(String geom);
+    @Select("select id, reversed, profile::text as isochroneProfile, ST_AsText(geom) as geom, is_calculated as isCalculated from user_points " +
+            "where ST_EQUALS(geom, 'SRID=4326;${geom}'::geometry) and profile = '${profile}' and reversed = ${reversed}")
+    UserPoint getByParams(String geom, IsochroneProfile profile, boolean reversed);
 
 
     /**
@@ -37,19 +38,35 @@ public interface UserPointMapper {
      *
      * @param id point id
      */
-    @Select("select id, is_calculated as isCalculated, ST_AsText(geom) as geom from user_points " +
+    @Select("select id, reversed, profile::text as isochroneProfile, ST_AsText(geom) as geom, is_calculated as isCalculated from user_points " +
             "where id = #{id} and is_calculated = false FOR UPDATE SKIP LOCKED")
     UserPoint getForUpdate(UUID id);
 
     /**
-     * Starts spanning tree calculation
+     * Starts spanning tree calculation (OSRM)
      *
      * @param id user point id
      */
     @Insert("insert into spanning_tree (point_id, geom) " +
-            "select id, time_annotated_spanning_tree(geom, 1.4, ${timeLimit}) from user_points where id = #{id}")
-    void generateSpanningTree(@Param("id") UUID id, @Param("timeLimit") Integer timeLimit);
+            "select id, time_annotated_spanning_tree_osrm(geom, ${maxSpeed}, ${timeLimit}, '${isochroneProfile}', ${reversed})" +
+            " from user_points where id = #{id}")
+    int generateSpanningTreeOsrm(@Param("id") UUID id, @Param("timeLimit") Integer timeLimit,
+                                 @Param("maxSpeed") double maxSpeed,
+                                 @Param("reversed") boolean reversed,
+                                 @Param("isochroneProfile") IsochroneProfile isochroneProfile);
 
+    /**
+     * Starts spanning tree calculation (PGRouting, for walking mode only)
+     *
+     * @param id user point id
+     */
+    @Insert("insert into spanning_tree (point_id, geom) " +
+        "select id, time_annotated_spanning_tree(geom, ${maxSpeed}, ${timeLimit}, ${reversed})" +
+        " from user_points where id = #{id}")
+    int generateSpanningTree(@Param("id") UUID id, @Param("timeLimit") Integer timeLimit,
+                                 @Param("maxSpeed") double maxSpeed,
+                                 @Param("reversed") boolean reversed
+    );
     /**
      * Marks point as calculated
      *
@@ -72,6 +89,10 @@ public interface UserPointMapper {
             "                       user_points u " +
             "                  where s.point_id = u.id " +
             "                    and st_intersects(u.geom, " +
-            "                                      'SRID=4326;${point}' :: geometry)) as t) as dp) as g")
-    Object generateWKB(@Param("point") String point);
+            "                                      'SRID=4326;${point}' :: geometry)" +
+            "                    and u.profile = '${isochroneProfile}'" +
+            "                    and u.reversed = ${reversed}" +
+            ") as t) as dp) as g")
+    Object getTreeWKB(@Param("point") String point, @Param("reversed") boolean reversed,
+                      @Param("isochroneProfile") IsochroneProfile isochroneProfile);
 }

@@ -2,6 +2,7 @@ package io.kontur.isochrone.dao;
 
 import io.kontur.isochrone.domain.Isochrone;
 import io.kontur.isochrone.domain.IsochroneArea;
+import io.kontur.isochrone.domain.enums.IsochroneProfile;
 import io.kontur.isochrone.domain.Tile;
 import io.kontur.isochrone.domain.mapper.IsochroneMapper;
 import io.kontur.isochrone.dto.IsochroneVoronoiDTO;
@@ -60,9 +61,11 @@ public class IsochroneDAO {
      * @param shape  border shape
      * @return Isochrone
      */
-    public Optional<Isochrone> getByGeometries(String points, String shape) {
+    public Optional<Isochrone> getByParams(String points, String shape, boolean reversed,
+                                           IsochroneProfile isochroneProfile) {
         if (StringUtils.isNotBlank(points)) {
-            return Optional.ofNullable(mapper.getByGeometries(Encoding.encodeSql(points), Encoding.encodeSql(shape)));
+            return Optional.ofNullable(mapper.getByParams(Encoding.encodeSql(points), Encoding.encodeSql(shape),
+                    reversed, isochroneProfile));
         }
         return Optional.empty();
     }
@@ -73,9 +76,12 @@ public class IsochroneDAO {
      * @param points geometry, shape geometry
      * @return created isochrone
      */
-    public Isochrone createOrGetByGeometries(String points, String shape) {
-        mapper.createIfNotExists(Encoding.encodeSql(points), Encoding.encodeSql(shape));
-        return getByGeometries(Encoding.encodeSql(points), Encoding.encodeSql(shape)).get();
+    public Isochrone createOrGetByParams(String points, String shape, boolean reversed,
+                                         IsochroneProfile isochroneProfile) {
+        mapper.createIfNotExists(Encoding.encodeSql(points), Encoding.encodeSql(shape),
+                reversed, isochroneProfile);
+        return getByParams(Encoding.encodeSql(points), Encoding.encodeSql(shape),
+                reversed, isochroneProfile).get();
     }
 
     /**
@@ -90,15 +96,29 @@ public class IsochroneDAO {
 
             Isochrone forUpdate = isochroneMapper.getForUpdate(isochrone.getId());
             if (forUpdate != null && !forUpdate.isCalculated()) {
-                long start = new Date().getTime();
-                isochroneMapper.calculateIsochrones(forUpdate.getId(), isochroneTimeLimitSeconds,
+                //part1: calculate isochrone_areas
+                LOG.info("Isochrone calculation is started. '{}'", isochrone.getId());
+                long start = System.currentTimeMillis();
+                int rows = isochroneMapper.calculateIsochrones(forUpdate.getId(), isochroneTimeLimitSeconds,
                     isochroneIntervalSeconds);
+
+                //part2: calculate isochrone_voronoi
+                long voronoiStart = System.currentTimeMillis();
+                LOG.info("Isochrone Voronoi polygons calc is started: '{}'", isochrone.getId());
                 isochroneMapper.generateVoronoiPolygons(forUpdate.getId());
+                LOG.info("Isochrone Voronoi polygons calc is finished: '{}', took {} ms", isochrone.getId(),
+                    System.currentTimeMillis() - voronoiStart);
                 isochroneMapper.markIsochroneCalculated(forUpdate.getId());
-                long finish = new Date().getTime();
-                LOG.info("Isochrone calculation is done. '{}' {} ms", isochrone.getId(), finish - start);
+                session.commit();
+                LOG.info("Isochrone calculation is done. '{}' {} ms, inserted {} rows into isochrone_areas",
+                    isochrone.getId(), System.currentTimeMillis() - start, rows);
+
+                if (rows == 0) { //session is always committed - so that point is marked as calculated hence not picked up again
+                    throw new RuntimeException("calculateIsochrones generated 0 rows! isochrone.id: " + isochrone.getId());
+                }
+            } else {
+                session.commit();
             }
-            session.commit();
         }
     }
 

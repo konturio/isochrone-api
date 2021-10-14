@@ -2,12 +2,14 @@ package io.kontur.isochrone.rest;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import io.kontur.isochrone.domain.enums.IsochroneProfile;
 import io.kontur.isochrone.dto.IsochroneDTO;
 import io.kontur.isochrone.service.IsochroneCalculationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import org.apache.commons.lang3.StringUtils;
-import org.locationtech.jts.io.ParseException;
 import org.locationtech.jts.io.WKTReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,6 +19,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
@@ -24,6 +27,7 @@ import java.util.concurrent.Future;
 @RestController
 @RequestMapping("/points")
 public class PointsController {
+    private final Gson gson = new Gson();
 
     private final static Logger LOG = LoggerFactory.getLogger(PointsController.class);
     private static final ObjectMapper mapper = new ObjectMapper();
@@ -31,26 +35,25 @@ public class PointsController {
 
     private final IsochroneCalculationService calculationService;
     private final ExecutorService executor;
+    private final ArrayList<IsochroneProfile> enabledIsochroneProfiles;
 
     public PointsController(IsochroneCalculationService calculationService,
-                            ExecutorService executor) {
+                            ExecutorService executor,
+                            ArrayList<IsochroneProfile> enabledIsochroneProfiles) {
         this.calculationService = calculationService;
         this.executor = executor;
+        this.enabledIsochroneProfiles = enabledIsochroneProfiles;
     }
 
     @Async
     @PutMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "Appends point to isochrone. Returns isochrone calculation status")
-    public Future<ObjectNode> create(@Parameter @RequestBody IsochroneDTO body) {
+    public Future<ObjectNode> create(@Parameter @RequestBody IsochroneDTO body) { //FYI OLD UI sends a single request with a MULTIPOINT
         try {
             //user input validation
-            if (StringUtils.isNotBlank(body.getPoints())) {
-                WKT_READER.read(body.getPoints());
-            }
-            if (StringUtils.isNotBlank(body.getShape())) {
-                WKT_READER.read(body.getShape());
-            }
+            body.validateUserInput(WKT_READER);
         } catch (Exception e) {
+            LOG.warn("/create: Bad Request: {}", e.getMessage(), e);
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, null, e);
         }
 
@@ -65,6 +68,7 @@ public class PointsController {
                     if (e.getCause() instanceof IllegalArgumentException) {
                         throw new ResponseStatusException(HttpStatus.NOT_FOUND);
                     } else {
+                        LOG.warn("/create: Internal Server Error: {}", e.getMessage(), e);
                         throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, null, e);
                     }
                 }
@@ -75,6 +79,10 @@ public class PointsController {
                 node.put("status", r.isCalculated());
                 node.put("points", r.getPoints());
                 node.put("shape", r.getShape());
+
+                //todo check param names / agree with UI
+                node.put("reversed", r.isReversed());
+                node.put("profile", r.getIsochroneProfile().toString());
                 return node;
             });
     }
@@ -82,16 +90,16 @@ public class PointsController {
     @PutMapping(value = "/wkb", consumes = MediaType.APPLICATION_JSON_VALUE, produces = "application/wkb")
     @Operation(summary = "Returns wkb spanning tree points as WKB binary format",
         description = "Returns nothing if spanning tree has not been calculated yet")
-    public Future<byte[]> wkb(@Parameter @RequestBody IsochroneDTO body) {
+    public Future<byte[]> wkb(@Parameter @RequestBody IsochroneDTO body) { //FYI OLD UI sends a separate request for each point with POINT() (not used by new UI)
         try {
             //user input validation
-            WKT_READER.read(body.getPoints());
-            WKT_READER.read(body.getShape());
-        } catch (ParseException e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+            body.validateUserInput(WKT_READER);
+        } catch (Exception e) {
+            LOG.warn("/wkb: Bad Request: {}", e.getMessage(), e);
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, null, e);
         }
 
-        return CompletableFuture.supplyAsync(() -> calculationService.calculateWKB(body), executor)
+        return CompletableFuture.supplyAsync(() -> calculationService.getTreeWKB(body), executor)
             .whenComplete((r, e) -> {
                 if (e == null) {
                     if (r == null) {
@@ -102,11 +110,24 @@ public class PointsController {
                     if (e.getCause() instanceof IllegalArgumentException) {
                         throw new ResponseStatusException(HttpStatus.NOT_FOUND);
                     } else {
+                        LOG.warn("/wkb: Bad Request: {}", e.getMessage(), e);
                         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, null, e);
                     }
                 }
             });
     }
 
+    @GetMapping(value = "/profiles", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(summary = "Returns available OSRM calculation profiles",
+            description = "Returns available OSRM calculation profiles")
+    public String profiles() {
+        JsonObject jsonObject = new JsonObject();
+        JsonArray array = new JsonArray();
+        for (IsochroneProfile value : enabledIsochroneProfiles) {
+            array.add(value.toString());
+        }
+        jsonObject.add(IsochroneProfile.class.getSimpleName(), array);
+        return gson.toJson(jsonObject);
+    }
 
 }

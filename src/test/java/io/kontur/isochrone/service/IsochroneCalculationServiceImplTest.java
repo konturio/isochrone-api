@@ -8,7 +8,6 @@ import io.kontur.isochrone.dto.IsochroneDTO;
 import io.kontur.isochrone.dto.IsochroneVoronoiDTO;
 import io.kontur.isochrone.dto.PopulationApiInputDTO;
 import io.kontur.isochrone.dto.PopulationApiOutputDTO;
-import io.kontur.isochrone.utils.Encoding;
 import org.junit.After;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -18,6 +17,7 @@ import reactor.core.publisher.FluxSink;
 
 import java.util.*;
 
+import static io.kontur.isochrone.domain.enums.IsochroneProfile.FOOT;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Matchers.any;
@@ -43,7 +43,6 @@ public class IsochroneCalculationServiceImplTest {
     @After
     public void cleanup() {
         Mockito.reset(isochroneDAO);
-        Mockito.reset(userPointDAO);
     }
 
     @Test
@@ -53,7 +52,7 @@ public class IsochroneCalculationServiceImplTest {
         IsochroneDTO dto = new IsochroneDTO();
         dto.setId(uuid);
 
-        Isochrone expectedResult = new Isochrone();
+        Isochrone expectedResult =  new Isochrone(UUID.randomUUID(), false, FOOT);
         expectedResult.setCalculated(true);
 
         when(isochroneDAO.getById(uuid)).thenReturn(Optional.of(expectedResult));
@@ -62,27 +61,30 @@ public class IsochroneCalculationServiceImplTest {
 
         assertEquals(expectedResult, isochrone);
         Mockito.verify(isochroneDAO, times(1)).getById(any());
-        Mockito.verify(isochroneDAO, times(0)).getByGeometries(any(), any());
-        Mockito.verify(isochroneDAO, times(0)).createOrGetByGeometries(any(), any());
+        Mockito.verify(isochroneDAO, times(0)).getByParams(any(), any(), anyBoolean(), any());
+        Mockito.verify(isochroneDAO, times(0)).createOrGetByParams(any(), any(), anyBoolean(), any());
         Mockito.verify(calculationProcessor, times(0)).next(any());
     }
 
     @Test
-    public void obtainIsochroneByGeometryTest() {
+    public void obtainIsochroneByParamsTest() {
         IsochroneDTO dto = new IsochroneDTO();
         dto.setShape("POLYGON((34.49 34.1,36.8 34.1,36.8 33.37,34.49 33.37,34.49 34.1))");
         dto.setPoints("POLYGON((34.54 32.19,35.06 32.19,35.06 31.96,34.54 31.96,34.54 32.19))");
+        dto.setReversed(false);
+        dto.setIsochroneProfile(FOOT);
 
-        Isochrone expectedResult = new Isochrone();
+        Isochrone expectedResult = new Isochrone(UUID.randomUUID(), false, FOOT);
 
         when(isochroneDAO.getById(any())).thenReturn(Optional.empty());
-        when(isochroneDAO.createOrGetByGeometries(dto.getPoints(), dto.getShape())).thenReturn(expectedResult);
+        when(isochroneDAO.createOrGetByParams(dto.getPoints(), dto.getShape(), false, FOOT))
+                .thenReturn(expectedResult);
 
         Isochrone isochrone = calculationService.obtainIsochrone(dto);
 
         assertEquals(expectedResult, isochrone);
         Mockito.verify(isochroneDAO, times(0)).getById(any());
-        Mockito.verify(isochroneDAO, times(1)).createOrGetByGeometries(any(), any());
+        Mockito.verify(isochroneDAO, times(1)).createOrGetByParams(any(), any(), anyBoolean(), any());
         Mockito.verify(calculationProcessor, times(0)).next(any());
     }
 
@@ -91,19 +93,22 @@ public class IsochroneCalculationServiceImplTest {
         IsochroneDTO dto = new IsochroneDTO();
         dto.setShape("POLYGON((34.49 34.1,36.8 34.1,36.8 33.37,34.49 33.37,34.49 34.1))");
         dto.setPoints("POLYGON((34.54 32.19,35.06 32.19,35.06 31.96,34.54 31.96,34.54 32.19))");
+        dto.setReversed(false);
+        dto.setIsochroneProfile(FOOT);
 
-        Isochrone expectedResult = new Isochrone();
+        Isochrone expectedResult = new Isochrone(UUID.randomUUID(), false, FOOT);
         expectedResult.setPoints(dto.getPoints());
         expectedResult.setShape(dto.getShape());
 
         when(isochroneDAO.getById(any())).thenReturn(Optional.empty());
-        when(isochroneDAO.createOrGetByGeometries(dto.getPoints(), dto.getShape())).thenReturn(expectedResult);
+        when(isochroneDAO.createOrGetByParams(dto.getPoints(), dto.getShape(), false, FOOT)).thenReturn(expectedResult);
 
         Isochrone isochrone = calculationService.obtainIsochrone(dto);
 
         assertEquals(expectedResult, isochrone);
         Mockito.verify(isochroneDAO, times(0)).getById(any());
-        Mockito.verify(isochroneDAO, times(1)).createOrGetByGeometries(dto.getPoints(), dto.getShape());
+        Mockito.verify(isochroneDAO, times(1))
+                .createOrGetByParams(dto.getPoints(), dto.getShape(), false, FOOT);
         Mockito.verify(calculationProcessor, times(1)).next(any());
     }
 
@@ -141,19 +146,16 @@ public class IsochroneCalculationServiceImplTest {
         PopulationService populationService = new PopulationServiceMock();
         IsochroneDAO isochroneDAO = mock(IsochroneDAO.class);
         UUID uuid = UUID.randomUUID();
-        Isochrone isochrone = new Isochrone();
+        Isochrone isochrone = new Isochrone(uuid, false, FOOT);
         isochrone.setPoints("POINT(37.4357 34.7117)");
-        isochrone.setId(uuid);
         when(isochroneDAO.getVoronoiIsochrone(uuid)).thenReturn(Collections.emptyList());
         when(isochroneDAO.getById(uuid)).thenReturn(Optional.of(isochrone));
 
-        IsochroneArea area1 = new IsochroneArea();
+        IsochroneArea area1 = new IsochroneArea(1L);
         area1.setMin(5);
-        area1.setId(1L);
         area1.setGeom("POLYGON((36.710 35.287,37.194 35.287,37.194 34.711,36.710 34.711,36.710 35.287))");
-        IsochroneArea area2 = new IsochroneArea();
+        IsochroneArea area2 = new IsochroneArea(2L);
         area2.setMin(10);
-        area2.setId(2L);
         area2.setGeom("POLYGON((16.710 15.287,37.194 35.287,37.194 34.711,36.710 34.711,16.710 15.287))");
         List<IsochroneArea> areas = new ArrayList<>();
         areas.add(area1);

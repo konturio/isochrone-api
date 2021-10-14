@@ -4,6 +4,7 @@ import io.kontur.isochrone.dao.IsochroneDAO;
 import io.kontur.isochrone.dao.UserPointDAO;
 import io.kontur.isochrone.domain.Isochrone;
 import io.kontur.isochrone.domain.IsochroneArea;
+import io.kontur.isochrone.domain.enums.IsochroneProfile;
 import io.kontur.isochrone.dto.IsochroneDTO;
 import io.kontur.isochrone.dto.IsochroneVoronoiDTO;
 import io.kontur.isochrone.dto.PopulationApiInputDTO;
@@ -15,6 +16,8 @@ import org.locationtech.jts.io.ParseException;
 import org.locationtech.jts.io.WKTReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.FluxSink;
 import reactor.core.publisher.Mono;
@@ -33,6 +36,14 @@ public class IsochroneCalculationServiceImpl implements IsochroneCalculationServ
     private final FluxSink<Isochrone> calculationSink;
     private final WKTReader wktReader = new WKTReader();
 
+    @Autowired(required = false)
+    @Qualifier("overrideIsochroneProfile")
+    private IsochroneProfile overrideIsochroneProfile;
+
+    @Autowired(required = false)
+    @Qualifier("overrideReversedIsochrone")
+    private Boolean overrideReversedIsochrone;
+
     public IsochroneCalculationServiceImpl(UserPointDAO userPointDAO, IsochroneDAO isochroneDAO,
                                            PopulationService populationService, FluxSink<Isochrone> calculationSink) {
         this.userPointDAO = userPointDAO;
@@ -45,13 +56,22 @@ public class IsochroneCalculationServiceImpl implements IsochroneCalculationServ
     public Isochrone obtainIsochrone(IsochroneDTO isochroneDTO) {
         Isochrone isochrone = null;
 
+        if (overrideIsochroneProfile != null) {
+            isochroneDTO.setIsochroneProfile(overrideIsochroneProfile);
+        }
+
+        if (overrideReversedIsochrone != null) {
+            isochroneDTO.setReversed(overrideReversedIsochrone);
+        }
+
         if (isochroneDTO.getId() != null) {
             isochrone = isochroneDAO.getById(isochroneDTO.getId())
                 .orElse(null);
         }
 
         if (isochrone == null) {
-            isochrone = isochroneDAO.createOrGetByGeometries(isochroneDTO.getPoints(), isochroneDTO.getShape());
+            isochrone = isochroneDAO.createOrGetByParams(isochroneDTO.getPoints(), isochroneDTO.getShape(),
+                    isochroneDTO.getReversed(), isochroneDTO.getIsochroneProfile());
         }
 
         if (!isochrone.isCalculated() && StringUtils.isNotBlank(isochrone.getPoints())) {
@@ -60,8 +80,17 @@ public class IsochroneCalculationServiceImpl implements IsochroneCalculationServ
         return isochrone;
     }
 
-    public byte[] calculateWKB(IsochroneDTO isochroneDTO) {
-        return userPointDAO.generateWKB(isochroneDTO.getPoints());
+    public byte[] getTreeWKB(IsochroneDTO isochroneDTO) {
+        if (overrideIsochroneProfile != null) {
+            isochroneDTO.setIsochroneProfile(overrideIsochroneProfile);
+        }
+
+        if (overrideReversedIsochrone != null) {
+            isochroneDTO.setReversed(overrideReversedIsochrone);
+        }
+
+        return userPointDAO.getTreeWKB(isochroneDTO.getPoints(), isochroneDTO.getReversed(),
+                isochroneDTO.getIsochroneProfile());
     }
 
     @Override

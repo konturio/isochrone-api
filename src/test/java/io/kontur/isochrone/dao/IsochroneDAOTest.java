@@ -12,6 +12,7 @@ import org.mockito.Mockito;
 import java.util.Optional;
 import java.util.UUID;
 
+import static io.kontur.isochrone.domain.enums.IsochroneProfile.FOOT;
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.*;
 
@@ -23,10 +24,9 @@ public class IsochroneDAOTest {
         IsochroneMapper mapper = mock(IsochroneMapper.class);
         when(sessionManager.getMapper(IsochroneMapper.class)).thenReturn(mapper);
 
-        Isochrone expected = new Isochrone();
+        Isochrone expected = new Isochrone(UUID.randomUUID(), false, FOOT);
         expected.setShape("POLYGON((34.49 34.1,36.8 34.1,36.8 33.37,34.49 33.37,34.49 34.1))");
         expected.setPoints("POLYGON((34.54 32.19,35.06 32.19,35.06 31.96,34.54 31.96,34.54 32.19))");
-        expected.setId(UUID.randomUUID());
         expected.setCalculated(false);
 
         IsochroneDAO dao = new IsochroneDAO(sessionManager, mapper, 7200, 300);
@@ -35,21 +35,23 @@ public class IsochroneDAOTest {
         dto.setShape("POLYGON((34.49 34.1,36.8 34.1,36.8 33.37,34.49 33.37,34.49 34.1))");
         dto.setPoints("POLYGON((34.54 32.19,35.06 32.19,35.06 31.96,34.54 31.96,34.54 32.19))");
 
-        when(mapper.getByGeometries(any(), any())).thenReturn(expected);
-        Isochrone isochrone = dao.createOrGetByGeometries(dto.getPoints(), dto.getShape());
+        when(mapper.getByParams(any(), any(), anyBoolean(), any())).thenReturn(expected);
+        Isochrone isochrone = dao.createOrGetByParams(dto.getPoints(), dto.getShape(), false, FOOT);
         assertEquals(dto.getShape(), isochrone.getShape());
         assertEquals(dto.getPoints(), isochrone.getPoints());
         assertFalse(isochrone.isCalculated());
         Mockito.verify(mapper, times(1)).createIfNotExists(
-            Encoding.encodeSql(isochrone.getPoints()), Encoding.encodeSql(isochrone.getShape()));
-        Mockito.verify(mapper, times(1)).getByGeometries(
-            Encoding.encodeSql(isochrone.getPoints()), Encoding.encodeSql(isochrone.getShape()));
+            Encoding.encodeSql(isochrone.getPoints()), Encoding.encodeSql(isochrone.getShape()),
+                false, FOOT);
+        Mockito.verify(mapper, times(1)).getByParams(
+            Encoding.encodeSql(isochrone.getPoints()), Encoding.encodeSql(isochrone.getShape()),
+                false, FOOT);
     }
 
     @Test
     public void getByIdTest() {
         UUID id = UUID.randomUUID();
-        Isochrone expected = new Isochrone();
+        Isochrone expected = new Isochrone(id, false, FOOT);
 
         IsochroneMapper mapper = mock(IsochroneMapper.class);
         when(mapper.getById(id)).thenReturn(expected);
@@ -68,27 +70,27 @@ public class IsochroneDAOTest {
         String shape = "POLYGON((34.49 34.1,36.8 34.1,36.8 33.37,34.49 33.37,34.49 34.1))";
         String points = "POLYGON((34.54 32.19,35.06 32.19,35.06 31.96,34.54 31.96,34.54 32.19))";
 
-        Isochrone expected = new Isochrone();
+        Isochrone expected = new Isochrone(UUID.randomUUID(), false, FOOT);
 
         IsochroneMapper mapper = mock(IsochroneMapper.class);
-        when(mapper.getByGeometries(points, shape)).thenReturn(expected);
+        when(mapper.getByParams(eq(points), eq(shape), anyBoolean(), any())).thenReturn(expected);
         SqlSessionManager sessionManager = mock(SqlSessionManager.class);
         when(sessionManager.getMapper(IsochroneMapper.class)).thenReturn(mapper);
 
         IsochroneDAO dao = new IsochroneDAO(sessionManager, mapper, 7200, 300);
 
-        Optional<Isochrone> actual = dao.getByGeometries(points, shape);
+        Optional<Isochrone> actual = dao.getByParams(points, shape, false, FOOT);
         assertTrue(actual.isPresent());
         assertEquals(expected, actual.get());
-        Mockito.verify(mapper, times(1)).getByGeometries(points, shape);
+        Mockito.verify(mapper, times(1)).getByParams(points, shape, false, FOOT);
     }
 
     @Test
     public void calculateIsochroneTest() throws InterruptedException {
-        Isochrone isochrone = new Isochrone();
-        isochrone.setId(UUID.randomUUID());
+        Isochrone isochrone = new Isochrone(UUID.randomUUID(), false, FOOT);
         IsochroneMapper mapper = mock(IsochroneMapper.class);
         when(mapper.getForUpdate(isochrone.getId())).thenReturn(isochrone);
+        when(mapper.calculateIsochrones(any(), anyInt(), anyInt())).thenReturn(1);
         SqlSessionManager sessionManager = mock(SqlSessionManager.class);
         when(sessionManager.getMapper(IsochroneMapper.class)).thenReturn(mapper);
         SqlSession sqlSession = mock(SqlSession.class);

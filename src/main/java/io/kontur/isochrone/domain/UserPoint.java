@@ -1,37 +1,34 @@
 package io.kontur.isochrone.domain;
 
+import io.kontur.isochrone.domain.enums.IsochroneProfile;
+import lombok.Data;
+import lombok.RequiredArgsConstructor;
+import org.apache.ibatis.annotations.AutomapConstructor;
+
 import java.util.UUID;
 
 /**
  * User point entity representation
  */
+@Data
+@RequiredArgsConstructor //though it's included into @Data, its not generated because an (AllArgsConstructor) exists
 public class UserPoint {
+    private final UUID id;
+    private final boolean reversed;
+    private final IsochroneProfile isochroneProfile;
+    private final String geom;
 
-    private UUID id;
     private boolean isCalculated;
-    private String geom;
 
-    public UUID getId() {
-        return id;
-    }
+    @AutomapConstructor //required for myBatis
 
-    public void setId(UUID id) {
+    public UserPoint(UUID id, boolean reversed,
+                     IsochroneProfile isochroneProfile,
+                     String geom, boolean isCalculated) {
         this.id = id;
-    }
-
-    public boolean isCalculated() {
-        return isCalculated;
-    }
-
-    public void setCalculated(boolean calculated) {
-        isCalculated = calculated;
-    }
-
-    public String getGeom() {
-        return geom;
-    }
-
-    public void setGeom(String geom) {
+        this.reversed = reversed;
+        this.isochroneProfile = isochroneProfile;
         this.geom = geom;
+        this.isCalculated = isCalculated;
     }
 }

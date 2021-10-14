@@ -1,0 +1,11 @@
+databaseChangeLog:
+- changeSet:
+    id: integrate-osrm-routing
+    author: Ilya Semichastnov
+    changes:
+    - sqlFile:
+        dbms: postgresql
+        encoding: utf8
+        path: sql/integrate_osrm_routing.sql
+        relativeToChangelogFile: true
+        splitStatements: false
