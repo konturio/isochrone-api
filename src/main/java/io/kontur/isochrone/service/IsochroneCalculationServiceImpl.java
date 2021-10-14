@@ -81,6 +81,14 @@ public class IsochroneCalculationServiceImpl implements IsochroneCalculationServ
     }
 
     public byte[] getTreeWKB(IsochroneDTO isochroneDTO) {
+        if (overrideIsochroneProfile != null) {
+            isochroneDTO.setIsochroneProfile(overrideIsochroneProfile);
+        }
+
+        if (overrideReversedIsochrone != null) {
+            isochroneDTO.setReversed(overrideReversedIsochrone);
+        }
+
         return userPointDAO.getTreeWKB(isochroneDTO.getPoints(), isochroneDTO.getReversed(),
                 isochroneDTO.getIsochroneProfile());
     }

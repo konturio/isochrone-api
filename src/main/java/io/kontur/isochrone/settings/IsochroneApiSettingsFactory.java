@@ -2,6 +2,8 @@ package io.kontur.isochrone.settings;
 
 import io.kontur.isochrone.domain.enums.IsochroneProfile;
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -14,6 +16,7 @@ import java.util.Arrays;
 @Component
 @ConfigurationProperties(prefix = "isochrone-api")
 public class IsochroneApiSettingsFactory {
+    private static final Logger LOG = LoggerFactory.getLogger(IsochroneApiSettingsFactory.class);
     private String populationApi;
     private int calculationWorkersNumber;
     private int isochroneTimeLimitSeconds;
@@ -24,6 +27,7 @@ public class IsochroneApiSettingsFactory {
     @Bean
     @Qualifier("populationApi")
     public String getPopulationApi() {
+        LOG.info("Using populationApi: {}", populationApi);
         return populationApi;
     }
 
@@ -34,6 +38,7 @@ public class IsochroneApiSettingsFactory {
     @Bean
     @Qualifier("calculationWorkersNumber")
     public int getCalculationWorkersNumber() {
+        LOG.info("Using calculationWorkersNumber: {}", calculationWorkersNumber);
         return calculationWorkersNumber;
     }
 
@@ -44,6 +49,7 @@ public class IsochroneApiSettingsFactory {
     @Bean
     @Qualifier("isochroneTimeLimitSeconds")
     public int getIsochroneTimeLimitSeconds() {
+        LOG.info("Using isochroneTimeLimitSeconds: {}", isochroneTimeLimitSeconds);
         return isochroneTimeLimitSeconds;
     }
 
@@ -54,6 +60,7 @@ public class IsochroneApiSettingsFactory {
     @Bean
     @Qualifier("isochroneIntervalSeconds")
     public int getIsochroneIntervalSeconds() {
+        LOG.info("Using isochroneIntervalSeconds: {}", isochroneIntervalSeconds);
         return isochroneIntervalSeconds;
     }
 
@@ -64,6 +71,7 @@ public class IsochroneApiSettingsFactory {
     @Bean
     @Qualifier("overrideIsochroneProfile")
     public IsochroneProfile getOverrideIsochroneProfile() {
+        LOG.info("Using overrideIsochroneProfile: {}", overrideIsochroneProfile);
         return overrideIsochroneProfile;
     }
 
@@ -74,6 +82,7 @@ public class IsochroneApiSettingsFactory {
     @Bean
     @Qualifier("overrideReversedIsochrone")
     public Boolean getOverrideReversedIsochrone() {
+        LOG.info("Using overrideReversedIsochrone: {}", overrideReversedIsochrone);
         return overrideReversedIsochrone;
     }
 
