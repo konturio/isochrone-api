@@ -102,3 +102,6 @@ databaseChangeLog:
 - include:
       relativeToChangelogFile: true
       file: update-time-annotated-spanning-tree-function-v5.yaml
+- include:
+      relativeToChangelogFile: true
+      file: calculate-osrm-eta-v2.yaml
