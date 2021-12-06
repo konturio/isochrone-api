@@ -105,3 +105,6 @@ databaseChangeLog:
 - include:
       relativeToChangelogFile: true
       file: calculate-osrm-eta-v2.yaml
+- include:
+      relativeToChangelogFile: true
+      file: calculate-osrm-eta-v3.yaml
