@@ -1,4 +1,4 @@
-drop function if exists calculate_osrm_eta;
+drop function if exists calculate_osrm_eta(geometry[], geometry[], iso_profile, integer);
 
 create or replace function calculate_osrm_eta(
     sources geometry[], -- source geometries
