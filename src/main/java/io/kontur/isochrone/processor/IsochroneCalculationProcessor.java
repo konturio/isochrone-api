@@ -77,18 +77,20 @@ public class IsochroneCalculationProcessor implements Provider<FluxSink<Isochron
             })
             .flatMap(t -> {
                 if (CollectionUtils.isNotEmpty(t.getT2())) {
-                    return Mono.just(t)
-                        .flatMapIterable(Tuple2::getT2)
-                        .cast(Geometry.class)
-                        .parallel()
-                        .runOn(isochroneCalculationScheduler)
-                        .doOnNext(o -> userPointDAO.generateSpanningTree(o.toText(), t.getT1().getIsochroneProfile(),
+                    return Mono.justOrEmpty(
+                        Mono.just(t)
+                            .flatMapIterable(Tuple2::getT2)
+                            .cast(Geometry.class)
+                            .parallel()
+                            .runOn(isochroneCalculationScheduler)
+                            .doOnNext(o -> userPointDAO.generateSpanningTree(o.toText(), t.getT1().getIsochroneProfile(),
                                 t.getT1().isReversed()))
-                        .sequential()
-                        .last()
-                        .map(geometry -> t.getT1())
-                        .doOnError(e -> LOG.error(e.getMessage(), e))
-                        .onErrorResume(e -> Mono.empty());
+                            .sequential()
+                            .last()
+                            .map(geometry -> t.getT1())
+                            .doOnError(e -> LOG.error(e.getMessage(), e))
+                            .onErrorResume(e -> Mono.empty())
+                            .block()); //wait until generateSpanningTree completes for all user points
                 } else {
                     return Mono.just(t.getT1());
                 }
