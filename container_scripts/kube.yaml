@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: isochrone-api
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      isochrone-api: something
+  template:
+    metadata:
+      labels:
+        isochrone-api: something
+    spec:
+      containers:
+      - name: isochrone-api
+        image: kontur.io/isochrone-api
+        imagePullPolicy: Never
+        env:
+          - name: SPRING_DATASOURCE_URL
+            value: jdbc:postgresql://host.docker.internal:5432/isochrone-api
+          - name: ISOCHRONEAPI_POPULATIONAPI
+            value: http://geocint.kontur.io:8615
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: isochrone-api-entrypoint
+  namespace: default
+spec:
+  type: NodePort
+  selector:
+    isochrone-api: something
+  ports:
+  - port: 8614
+    targetPort: 8614
+    nodePort: 30001
