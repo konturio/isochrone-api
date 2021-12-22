@@ -1,0 +1,1 @@
+docker build -t kontur.io/isochrone-api ../

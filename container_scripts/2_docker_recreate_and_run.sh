@@ -1,0 +1,2 @@
+docker container rm isochrone-api
+docker run --name isochrone-api -p 8614:8614 -e SPRING_DATASOURCE_URL=jdbc:postgresql://host.minikube.internal:5432/isochrone-api -e ISOCHRONEAPI_POPULATIONAPI=http://geocint.kontur.io:8615 kontur.io/isochrone-api
