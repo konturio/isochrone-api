@@ -76,7 +76,7 @@ deploy-geocint:
   when: manual
   dependencies:
     - dist
-deploy-sonic:
+deploy-test:
   tags:
     - kontur
     - ansible
@@ -85,11 +85,11 @@ deploy-sonic:
     ansible-playbook -vD -e "version=$CI_COMMIT_REF_SLUG-$CI_PIPELINE_IID
     path_to_dist=$(find $CI_PROJECT_DIR -maxdepth 1 -name \*.zip -print -quit)"
     --limit=sonic_isochrone_api ansible/deploy.yml
-  environment: sonic
+  environment: test
   when: manual
   dependencies:
     - dist
-deploy-lima:
+deploy-prod:
   tags:
     - kontur
     - ansible
@@ -98,7 +98,7 @@ deploy-lima:
     ansible-playbook -vD -e "version=$CI_COMMIT_REF_SLUG-$CI_PIPELINE_IID
     path_to_dist=$(find $CI_PROJECT_DIR -maxdepth 1 -name \*.zip -print -quit)"
     --limit=lima_isochrone_api ansible/deploy.yml
-  environment: lima
+  environment: prod
   only:
     - master
     - /^release/.*$/
