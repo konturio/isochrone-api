@@ -15,7 +15,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.function.Function;
 
 @Component
-public class CalculateIsochronesOnStartup implements CommandLineRunner {
+public class CalculateIsochronesOnStartup implements CommandLineRunner { //TODO this can't be run in two instances in parallel
     private static final Logger LOG = LoggerFactory.getLogger(CalculateIsochronesOnStartup.class);
     private final ExecutorService executorService;
     private final IsochroneDAO isochroneDAO;
