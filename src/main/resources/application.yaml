@@ -9,12 +9,15 @@ isochroneAPI:
 #  overrideIsochroneProfile: car
 #  overrideReversedIsochrone: true
 server:
+  shutdown: graceful
   port: 8614
   servlet:
     context-path: /isochrone
 mybatis:
   type-handlers-package: io.kontur.isochrone.domain.typehandler
 spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 30s #TODO test - is this enough?
   liquibase:
     changelog: classpath:changelog/changelog-master.yaml
   datasource:
@@ -29,3 +32,15 @@ spring:
       driver-class-name: org.postgresql.Driver
 springdoc:
   writer-with-default-pretty-printer: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, prometheus
+      base-path: /
+      path-mapping:
+        prometheus: metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true #true by default

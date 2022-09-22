@@ -30,7 +30,8 @@ public class PopulationServiceImpl implements PopulationService {
         LOG.info("PopulationAPI input json size: {}", json.length());
         return HttpClient.create()
             .wiretap()
-            .headers(entries -> entries.add("Content-Type", "application/json"))
+            .headers(entries -> entries.add("Content-Type", "application/json")
+                .add("User-Agent", "IsochroneAPI")) //todo test
             .post()
             .uri(populationApiLink + "/population/several")
             .send(ByteBufFlux.fromString(Flux.just(json)))

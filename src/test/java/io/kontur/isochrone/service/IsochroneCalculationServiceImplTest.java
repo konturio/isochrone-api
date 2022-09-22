@@ -137,7 +137,7 @@ public class IsochroneCalculationServiceImplTest {
         assertEquals(1, result.size());
         assertEquals(1, result.get(voronoiDTO.getPointCoord()).size());
         assertTrue(result.get(voronoiDTO.getPointCoord()).containsKey(String.valueOf(voronoiDTO.getMin())));
-        assertEquals(new Integer(372300),
+        assertEquals(Integer.valueOf(372300),
             result.get(voronoiDTO.getPointCoord()).get(String.valueOf(voronoiDTO.getMin())));
     }
 

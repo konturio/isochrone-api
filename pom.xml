@@ -21,6 +21,8 @@
     </scm>
 
     <properties>
+        <image.tag>${IMAGE_TAG}</image.tag>
+        <jib.source.image>openjdk:17-alpine</jib.source.image>
         <app.name>isochrone-api</app.name>
         <main.class>io.kontur.isochrone.IsochroneCalculationApp</main.class>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -58,6 +60,17 @@
     </dependencyManagement>
 
     <dependencies>
+        <!--JSON logging-->
+        <dependency>
+            <groupId>ch.qos.logback.contrib</groupId>
+            <artifactId>logback-jackson</artifactId>
+            <version>0.1.5</version>
+        </dependency>
+        <dependency>
+            <groupId>ch.qos.logback.contrib</groupId>
+            <artifactId>logback-json-classic</artifactId>
+            <version>0.1.5</version>
+        </dependency>
         <!--lombok-->
         <dependency>
             <groupId>org.projectlombok</groupId>
@@ -103,6 +116,16 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-jdbc</artifactId>
+        </dependency>
+        <!--Monitoring-->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+            <version>1.8.0</version>
         </dependency>
         <!--MYBATIS-->
         <dependency>
@@ -215,6 +238,28 @@
         </testResources>
         <plugins>
             <plugin>
+                <groupId>com.google.cloud.tools</groupId>
+                <artifactId>jib-maven-plugin</artifactId>
+                <version>3.2.1</version>
+                <configuration>
+                    <container>
+                        <mainClass>io.kontur.isochrone.IsochroneCalculationApp</mainClass>
+                        <jvmFlags>
+                            <!-- <jvmFlag>-javaagent:/opentelemetry/opentelemetry-javaagent.jar</jvmFlag>--><!--TODO uncomment to use OpenTelemetry tracing-->
+                            <jvmFlag>-server</jvmFlag>
+                            <jvmFlag>-Xmx256m</jvmFlag>
+                            <jvmFlag>-Xms128m</jvmFlag>
+                        </jvmFlags>
+                    </container>
+                    <from>
+                        <image>nexus.kontur.io:8084/library/${jib.source.image}</image>
+                    </from>
+                    <to>
+                        <image>nexus.kontur.io:8085/konturdev/${project.name}:${image.tag}</image>
+                    </to>
+                </configuration>
+            </plugin>
+            <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-clean-plugin</artifactId>
                 <version>${maven-clean-plugin.version}</version>
@@ -229,8 +274,8 @@
                         <arg>-Xlint:unchecked</arg>
                     </compilerArgs>
                     <showWarnings>true</showWarnings>
-                    <source>1.8</source>
-                    <target>1.8</target>
+                    <source>17</source>
+                    <target>17</target>
                 </configuration>
             </plugin>
             <plugin>
@@ -352,89 +397,23 @@
 
     <profiles>
         <profile>
-            <id>release</id>
+            <id>local-minikube</id>
             <build>
                 <plugins>
                     <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-assembly-plugin</artifactId>
-                        <version>${maven-assembly-plugin.version}</version>
+                        <groupId>com.google.cloud.tools</groupId>
+                        <artifactId>jib-maven-plugin</artifactId>
+                        <version>3.2.1</version>
                         <configuration>
-                            <appendAssemblyId>false</appendAssemblyId>
-                            <descriptors>
-                                <descriptor>dist.assembly.xml</descriptor>
-                            </descriptors>
+                            <dockerClient>
+                                <environment>
+                                    <DOCKER_TLS_VERIFY>1</DOCKER_TLS_VERIFY>
+                                    <DOCKER_HOST>${DOCKER_HOST}</DOCKER_HOST>
+                                    <DOCKER_CERT_PATH>${DOCKER_CERT_PATH}</DOCKER_CERT_PATH>
+                                    <MINIKUBE_ACTIVE_DOCKERD>minikube</MINIKUBE_ACTIVE_DOCKERD>
+                                </environment>
+                            </dockerClient>
                         </configuration>
-                        <executions>
-                            <execution>
-                                <id>make-assembly</id>
-                                <phase>package</phase>
-                                <goals>
-                                    <goal>single</goal>
-                                </goals>
-                            </execution>
-                        </executions>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-        <profile>
-            <id>docker</id>
-            <build>
-                <plugins>
-                    <plugin><!--TODO a quick/dirty hack: just remove logback.xml before packaging into jar - so default console logger is used-->
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-antrun-plugin</artifactId>
-                        <version>3.0.0</version>
-                        <executions>
-                            <execution>
-                                <phase>compile</phase>
-                                <goals>
-                                    <goal>run</goal>
-                                </goals>
-                                <configuration>
-                                    <target>
-                                        <delete>
-                                            <fileset dir="${project.build.outputDirectory}/" includes="logback.xml" />
-                                        </delete>
-                                    </target>
-                                </configuration>
-                            </execution>
-                        </executions>
-                    </plugin>
-                    <plugin><!--Create a FAT JAR with all dependencies-->
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-assembly-plugin</artifactId>
-                        <version>${maven-assembly-plugin.version}</version>
-                        <configuration>
-                            <descriptorRefs>
-                                <descriptorRef>jar-with-dependencies</descriptorRef>
-                            </descriptorRefs>
-                        </configuration>
-                        <executions>
-                            <execution>
-                                <id>make-assembly</id>
-                                <phase>package</phase>
-                                <goals>
-                                    <goal>single</goal>
-                                </goals>
-                            </execution>
-                        </executions>
-                    </plugin>
-                    <plugin>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-maven-plugin</artifactId>
-                        <configuration>
-                            <mainClass>io.kontur.isochrone.IsochroneCalculationApp</mainClass>
-                        </configuration>
-                        <executions>
-                            <execution>
-                                <phase>install</phase>
-                                <goals>
-                                    <goal>repackage</goal>
-                                </goals>
-                            </execution>
-                        </executions>
                     </plugin>
                 </plugins>
             </build>
