@@ -1,4 +1,4 @@
---- # Time-stamp: <2022-09-27 08:23:44>
+--- # Time-stamp: <2022-09-27 08:29:17>
 
 name: 01 Building with Maven
 
@@ -15,10 +15,8 @@ jobs:
       - name: Extracting metadata from a cloned repository
         id: get-cloned
         run: |-
-          echo $(git log -1 --format='%H')"
-          echo $(git abbrev-ref HEAD 2>/dev/null)"
           echo "::set-output name=SHA::$(git log -1 --format='%H')"
-          echo "::set-output name=REF::$(git abbrev-ref HEAD 2>/dev/null)"
+          echo "::set-output name=REF::$(git rev-parse --abbrev-ref HEAD 2>/dev/null)"
 
       - uses: actions/setup-java@v3
         with:
@@ -39,8 +37,7 @@ jobs:
           echo '${{ secrets.NEXUS_DEPLOYER_PASS }}' | docker login nexus.kontur.io:8084 -u '${{ secrets.NEXUS_DEPLOYER }}' --password-stdin
           echo '${{ secrets.NEXUS_DEPLOYER_PASS }}' | docker login nexus.kontur.io:8085 -u '${{ secrets.NEXUS_DEPLOYER }}' --password-stdin
 
-          echo "${{steps.get-cloned.outputs.REF}}"
-          # IMAGE_TAG="${{steps.get-cloned.outputs.REF}}" mvn $MAVEN_CLI_OPTS clean install jib:build
+          IMAGE_TAG="${{steps.get-cloned.outputs.REF}}" mvn $MAVEN_CLI_OPTS clean install jib:build
 
 # todo use not just branch but ${{ github.ref_name }}.{{sha}}.${{ github.run_attempt }} once it's on GitHub
 # ^^ A.K. you may want to use ${{steps.get-cloned.outputs.REF}} and ${{steps.get-cloned.outputs.SHA}}
