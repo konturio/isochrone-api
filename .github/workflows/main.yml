@@ -1,4 +1,4 @@
---- # Time-stamp: <2022-09-27 08:22:08>
+--- # Time-stamp: <2022-09-27 08:23:44>
 
 name: 01 Building with Maven
 
@@ -15,6 +15,8 @@ jobs:
       - name: Extracting metadata from a cloned repository
         id: get-cloned
         run: |-
+          echo $(git log -1 --format='%H')"
+          echo $(git abbrev-ref HEAD 2>/dev/null)"
           echo "::set-output name=SHA::$(git log -1 --format='%H')"
           echo "::set-output name=REF::$(git abbrev-ref HEAD 2>/dev/null)"
 
@@ -30,7 +32,7 @@ jobs:
           NEXUS_DEPLOYER: ${{ secrets.NEXUS_DEPLOYER }}
           NEXUS_DEPLOYER_PASS: ${{ secrets.NEXUS_DEPLOYER_PASS }}
         run: |-
-          set -e
+          set -ex
 
           wget -q https://kontur-github-runners.s3.eu-central-1.amazonaws.com/public_resources/projects/common/2022091500.tar.xz && tar -C "$HOME" -xf 2022091500.tar.xz && rm 2022091500.tar.xz
 
