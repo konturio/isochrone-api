@@ -1,4 +1,4 @@
---- # Time-stamp: <2022-09-27 08:29:17>
+--- # Time-stamp: <2022-09-27 08:47:05>
 
 name: 01 Building with Maven
 
@@ -30,7 +30,7 @@ jobs:
           NEXUS_DEPLOYER: ${{ secrets.NEXUS_DEPLOYER }}
           NEXUS_DEPLOYER_PASS: ${{ secrets.NEXUS_DEPLOYER_PASS }}
         run: |-
-          set -ex
+          set -e
 
           wget -q https://kontur-github-runners.s3.eu-central-1.amazonaws.com/public_resources/projects/common/2022091500.tar.xz && tar -C "$HOME" -xf 2022091500.tar.xz && rm 2022091500.tar.xz
 
@@ -38,6 +38,7 @@ jobs:
           echo '${{ secrets.NEXUS_DEPLOYER_PASS }}' | docker login nexus.kontur.io:8085 -u '${{ secrets.NEXUS_DEPLOYER }}' --password-stdin
 
           IMAGE_TAG="${{steps.get-cloned.outputs.REF}}" mvn $MAVEN_CLI_OPTS clean install jib:build
+
 
 # todo use not just branch but ${{ github.ref_name }}.{{sha}}.${{ github.run_attempt }} once it's on GitHub
 # ^^ A.K. you may want to use ${{steps.get-cloned.outputs.REF}} and ${{steps.get-cloned.outputs.SHA}}
