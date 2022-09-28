@@ -1,4 +1,4 @@
---- # Time-stamp: <2022-09-27 08:20:41>
+--- # Time-stamp: <2022-09-27 08:22:08>
 
 name: 01 Building with Maven
 
@@ -37,7 +37,7 @@ jobs:
           echo '${{ secrets.NEXUS_DEPLOYER_PASS }}' | docker login nexus.kontur.io:8084 -u '${{ secrets.NEXUS_DEPLOYER }}' --password-stdin
           echo '${{ secrets.NEXUS_DEPLOYER_PASS }}' | docker login nexus.kontur.io:8085 -u '${{ secrets.NEXUS_DEPLOYER }}' --password-stdin
 
-          IMAGE_TAG="${{steps.get-cloned.outputs.REF}}" echo $IMAGE_TAG
+          echo "${{steps.get-cloned.outputs.REF}}"
           # IMAGE_TAG="${{steps.get-cloned.outputs.REF}}" mvn $MAVEN_CLI_OPTS clean install jib:build
 
 # todo use not just branch but ${{ github.ref_name }}.{{sha}}.${{ github.run_attempt }} once it's on GitHub
