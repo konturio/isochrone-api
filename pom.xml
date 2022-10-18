@@ -40,11 +40,12 @@
         <maven-surefire-plugin.version>3.0.0-M1</maven-surefire-plugin.version>
         <maven-failsafe-plugin.version>3.0.0-M1</maven-failsafe-plugin.version>
         <maven-assembly-plugin.version>3.1.0</maven-assembly-plugin.version>
-        <postgresql.version>42.2.6</postgresql.version>
-        <junit.version>4.12</junit.version>
-        <swagger.version>2.1.10</swagger.version>
-        <testcontainers.version>1.16.0</testcontainers.version>
-        <lombok.version>1.18.20</lombok.version>
+        <postgresql.version>42.5.0</postgresql.version>
+        <junit.version>4.13.2</junit.version>
+        <swagger.version>2.2.3</swagger.version>
+        <testcontainers.version>1.17.4</testcontainers.version>
+        <lombok.version>1.18.24</lombok.version>
+        <jackson-bom.version>2.14.0-rc2</jackson-bom.version>
     </properties>
 
     <dependencyManagement>
@@ -91,7 +92,7 @@
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-ui</artifactId>
-            <version>1.5.10</version>
+            <version>1.6.11</version>
         </dependency>
         <!--SPRING-->
         <dependency>
@@ -125,13 +126,13 @@
         <dependency>
             <groupId>io.micrometer</groupId>
             <artifactId>micrometer-registry-prometheus</artifactId>
-            <version>1.8.0</version>
+            <version>1.9.4</version>
         </dependency>
         <!--MYBATIS-->
         <dependency>
             <groupId>org.mybatis.spring.boot</groupId>
             <artifactId>mybatis-spring-boot-starter</artifactId>
-            <version>2.2.0</version>
+            <version>2.2.2</version>
         </dependency>
         <!--INJECT-->
         <dependency>
@@ -143,7 +144,7 @@
         <dependency>
             <groupId>org.liquibase</groupId>
             <artifactId>liquibase-core</artifactId>
-            <version>3.9.0</version>
+            <version>4.17.0</version>
         </dependency>
         <dependency>
             <groupId>io.projectreactor</groupId>
@@ -156,12 +157,12 @@
         <dependency>
             <groupId>commons-collections</groupId>
             <artifactId>commons-collections</artifactId>
-            <version>3.2.1</version>
+            <version>3.2.2</version>
         </dependency>
         <dependency>
             <groupId>com.google.code.gson</groupId>
             <artifactId>gson</artifactId>
-            <version>2.8.6</version>
+            <version>2.9.0</version>
         </dependency>
 
         <!-- persistence -->
@@ -174,7 +175,14 @@
         <dependency>
             <groupId>org.locationtech.jts</groupId>
             <artifactId>jts-core</artifactId>
-            <version>1.16.0</version>
+            <version>1.19.0</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.fasterxml.jackson</groupId>
+            <artifactId>jackson-bom</artifactId>
+            <version>${jackson-bom.version}</version>
+            <type>pom</type>
         </dependency>
 
         <!-- testing -->
@@ -187,7 +195,7 @@
         <dependency>
             <groupId>org.junit.vintage</groupId>
             <artifactId>junit-vintage-engine</artifactId>
-            <version>5.7.2</version>
+            <version>5.9.0</version>
             <scope>test</scope>
         </dependency>
         <dependency>
