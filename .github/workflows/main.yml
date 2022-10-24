@@ -52,5 +52,9 @@ jobs:
           echo '${{ secrets.NEXUS_DEPLOYER_PASS }}' | docker login nexus.kontur.io:8085 -u '${{ secrets.NEXUS_DEPLOYER }}' --password-stdin
 
           docker build osrm-pipeline/modules/pbf-downloader -t nexus.kontur.io:8085/konturdev/pbf-downloader:$TAG
+          docker push nexus.kontur.io:8085/konturdev/pbf-downloader:$TAG
+
           docker build osrm-pipeline/modules/osrm-preprocessor -t nexus.kontur.io:8085/konturdev/osrm-preprocessor:$TAG
+          docker push nexus.kontur.io:8085/konturdev/osrm-preprocessor:$TAG
+          
           echo "<h3>Docker image tag</h3> $TAG <br><br>" >> $GITHUB_STEP_SUMMARY
