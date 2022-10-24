@@ -1,5 +1,6 @@
 #!/bin/sh
-set -e
+
+set -ex
 
 if [ -z "${PBF_FILE}" ] || [ -z "${PBF_DIR}" ]
 then

@@ -4,6 +4,6 @@ pbfDir: /pbf-data
 pbfFile: aoi.osm.pbf
 
 image:
-  tag: latest
+  tag: 12589-setup-osrm-building-pipeline-in-k8s.a0140a5.1
   tagType: ""
   name: nexus.kontur.io:8084/konturdev/pbf-downloader

@@ -8,4 +8,4 @@ spec:
   resources:
     requests:
       storage: 150Mi
-{{/*  storageClassName: local-path*/}}
+  storageClassName: local-path
