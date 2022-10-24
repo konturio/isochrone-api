@@ -24,4 +24,3 @@ build:
   script:
     - ln -svf /usr/local/jdk-17/bin/* /usr/bin/
     - IMAGE_TAG=$(git rev-parse --abbrev-ref HEAD) mvn $MAVEN_CLI_OPTS clean install jib:build
-  #todo use not just branch but ${{ github.ref_name }}.{{sha}}.${{ github.run_attempt }} once it's on github
