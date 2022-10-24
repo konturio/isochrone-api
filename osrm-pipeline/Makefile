@@ -4,10 +4,10 @@
 all: pbf-downloader osrm-preprocessor
 
 pbf-downloader:
-	docker build modules/pbf-downloader -t kontur/pbf-downloader
+	docker build modules/pbf-downloader -t nexus.kontur.io:8085/konturdev/pbf-downloader
 
 osrm-preprocessor:
-	docker build modules/osrm-preprocessor -t kontur/osrm-preprocessor
+	docker build modules/osrm-preprocessor -t nexus.kontur.io:8085/konturdev/osrm-preprocessor
 
 #only-isochrones: deploy/geocint/isochrone_tables db/function/build_isochrone
 

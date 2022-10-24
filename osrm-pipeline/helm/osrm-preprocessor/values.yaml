@@ -7,7 +7,7 @@ outDir: /osrm-data
 image:
   tag: latest
   tagType: ""
-  name: kontur/osrm-preprocessor
+  name: nexus.kontur.io:8084/konturdev/osrm-preprocessor
 
 resources:
   requests:
