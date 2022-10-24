@@ -1,0 +1,40 @@
+#TODO replace with Job/CronJob
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ .Values.envName }}-pbf-downloader
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: pbf-downloader
+    app.kubernetes.io/instance: {{ .Values.envName }}-pbf-downloader
+    app.kubernetes.io/managed-by: "Helm"
+    stage: {{ .Values.envName }}
+  annotations:
+    meta.helm.sh/release-name: {{ .Release.Name }}
+    meta.helm.sh/release-namespace: {{ .Release.Namespace }}
+spec:
+  restartPolicy: Never
+  volumes:
+    - name: {{ .Values.envName }}-pbf-pvc
+      persistentVolumeClaim:
+        claimName: {{ .Values.envName }}-pbf-pvc
+  containers:
+    - name: pbf-downloader
+      image: {{ .Values.image.name }}{{ .Values.image.tagType }}:{{ .Values.image.tag }}
+      imagePullPolicy: IfNotPresent
+      volumeMounts:
+        - mountPath: {{ .Values.pbfDir }}
+          name: {{ .Values.envName }}-pbf-pvc
+      resources:
+        requests:
+          cpu: "0.1"
+          memory: "256Mi"
+        limits:
+          cpu: "1"
+          memory: "1Gi"
+      env:
+        - name: PBF_DIR
+          value: {{ .Values.pbfDir }}
+        - name: PBF_FILE
+          value: {{ .Values.pbfFile }}
+---

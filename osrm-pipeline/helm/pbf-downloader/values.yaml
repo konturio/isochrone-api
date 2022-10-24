@@ -1,0 +1,9 @@
+envName: local
+
+pbfDir: /pbf-data
+pbfFile: aoi.osm.pbf
+
+image:
+  tag: latest
+  tagType: ""
+  name: kontur/pbf-downloader

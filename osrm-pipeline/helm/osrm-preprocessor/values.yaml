@@ -1,0 +1,18 @@
+envName: local
+
+pbfDir: /pbf-data
+pbfFile: aoi.osm.pbf
+outDir: /osrm-data
+
+image:
+  tag: latest
+  tagType: ""
+  name: kontur/osrm-preprocessor
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 1
+    memory: 4Gi

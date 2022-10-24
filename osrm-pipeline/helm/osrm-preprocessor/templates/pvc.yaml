@@ -1,0 +1,12 @@
+#TODO also using PVC from pbf-downloader
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Values.envName }}-osrm-data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 150Mi
+  {{/*  storageClassName: local-path*/}}

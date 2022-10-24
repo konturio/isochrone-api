@@ -1,0 +1,48 @@
+#TODO replace with Job/CronJob
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ .Values.envName }}-osrm-preprocessor
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: osrm-preprocessor
+    app.kubernetes.io/instance: {{ .Values.envName }}-osrm-preprocessor
+    app.kubernetes.io/managed-by: "Helm"
+    stage: {{ .Values.envName }}
+  annotations:
+    meta.helm.sh/release-name: {{ .Release.Name }}
+    meta.helm.sh/release-namespace: {{ .Release.Namespace }}
+spec:
+  restartPolicy: Never
+  volumes:
+    - name: {{ .Values.envName }}-pbf-pvc
+      persistentVolumeClaim:
+        claimName: {{ .Values.envName }}-pbf-pvc
+    - name: {{ .Values.envName }}-osrm-data
+      persistentVolumeClaim:
+        claimName: {{ .Values.envName }}-osrm-data
+  containers:
+    - name: osrm-preprocessor
+      image: {{ .Values.image.name }}{{ .Values.image.tagType }}:{{ .Values.image.tag }}
+      imagePullPolicy: IfNotPresent
+      volumeMounts:
+        - mountPath: {{ .Values.pbfDir }}
+          name: {{ .Values.envName }}-pbf-pvc
+          readOnly: true
+        - mountPath: {{ .Values.outDir }}
+          name: {{ .Values.envName }}-osrm-data
+      resources: #TODO
+        requests:
+          cpu: {{ .Values.resources.requests.cpu }}
+          memory: {{ .Values.resources.requests.memory }}
+        limits:
+          cpu: {{ .Values.resources.limits.cpu }}
+          memory: {{ .Values.resources.limits.memory }}
+      env:
+        - name: PBF_DIR
+          value: {{ .Values.pbfDir }}
+        - name: PBF_FILE
+          value: {{ .Values.pbfFile }}
+        - name: OUT_DIR
+          value: {{ .Values.outDir }}
+---
