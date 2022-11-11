@@ -33,7 +33,7 @@ fi
 #download to temp file name
 cd "$PBF_DIR"
 rm -f "$PBF_DIR/download.aoi.osm.pbf"
-aria2c "$SOURCE_URL" --seed-time=0 --index-out=1="download.aoi.osm.pbf" --out="download.aoi.osm.pbf" --dir="$PBF_DIR"
+aria2c "$SOURCE_URL" --seed-time=0 --allow-overwrite=true --index-out=1="download.aoi.osm.pbf" --out="download.aoi.osm.pbf" --dir="$PBF_DIR"
 ls -l "download.aoi.osm.pbf"
 
 #create lock file in target dir
