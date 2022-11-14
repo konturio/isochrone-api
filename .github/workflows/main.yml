@@ -39,3 +39,22 @@ jobs:
 
           IMAGE_TAG="$TAG" mvn $MAVEN_CLI_OPTS clean install jib:build
           echo "<h3>Docker image tag</h3> $TAG <br><br>" >> $GITHUB_STEP_SUMMARY
+
+      - name: Build OSRM pipeline images
+        env:
+          NEXUS_DEPLOYER: ${{ secrets.NEXUS_DEPLOYER }}
+          NEXUS_DEPLOYER_PASS: ${{ secrets.NEXUS_DEPLOYER_PASS }}
+          TAG: ${{ github.ref_name }}.${{ steps.get-cloned.outputs.SHA }}.${{ github.run_attempt }}
+        run: |-
+          set -e
+
+          echo '${{ secrets.NEXUS_DEPLOYER_PASS }}' | docker login nexus.kontur.io:8084 -u '${{ secrets.NEXUS_DEPLOYER }}' --password-stdin
+          echo '${{ secrets.NEXUS_DEPLOYER_PASS }}' | docker login nexus.kontur.io:8085 -u '${{ secrets.NEXUS_DEPLOYER }}' --password-stdin
+
+          docker build osrm-pipeline/modules/pbf-downloader -t nexus.kontur.io:8085/konturdev/pbf-downloader:$TAG
+          docker push nexus.kontur.io:8085/konturdev/pbf-downloader:$TAG
+
+          docker build osrm-pipeline/modules/osrm-preprocessor -t nexus.kontur.io:8085/konturdev/osrm-preprocessor:$TAG
+          docker push nexus.kontur.io:8085/konturdev/osrm-preprocessor:$TAG
+          
+          echo "<h3>Docker image tag</h3> $TAG <br><br>" >> $GITHUB_STEP_SUMMARY
