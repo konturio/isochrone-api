@@ -255,8 +255,7 @@
                         <jvmFlags>
                             <jvmFlag>-javaagent:/opentelemetry/opentelemetry-javaagent.jar</jvmFlag>
                             <jvmFlag>-server</jvmFlag>
-                            <jvmFlag>-Xmx256m</jvmFlag>
-                            <jvmFlag>-Xms128m</jvmFlag>
+                            <jvmFlag>-XX:MaxRAMPercentage=50</jvmFlag>
                         </jvmFlags>
                     </container>
                     <from>
